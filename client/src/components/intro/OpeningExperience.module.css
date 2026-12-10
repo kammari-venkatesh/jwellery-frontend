@@ -1,7 +1,8 @@
 /*
  * Opening experience — the supplied reference (style.css) translated to the design system.
  * Structure and proportions are the reference's; sizes become fluid and tokens replace its
- * yellow, black, Montserrat and PP Neue World. GSAP animates only transform, clip-path, width
+ * yellow, black and PP Neue World. The counter keeps the reference's Montserrat (self-hosted,
+ * shared/fonts/montserrat). GSAP animates only transform, clip-path, width
  * (the progress bar, as in the reference) and opacity.
  */
 
@@ -126,7 +127,7 @@
 .label {
   margin: 0;
   inline-size: max-content;
-  font-family: var(--font-body);
+  font-family: 'Montserrat', var(--font-body);
   font-weight: var(--font-weight-regular);
   font-size: calc(var(--counter-size) * 0.6);
   line-height: 1;
@@ -138,7 +139,7 @@
 .counter {
   display: flex;
   block-size: 1em;
-  font-family: var(--font-body);
+  font-family: 'Montserrat', var(--font-body);
   font-size: var(--counter-size);
   font-weight: var(--font-weight-regular);
   line-height: 1.5;

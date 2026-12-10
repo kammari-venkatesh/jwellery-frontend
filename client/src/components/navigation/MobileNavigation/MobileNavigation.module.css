@@ -1,0 +1,197 @@
+.drawer {
+  /* Panel header (wordmark + close) aligns with the list below. */
+  padding-block-start: var(--space-1);
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: var(--font-weight-regular);
+  letter-spacing: 0.24em;
+}
+
+.nav {
+  margin-block-start: var(--space-2);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: var(--border-width-hairline) solid var(--color-border-subtle);
+}
+
+/* Staggered entrance tied to the drawer's open state; zero under reduced motion. */
+.item,
+.utilities,
+.featured {
+  opacity: 0;
+  transform: translate3d(-0.75rem, 0, 0);
+  transition:
+    opacity var(--duration-standard) var(--ease-standard),
+    transform var(--duration-overlay) var(--ease-enter);
+  transition-delay: min(calc(var(--i) * var(--stagger-step) * 0.5 + var(--stagger-step)), 500ms);
+}
+
+:global([data-visible='true']) .item,
+:global([data-visible='true']) .utilities,
+:global([data-visible='true']) .featured {
+  opacity: 1;
+  transform: none;
+}
+
+.item {
+  border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+}
+
+.primary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 100%;
+  min-block-size: 3.25rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-charcoal);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: var(--font-weight-regular);
+  line-height: 1.2;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary:focus-visible,
+.subLink:focus-visible,
+.utility:focus-visible,
+.featured:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.toggleIcon,
+.linkIcon {
+  flex: none;
+  transition: transform var(--duration-standard) var(--ease-editorial);
+}
+
+.primary[aria-expanded='true'] .toggleIcon {
+  transform: rotate(45deg);
+}
+
+.primary:hover .linkIcon {
+  transform: translateX(3px);
+}
+
+/* Expandable group: animates its height through grid rows (no measurement). */
+.sub {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--duration-standard) var(--ease-editorial);
+}
+
+.sub[data-expanded='true'] {
+  grid-template-rows: 1fr;
+}
+
+.subInner {
+  display: grid;
+  gap: var(--space-5);
+  min-block-size: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity var(--duration-hover) var(--ease-standard);
+}
+
+.sub[data-expanded='true'] .subInner {
+  padding-block-end: var(--space-6);
+  opacity: 1;
+}
+
+.subHeading {
+  margin: 0 0 var(--space-2);
+  color: var(--color-champagne-text);
+  font-size: var(--font-size-eyebrow);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.subLinks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.subLink {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--touch-target);
+  color: var(--color-charcoal);
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+/* ---- Utilities and feature ---- */
+.utilities {
+  display: grid;
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.utility {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--touch-target);
+  color: var(--color-charcoal);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.featured {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  align-items: end;
+  gap: var(--space-4);
+  margin-block-start: var(--space-8);
+  color: var(--color-charcoal);
+  text-decoration: none;
+}
+
+.featuredMedia {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background: var(--color-sand);
+}
+
+.featuredMedia img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.featuredText {
+  display: grid;
+  gap: var(--space-1);
+  padding-block-end: var(--space-1);
+}
+
+.featuredEyebrow {
+  color: var(--color-champagne-text);
+  font-size: var(--font-size-eyebrow);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.featuredTitle {
+  font-family: var(--font-display);
+  font-size: var(--font-size-h4);
+}

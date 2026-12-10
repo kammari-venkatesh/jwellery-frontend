@@ -1,0 +1,161 @@
+/*
+ * Typography.
+ * Marcellus (400 only): display, headings, wordmarks, collection/product names, storytelling.
+ * Inter (400/500/600): body, navigation, buttons, forms, labels, specifications and ALL prices/₹.
+ * font-synthesis: none on every Marcellus style prevents faux bold/italic.
+ */
+
+h1,
+h2,
+h3,
+h4,
+.text-display-xl,
+.text-display,
+.text-h1,
+.text-h2,
+.text-h3,
+.text-h4,
+.text-product-title,
+.text-story {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  font-synthesis: none;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-heading);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--font-size-h1);
+}
+
+h2 {
+  font-size: var(--font-size-h2);
+}
+
+h3 {
+  font-size: var(--font-size-h3);
+}
+
+h4 {
+  font-size: var(--font-size-h4);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+small {
+  font-size: var(--font-size-small);
+}
+
+/* ---- Utility classes: apply the scale to any semantic element ---- */
+
+.text-display-xl {
+  font-size: var(--font-size-display-xl);
+  line-height: var(--line-height-display);
+  letter-spacing: var(--letter-spacing-display);
+  text-wrap: balance;
+}
+
+.text-display {
+  font-size: var(--font-size-display);
+  line-height: var(--line-height-display);
+  letter-spacing: var(--letter-spacing-display);
+  text-wrap: balance;
+}
+
+.text-h1 {
+  font-size: var(--font-size-h1);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-heading);
+}
+
+.text-h2 {
+  font-size: var(--font-size-h2);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-heading);
+}
+
+.text-h3 {
+  font-size: var(--font-size-h3);
+  line-height: var(--line-height-heading);
+}
+
+.text-h4 {
+  font-size: var(--font-size-h4);
+  line-height: var(--line-height-heading);
+}
+
+.text-product-title {
+  font-size: var(--font-size-product-title);
+  line-height: var(--line-height-snug);
+}
+
+/* Long-form editorial storytelling in Marcellus at a readable size. */
+.text-story {
+  max-inline-size: var(--measure);
+  font-size: var(--font-size-h4);
+  line-height: var(--line-height-snug);
+}
+
+.text-body-lg {
+  font-size: var(--font-size-body-lg);
+  line-height: var(--line-height-body);
+}
+
+.text-body {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+.text-small {
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-snug);
+}
+
+.text-caption {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-snug);
+}
+
+/* Uppercase is reserved for short eyebrows; never for sentences or headings. */
+.text-eyebrow {
+  font-family: var(--font-body);
+  font-size: var(--font-size-eyebrow);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-snug);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  text-transform: uppercase;
+}
+
+.text-secondary {
+  color: var(--color-text-secondary);
+}
+
+.text-measure {
+  max-inline-size: var(--measure);
+}
+
+.text-measure-narrow {
+  max-inline-size: var(--measure-narrow);
+}
+
+/* Paragraph rhythm inside long-form content. */
+.prose > * + * {
+  margin-block-start: var(--paragraph-spacing);
+}
+
+.prose > * + :is(h2, h3, h4) {
+  margin-block-start: calc(var(--paragraph-spacing) * 2);
+}
+
+.prose > :is(h2, h3, h4) + * {
+  margin-block-start: var(--heading-spacing);
+}

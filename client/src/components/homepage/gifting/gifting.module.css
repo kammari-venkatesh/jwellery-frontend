@@ -1,0 +1,189 @@
+/*
+ * Homepage Phase 06 — The Art of Gifting ("Beautifully Given.").
+ * Full-width Soft Sand asymmetric campaign band (~42% copy left · ~58% photography right).
+ */
+
+.section {
+  background-color: var(--color-sand);
+  padding-block: clamp(3.5rem, 2.2rem + 4.5vw, 7.5rem);
+}
+
+.layout {
+  display: grid;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+.content {
+  display: grid;
+  gap: var(--space-6);
+  align-content: center;
+  min-inline-size: 0;
+}
+
+.ctaWrap {
+  display: flex;
+  flex-wrap: wrap;
+  transform: translate3d(0, 0.75rem, 0);
+  transition: transform 520ms var(--ease-editorial) 240ms;
+}
+
+.section[data-revealed='true'] .ctaWrap {
+  transform: none;
+}
+
+.media {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  background-color: var(--color-ivory);
+}
+
+.mediaMask {
+  inline-size: 100%;
+  block-size: 100%;
+  clip-path: inset(0 0 0 10%);
+  transition: clip-path 920ms var(--ease-editorial) 100ms;
+}
+
+.section[data-revealed='true'] .mediaMask {
+  clip-path: inset(0 0 0 0);
+}
+
+.image {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 62% 50%;
+  transform: scale(1.04);
+  transition: transform 980ms var(--ease-editorial) 100ms;
+}
+
+.section[data-revealed='true'] .image {
+  transform: scale(1);
+}
+
+/* Mobile (< 768px): place visual campaign image cleanly above copy and gifting actions */
+@media (max-width: 767px) {
+  .media {
+    grid-row: 1;
+  }
+
+  .content {
+    grid-row: 2;
+    gap: var(--space-5);
+  }
+}
+
+/* Tablet & Desktop asymmetric split: ~42% editorial content left · ~58% photography right */
+@media (min-width: 768px) {
+  .layout {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    column-gap: clamp(2rem, 3.2vw, 4.75rem);
+  }
+
+  .media {
+    aspect-ratio: 5 / 4;
+  }
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.04fr); /* ~41% copy · ~59% media */
+    column-gap: clamp(3rem, 4.5vw, 5.5rem);
+  }
+
+  .media {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* ---- Hairline secondary gifting links ---- */
+.linkList {
+  display: grid;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  max-inline-size: 24rem;
+  border-block-start: var(--border-width-hairline) solid var(--color-border-subtle);
+}
+
+.linkItem {
+  border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+  transform: translate3d(0, 0.5rem, 0);
+  transition: transform 460ms var(--ease-editorial) calc(300ms + var(--link-index, 0) * 80ms);
+}
+
+.section[data-revealed='true'] .linkItem {
+  transform: none;
+}
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-block-size: var(--touch-target);
+  padding-block: var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.02em;
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.linkRow:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
+.linkLabel {
+  position: relative;
+}
+
+.linkArrow {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  transition:
+    transform 300ms var(--ease-editorial),
+    color 240ms var(--ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .linkRow:hover .linkArrow,
+  .linkRow:focus-visible .linkArrow {
+    color: var(--color-text-primary);
+    transform: translate3d(0.25rem, -0.1rem, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ctaWrap,
+  .mediaMask,
+  .image,
+  .linkItem,
+  .linkArrow {
+    transition: none;
+  }
+
+  .mediaMask {
+    clip-path: inset(0 0 0 0);
+  }
+
+  .ctaWrap,
+  .image,
+  .linkItem {
+    transform: none;
+  }
+}
+
+:root[data-motion='reduced'] .ctaWrap,
+:root[data-motion='reduced'] .mediaMask,
+:root[data-motion='reduced'] .image,
+:root[data-motion='reduced'] .linkItem,
+:root[data-motion='reduced'] .linkArrow {
+  transition: none;
+}

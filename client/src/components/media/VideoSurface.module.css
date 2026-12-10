@@ -1,0 +1,79 @@
+.surface {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: var(--ratio, 16 / 9);
+  background: var(--color-sand);
+  color: var(--color-text-inverse);
+}
+
+.video,
+.poster {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: var(--object-position, center);
+}
+
+/* The video fades in over its poster only once frames are actually playing. */
+.video {
+  opacity: 0;
+  transition: opacity var(--duration-editorial) var(--ease-standard);
+}
+
+.surface[data-status='playing'] .video,
+.surface[data-status='paused'][data-has-played='true'] .video {
+  opacity: 1;
+}
+
+.surface[data-status='error'] .video {
+  display: none;
+}
+
+/* Bottom scrim keeps controls legible on any frame. */
+.surface::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  block-size: 40%;
+  background: linear-gradient(to top, rgb(48 42 36 / 22%), transparent);
+  pointer-events: none;
+}
+
+.controls {
+  position: absolute;
+  inset-inline-end: var(--space-4);
+  inset-block-end: var(--space-4);
+  z-index: 2;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.statusLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: rgb(48 42 36 / 72%);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-caption);
+  letter-spacing: var(--letter-spacing-label);
+}
+
+.overlay {
+  position: absolute;
+  inset-inline-start: var(--space-4);
+  inset-block-end: var(--space-4);
+  z-index: 2;
+  max-inline-size: calc(100% - var(--space-24));
+}

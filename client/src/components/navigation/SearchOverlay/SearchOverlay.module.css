@@ -1,0 +1,279 @@
+/* Full-width top sheet; content aligned to the site container. */
+.panel {
+  --search-inset: max(var(--container-gutter), calc((100% - var(--container-default)) / 2));
+  padding-inline: var(--search-inset);
+  padding-block-start: var(--space-4);
+  box-shadow: var(--shadow-overlay);
+}
+
+.content {
+  display: grid;
+  gap: var(--space-8);
+  padding-block-end: var(--space-4);
+}
+
+/* ---- Field ---- */
+.form {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  border-block-end: var(--border-width-hairline) solid var(--color-border-control);
+  transition: border-color var(--duration-hover) var(--ease-standard);
+}
+
+.form:focus-within {
+  border-block-end-color: var(--color-charcoal);
+}
+
+.fieldIcon {
+  flex: none;
+}
+
+.input {
+  flex: 1;
+  min-inline-size: 0;
+  padding: var(--space-4) 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-charcoal);
+  font-family: var(--font-body);
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: -0.01em;
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+/* The field's underline is the input's focus indicator: it darkens and doubles to 2px. */
+.input:focus-visible {
+  outline: none;
+  box-shadow: 0 1px 0 0 var(--color-focus-ring);
+}
+
+.clear {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--touch-target);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--color-charcoal);
+  font-size: var(--font-size-small);
+  cursor: pointer;
+}
+
+.clear:focus-visible,
+.suggestion:focus-visible,
+.categoryLink:focus-visible,
+.product:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* ---- Sections ---- */
+.sectionHeading {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--font-size-eyebrow);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  text-transform: uppercase;
+}
+
+.idle,
+.results {
+  display: grid;
+  gap: var(--space-8);
+}
+
+@media (min-width: 768px) {
+  .idle {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .discover {
+    grid-column: 1 / -1;
+  }
+
+  .results {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+@media (min-width: 1024px) {
+  .idle {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2.4fr);
+  }
+
+  .discover {
+    grid-column: auto;
+  }
+}
+
+.suggestions,
+.categoryLinks,
+.productList,
+.productGrid,
+.inlineLinks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggestions {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.suggestion {
+  padding: var(--space-2) 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-charcoal);
+  font-family: var(--font-display);
+  font-size: var(--font-size-h4);
+  text-align: start;
+  cursor: pointer;
+  background-image: linear-gradient(currentcolor, currentcolor);
+  background-position: left 85%;
+  background-repeat: no-repeat;
+  background-size: 0 1px;
+  transition: background-size var(--duration-hover) var(--ease-editorial);
+}
+
+.suggestion:hover {
+  background-size: 100% 1px;
+}
+
+.categoryLinks {
+  display: grid;
+}
+
+.categoryLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-block-size: var(--touch-target);
+  border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+  color: var(--color-charcoal);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.arrow {
+  transition: transform var(--duration-hover) var(--ease-standard);
+}
+
+.categoryLink:hover .arrow,
+.categoryLink:focus-visible .arrow {
+  transform: translateX(3px);
+}
+
+/* ---- Product rows ---- */
+.productList {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.productGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-6);
+}
+
+.product {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-charcoal);
+  text-decoration: none;
+}
+
+.thumb {
+  inline-size: 3.5rem;
+  block-size: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: var(--color-sand);
+}
+
+.productText {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.productName {
+  font-family: var(--font-display);
+  font-size: var(--font-size-body-lg);
+  line-height: var(--line-height-snug);
+}
+
+.product:hover .productName {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.meta {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+}
+
+.price {
+  font-size: var(--font-size-small);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Matches: weight and an underline, never colour alone. */
+.mark {
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+/* ---- Empty ---- */
+.empty {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.emptyTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-h4);
+}
+
+.emptyText {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.inlineLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+}

@@ -1,0 +1,40 @@
+{
+  "name": "jewellery-frontend",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Luxury jewellery e-commerce frontends: customer storefront, admin app and shared design system.",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0 <25",
+    "npm": ">=11"
+  },
+  "workspaces": [
+    "shared",
+    "client",
+    "admin"
+  ],
+  "scripts": {
+    "dev": "concurrently --kill-others-on-fail --names client,admin --prefix-colors cyan,magenta \"npm:dev:client\" \"npm:dev:admin\"",
+    "dev:client": "npm run dev --workspace @jewellery/client",
+    "dev:admin": "npm run dev --workspace @jewellery/admin",
+    "build": "npm run build:client && npm run build:admin",
+    "build:client": "npm run build --workspace @jewellery/client",
+    "build:admin": "npm run build --workspace @jewellery/admin",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2"
+  }
+}

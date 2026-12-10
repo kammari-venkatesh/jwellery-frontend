@@ -1,0 +1,78 @@
+.iconButton {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--icon-button-size);
+  block-size: var(--icon-button-size);
+  padding: 0;
+  border: var(--border-width-hairline) solid transparent;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-charcoal);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-hover) var(--ease-standard),
+    border-color var(--duration-hover) var(--ease-standard),
+    color var(--duration-hover) var(--ease-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.iconButton[data-size='sm'] {
+  --icon-button-size: 2.25rem;
+}
+
+.iconButton[data-size='md'] {
+  --icon-button-size: var(--touch-target);
+}
+
+.iconButton[data-size='lg'] {
+  --icon-button-size: 3.5rem;
+}
+
+.iconButton[data-variant='ghost']:hover:not(:disabled) {
+  background-color: var(--color-sand);
+}
+
+.iconButton[data-variant='outline'] {
+  border-color: var(--color-border-control);
+}
+
+.iconButton[data-variant='outline']:hover:not(:disabled) {
+  border-color: var(--color-charcoal);
+}
+
+.iconButton[data-variant='solid'] {
+  background-color: var(--color-charcoal);
+  color: var(--color-text-inverse);
+}
+
+.iconButton[data-variant='solid']:hover:not(:disabled) {
+  background-color: transparent;
+  border-color: var(--color-charcoal);
+  color: var(--color-charcoal);
+}
+
+/* Over imagery: ivory disc keeps the glyph legible on any photograph. */
+.iconButton[data-variant='surface'] {
+  background-color: var(--color-ivory);
+}
+
+.iconButton[data-variant='surface']:hover:not(:disabled) {
+  background-color: var(--color-white);
+}
+
+.iconButton:active:not(:disabled) {
+  opacity: 0.8;
+}
+
+.iconButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+@media (pointer: coarse) {
+  .iconButton {
+    min-inline-size: var(--touch-target);
+    min-block-size: var(--touch-target);
+  }
+}

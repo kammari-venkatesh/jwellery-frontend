@@ -1,0 +1,36 @@
+.shell {
+  /* Sticky header height, mirrored from SiteHeader.module.css (brand row [+ category row]).
+     Consumers such as the homepage hero size themselves to the remaining viewport with it. */
+  --site-header-height: 3.75rem; /* 60 */
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+}
+
+@media (min-width: 768px) {
+  .shell {
+    --site-header-height: 4.25rem; /* 68 */
+  }
+}
+
+@media (min-width: 1024px) {
+  .shell {
+    --site-header-height: 7rem; /* 68 brand row + 44 category row = 112 */
+  }
+}
+
+/* Compact trigger point: once the user scrolls 32px past the top of the page. */
+.sentinel {
+  position: absolute;
+  inset-block-start: 2rem;
+  inset-inline-start: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  pointer-events: none;
+}
+
+.main {
+  flex: 1;
+}

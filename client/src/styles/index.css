@@ -1,0 +1,8 @@
+/* Global style entry point. Order matters: fonts → tokens → reset → base → utilities. */
+@import '@jewellery/shared/styles/fonts.css';
+@import '@jewellery/shared/styles/tokens.css';
+@import '@jewellery/shared/styles/reset.css';
+@import './base.css';
+@import './typography.css';
+@import './layout.css';
+@import '@jewellery/shared/styles/accessibility.css';

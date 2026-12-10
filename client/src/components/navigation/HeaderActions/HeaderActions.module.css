@@ -1,0 +1,93 @@
+.utilities {
+  display: flex;
+  align-items: center;
+  gap: var(--header-action-gap, var(--space-1));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Icon control without a disc or border: a hairline underline is the only hover cue. */
+.action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-inline-size: var(--touch-target);
+  min-block-size: var(--touch-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-charcoal);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity var(--duration-hover) var(--ease-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.action svg {
+  transition: transform var(--duration-hover) var(--ease-editorial);
+}
+
+.action[data-labelled='true'] {
+  justify-content: flex-start;
+  padding-inline-end: var(--space-1);
+}
+
+.action::after {
+  content: '';
+  position: absolute;
+  inset-inline: 32%;
+  inset-block-end: 0.4375rem;
+  block-size: 1px;
+  background: currentcolor;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--duration-hover) var(--ease-editorial);
+}
+
+.action[data-labelled='true']::after {
+  inset-inline: calc(18px + var(--space-2)) var(--space-1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .action:hover::after {
+    transform: scaleX(1);
+  }
+
+  .action:hover svg {
+    transform: translateY(-1px);
+  }
+}
+
+.action:active {
+  opacity: 0.72;
+}
+
+.action:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1 + 2px);
+}
+
+.label {
+  font-size: 0.78125rem; /* 12.5px — matches category navigation */
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.04em;
+}
+
+.count {
+  position: absolute;
+  inset-block-start: 0.4rem;
+  inset-inline-end: 0.3rem;
+  min-inline-size: 1rem;
+  padding-inline: 0.2rem;
+  border-radius: var(--radius-full);
+  background: var(--color-charcoal);
+  color: var(--color-text-inverse);
+  font-size: 0.625rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1rem;
+  text-align: center;
+}

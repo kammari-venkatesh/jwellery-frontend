@@ -1,0 +1,346 @@
+/*
+ * Storefront Phase 08 — Editorial Luxury Footer ("#302A24" Deep Charcoal canvas).
+ * Locally scopes semantic colour custom properties so reused Accordion primitives inherit
+ * high-contrast Warm Ivory foregrounds, focus rings, and hairline dividers automatically.
+ */
+
+.footer {
+  background-color: var(--color-charcoal);
+  color: var(--color-ivory);
+  --color-text-primary: var(--color-ivory);
+  --color-text-secondary: rgb(250 248 243 / 78%);
+  --color-border-subtle: rgb(250 248 243 / 18%);
+  --color-focus-ring: var(--color-ivory);
+  padding-block: clamp(3.5rem, 2.5rem + 3.5vw, 6rem) clamp(1.75rem, 1.25rem + 1.5vw, 3rem);
+}
+
+.inner {
+  display: grid;
+  gap: clamp(2.5rem, 2rem + 2vw, 4.25rem);
+}
+
+/* ---- Upper Editorial & Navigation Grid ---- */
+.upperGrid {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.houseSummary {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  max-inline-size: 22rem;
+}
+
+.houseLabel {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  font-synthesis: none;
+  font-size: 0.875rem;
+  letter-spacing: 0.28em;
+  color: var(--color-champagne); /* 5.32:1 contrast on #302A24 */
+  text-transform: uppercase;
+}
+
+.tagline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  font-synthesis: none;
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  line-height: 1.38;
+  color: var(--color-ivory);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-6);
+}
+
+.column {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.columnHeading {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-eyebrow);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-champagne);
+}
+
+.linkList {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.35rem;
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-ivory);
+  text-decoration: none;
+  transition: color 220ms var(--ease-standard);
+}
+
+.navLink::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0.35rem;
+  block-size: 1px;
+  background-color: var(--color-champagne);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 280ms var(--ease-editorial);
+}
+
+.navLink:hover,
+.navLink:focus-visible {
+  color: var(--color-champagne);
+}
+
+.navLink:hover::after,
+.navLink:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.navLink:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (max-width: 767px) {
+  .navLink {
+    min-block-size: var(--touch-target);
+    inline-size: 100%;
+  }
+}
+
+/* ---- Meta & Legal Row ---- */
+.metaBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-8);
+  padding-block-start: var(--space-6);
+  border-block-start: var(--border-width-hairline) solid var(--color-border-subtle);
+}
+
+@media (max-width: 767px) {
+  .metaBar {
+    border-block-start: none;
+    padding-block-start: 0;
+  }
+}
+
+.copyrightGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+}
+
+.copyright {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-caption);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.legalLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legalLink {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-target);
+  font-family: var(--font-body);
+  font-size: var(--font-size-caption);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color 220ms var(--ease-standard);
+}
+
+.legalLink:hover,
+.legalLink:focus-visible {
+  color: var(--color-ivory);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.legalLink:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.topButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ivory);
+  font-family: var(--font-body);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 220ms var(--ease-standard);
+}
+
+.topButtonArrow {
+  transition: transform 280ms var(--ease-editorial);
+}
+
+.topButton:hover,
+.topButton:focus-visible {
+  color: var(--color-champagne);
+}
+
+.topButton:hover .topButtonArrow,
+.topButton:focus-visible .topButtonArrow {
+  transform: translate3d(0, -0.2rem, 0);
+}
+
+.topButton:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* ---- Oversized Animated Company Wordmark ---- */
+.wordmarkBand {
+  position: relative;
+  padding-block-start: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  overflow: hidden;
+}
+
+.wordmarkBand::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: var(--border-width-hairline);
+  background-color: var(--color-border-subtle);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 900ms var(--ease-editorial);
+}
+
+.wordmarkBand[data-revealed='true']::before {
+  transform: scaleX(1);
+}
+
+.wordmark {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+  inline-size: 100%;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  font-synthesis: none;
+  font-size: clamp(3.35rem, 15.5vw, 13.75rem);
+  line-height: 0.9;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(250 248 243 / 92%);
+  user-select: none;
+}
+
+.glyphMask {
+  display: inline-block;
+  overflow: clip;
+  padding-block-end: 0.06em;
+  margin-block-end: -0.06em;
+}
+
+.glyph {
+  display: inline-block;
+  transform: translate3d(0, 108%, 0);
+  transition: transform 820ms var(--ease-editorial) calc(120ms + var(--glyph-index, 0) * 75ms);
+}
+
+.wordmarkBand[data-revealed='true'] .glyph {
+  transform: translate3d(0, 0, 0);
+}
+
+/* Tablet & Desktop proportions */
+@media (min-width: 768px) {
+  .columns {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(1.5rem, 2.5vw, 3rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .upperGrid {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.9fr);
+    column-gap: clamp(3rem, 5vw, 6.5rem);
+    align-items: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navLink,
+  .navLink::after,
+  .legalLink,
+  .topButton,
+  .topButtonArrow,
+  .wordmarkBand::before,
+  .glyph {
+    transition: none;
+  }
+
+  .wordmarkBand::before {
+    transform: none;
+  }
+
+  .glyph {
+    transform: none;
+  }
+}
+
+:global([data-motion='reduced']) .navLink,
+:global([data-motion='reduced']) .navLink::after,
+:global([data-motion='reduced']) .legalLink,
+:global([data-motion='reduced']) .topButton,
+:global([data-motion='reduced']) .topButtonArrow,
+:global([data-motion='reduced']) .wordmarkBand::before,
+:global([data-motion='reduced']) .glyph {
+  transition: none;
+}
+
+:global([data-motion='reduced']) .wordmarkBand::before {
+  transform: none;
+}
+
+:global([data-motion='reduced']) .glyph {
+  transform: none;
+}

@@ -1,0 +1,222 @@
+# Changelog
+
+All notable changes to this project. Format based on Keep a Changelog.
+
+## [Unreleased] — Phase 08: newsletter, editorial footer & complete homepage audit (2026-12-10) — READY_FOR_REVIEW
+
+### Added
+
+- **Newsletter signup section** (`components/homepage/newsletter/` + `config/homepageNewsletter.js`): Soft Sand (`#E9DFD0`) editorial band (`Private Invitations — Letters from the House.`) reusing `ProductSectionHeading`, `TextInput`, `HelperText`, `ValidationMessage`, and primary `Button`. Validates empty/invalid emails cleanly and displays an honest preview-mode confirmation notice linked to `/privacy`.
+- **Editorial luxury footer & oversized animated wordmark** (`components/layout/SiteFooter/` + `config/footer.js` via `StorefrontLayout.jsx`): Deep Charcoal (`#302A24`) storefront footer with Warm Ivory (`#FAF8F3`) contrast, 4 navigation columns (`Collections`, `Categories`, `Client Care`, `The House`) switching smoothly into accessible WAI-ARIA `Accordion` disclosures on mobile (`< 768px`), legal/preview notice row with `Back to top ↑`, and an edge-aligned Marcellus wordmark (`FooterWordmark`) revealing character-by-character through overflow clip masks (`820ms` staggered).
+- **Photography Replacement Backlog** (`docs/PHOTOGRAPHY_BACKLOG.md`): formally documents the four deferred HD opening animation replacement assets (`intro-06.webp`, `intro-06-mobile.webp`, `intro-07.webp`, `intro-07-mobile.webp`), target `2560×1440` / `3840×2160` (`16:9`) and `1440×2560` (`9:16`) resolutions, observed `HTTP 503` + `1344×756` / `756×1344` native generator ceilings, and pending Phase 06/07 photography items without altering opening animation or hero video files.
+- **Legal preview routes:** added `'privacy'`, `'terms'`, `'cookies'`, and `'accessibility'` to `PREVIEW_PATHS` in `routes/routes.jsx` and `PreviewPage.jsx`.
+- **Tests:** `client/src/tests/phase08FooterNewsletter.test.jsx`, `tests/e2e/phase08.spec.js` (including full-page CLS/image/overflow/axe audit across `320..1920px`), and `tests/e2e/phase08.capture.spec.js`.
+
+## [Unreleased] — Opening animation: cinematic motion refinement (2026-12-10) — READY_FOR_REVIEW
+
+### Changed
+
+- **Default preset `cinematic`** replaces the 4.6s `production` preset (which uniformly accelerated the reference with `timeScale` ≈2.96): every stage individually paced at 1× — counter ≈4s and a beat at 100%, two-step bar eased in and out, seven reveals at 1.1s / 0.32s, a 4s zoom, wordmark 1.0s / 0.12s with a 0.5s hold, a 1.0s exit with the header entering over 1.1s and the hero released 0.4s in. Exit at 10.3s, site fully revealed at ≈11.6s. `reference` preset unchanged.
+- **Rendering:** progress bar animates `scaleX` with the readout sliding by `x` (same picture as the reference's width push, no per-frame layout); counter mask as an overflow clip; temporary `will-change`; covered photographs stop painting; start waits for web fonts as well as image decode.
+- **Tests:** per-stage cinematic assertions; browser waits scaled to the longer timeline (assertions unchanged); review captures now true 60fps and key frames on a paused clock.
+
+## [Unreleased] — Enhancement: premium cinematic opening experience (2026-12-10) — READY_FOR_REVIEW
+
+### Added
+
+- **Opening experience** (`components/intro/`, `config/openingExperience.js`): the supplied reference opening animation as a full-screen overlay on the first homepage load of a session — rolling digit counter, Champagne progress bar, seven right-to-left clip-path photograph reveals, 1.3× composition expansion and a per-character SIGMA wordmark rise — handing over into the real header and the hero campaign video. Production preset ≈4.6s; reference timing via `?intro=reference` (DEV); `?intro=replay` (DEV) replays.
+- **Skip intro** button and Escape; reduced motion bypasses it; never replays on refresh or internal navigation; not shown when a session starts on another page.
+- **Photography slots** `src/assets/intro/intro-01…07.webp` (+ optional `-mobile`), discovered automatically; TEMPORARY fallbacks from existing homepage photography; manifest `src/assets/intro/README.md`.
+- **Dependency:** `gsap@3.14.1` (client, exact pin), lazy-loaded with the overlay only (ADR-039).
+- **Tests:** `client/src/tests/opening.test.jsx`, `opening-failure.test.jsx`, `tests/e2e/opening.spec.js`, `tests/e2e/opening.capture.spec.js`; e2e fixture `openingSeen`/`openingIntro`.
+
+### Changed
+
+- Hero lifecycle (minimal): `useVideoPlayback` `hold` option and `useHeroPlayback(sources, { hold })`; `useHeroEntrance({ held })`; `CinematicHero` reads `OpeningContext` (`data-held`, `data-opening-handover`) so the entrance, carousel progress and video wait under the overlay and slide 1's media is present at the handover. The hero's first-visit veil does not run when the opening has played.
+- `HomePage` is wrapped in `OpeningExperience`.
+- Hero video files unchanged (SHA-256 verified).
+
+## [Unreleased] — Phase 07: brand story, customer trust & lifestyle gallery (2026-12-10) — READY_FOR_REVIEW
+
+### Added
+
+- **Brand Story & Craftsmanship** (`components/homepage/brand/` + `config/homepageBrandStory.js`): inset architectural Warm Ivory (`#FAF8F3`) composition below The Art of Gifting combining `~54%` `3:4` close-up portrait imagery on the left (`CraftsmanshipEditorial`) with asymmetric editorial typography (`Behind the Beauty — Beauty in Every Detail.`), clip-mask reveals (`1.04 → 1`), and animated `Discover Our Story →` link to `/story`.
+- **Customer Trust & Brand Experience** (`components/homepage/trust/` + `config/homepageTrust.js`): compact Warm Ivory architectural band bordered by hairline separators displaying four configurable neutral customer information pillars (`Quality & Materials`, `Delivery & Packaging`, `Shopping & Payments`, `Personal Assistance`) with thin-stroke Lucide icons (`Gem`, `Package`, `ShieldCheck`, `Headphones`), 4-col horizontal desktop layout, 2-col tablet/mobile grid, and zero fabricated claims, guarantees, or fake contact details.
+- **Lifestyle & Social Gallery** (`components/homepage/lifestyle/` + `config/homepageLifestyle.js`): lookbook gallery (`A Little Everyday Inspiration — The Art of Wearing.`) with 4 borderless `3:4` portrait photographs (`The Ring Edit`, `The Earring Edit`, `The Layering Edit`, `The Bracelet Edit`), narrow architectural gaps across 4-col desktop/tablet, `1 → 1.035` pointer hover zoom, and native horizontal scroll-snap swipe gallery on mobile (`~1.8–2.1` visible tiles); zero fake social handles, usernames, or testimonials.
+- **Temporary & derived visual assets:** `src/assets/brand/brand-story-temporary-detail.webp` and four `src/assets/lifestyle/lifestyle-*.webp` portraits derived from existing authorized RAW session files after image generation returned `HTTP 503 UNAVAILABLE` (`gemini-nano-banana-3` server capacity exhaustion following prior `HTTP 429` limits); dedicated craftsmanship workbench and lifestyle generations remain itemized in the asset backlog.
+- **Routes & preview labels:** added `'story'`, `'care'`, `'shipping-info'`, `'payment-info'`, `'assistance'`, and `'lookbook'` to `PREVIEW_PATHS` in `routes/routes.jsx` with clean titles in `PreviewPage.jsx`.
+- **Tests:** `client/src/tests/phase07Editorial.test.jsx`, `tests/e2e/phase07.spec.js`, and `tests/e2e/phase07.capture.spec.js`.
+
+## [Unreleased] — Phase 06: featured collections, shop by occasion & gifting editorial (2026-12-10) — READY_FOR_REVIEW
+
+### Added
+
+- **Featured Collections showcase** (`components/homepage/collections/` + `config/homepageCollections.js`): asymmetric `52:48` portrait composition (`Everyday Gold`, `Modern Heirlooms`) on Warm Ivory (`#FAF8F3`) with desktop vertical stagger (`44–64px`), masked portrait reveals (`1.04 → 1`), and Champagne underline/arrow hover transitions.
+- **Shop by Occasion strip** (`components/homepage/occasions/` + `config/homepageOccasions.js`): 3 balanced `3:4` lifestyle editorial panels (`Wedding`, `Everyday`, `Celebrations`) on desktop/tablet and a native scroll-snap horizontal swipe gallery (`~1.35–1.55` cards visible) on mobile.
+- **The Art of Gifting campaign band** (`components/homepage/gifting/` + `config/homepageGifting.js`): full-width Soft Sand (`#E9DFD0`) split editorial layout (`~41%` copy left · `~59%` campaign photography right) with Deep Charcoal primary `Explore Gifts` CTA, hairline secondary discovery links (`Gifts for Her`, `Anniversary Gifts`, `Birthday Gifts`), and dormant `giftBudgetRanges` config (`enabled: false`).
+- **Temporary & derived visual assets:** `src/assets/collections/`, `src/assets/occasions/`, and temporary gifting image in `src/assets/gifting/gifting-temporary-campaign.webp` (`image-generator` returned `HTTP 429 RESOURCE_EXHAUSTED`, quota reset `2h31m40s`; unbranded ivory box & Indian bridal styling flagged pending quota recovery).
+- **Routes & preview labels:** added `'gifting/*'` and `'occasions/*'` to `PREVIEW_PATHS` in `routes/routes.jsx` with clean titles in `PreviewPage.jsx`.
+- **Tests:** `client/src/tests/phase06Editorial.test.jsx`, `tests/e2e/phase06.spec.js`, and `tests/e2e/phase06.capture.spec.js`.
+
+## [Unreleased] — Phase 05: new arrivals & bestsellers editorial showcase (2026-12-10) — READY_FOR_REVIEW
+
+### Added
+
+- **New Arrivals showcase** (`components/homepage/products/NewArrivals/`, `ProductCarousel/`, `ProductSectionHeading/`): horizontal native scroll-snap gallery below `Shop by Category` displaying 7 configurable sample pieces from `config/homepageProducts.js`, featuring thin hairline progress tracking, disabled start/end navigation arrows, clip-mask scroll reveals, and right-aligned `View All New Arrivals` link.
+- **Bestsellers showcase** (`components/homepage/products/Bestsellers/`, `EditorialProductFeature/`): asymmetric desktop split on Soft Sand (`#E9DFD0`) pairing a 3:4 portrait editorial photograph on the left with `Forever Favourites.`, two curated `ProductCard` instances, and `Explore the Collection` on the right; switches cleanly to an independent editorial vertical stack (`Heading → Campaign image → 2-col product grid → CTA`) on mobile/portrait viewports.
+- **Shared homepage interaction state** (`pages/HomePage/HomePage.jsx`): synchronized wishlist state (`aria-pressed`) across `NewArrivals` and `Bestsellers` plus a single shared `ProductQuickView` modal (`showCompareAt={false}` on homepage to exclude promotional discounts).
+- **Photography & dataset extensions:** dedicated product WebPs (`src/assets/products/`) and `bestsellers-campaign.webp` (`src/assets/campaigns/`) derived from existing Phase 03 studio/session imagery (`image-generator` returned `HTTP 429 RESOURCE_EXHAUSTED`, quota reset `2h54m2s`); extended central `data/mock/catalogue.js` with `collections`, `newArrival`, and `bestseller` flags.
+- **Tests:** `client/src/tests/homepageProducts.test.jsx`, `tests/e2e/homepageProducts.spec.js`, and `tests/e2e/homepageProducts.capture.spec.js`.
+
+## [Unreleased] — Phase 04: category experience & product card refinement (2026-12-10) — READY_FOR_REVIEW
+
+### Added
+
+- **Homepage Shop by Category** (`components/homepage/categories/`): `ShopByCategory`, `CategoryGallery`, `CategoryEditorialCard`, `categories.module.css`, and `config/homepageCategories.js` rendered directly below the locked `CinematicHero` on `HomePage`. Features four portrait 3:4 editorial categories (`Rings`, `Earrings`, `Necklaces`, `Bracelets`) with coordinated single-run IntersectionObserver scroll reveals, fine-pointer hover zoom + Champagne underline + directional arrow shift, 4-col desktop / 2-col tablet layout, and horizontal scroll-snap swipe gallery on mobile.
+- **Product Quick View** (`components/commerce/ProductQuickView.jsx`): reusable accessible `Modal` wrapper showing product photography, category label, sample price, mock metal/size selectors, and a direct `View product details` link.
+- **Consistent worn secondary product photography** (`celeste-necklace-worn.webp`, `lumiere-earrings-worn.webp`) derived from unused Phase 03 session portraits (image generation tool returned `HTTP 429 RESOURCE_EXHAUSTED`).
+- **Tests:** `client/src/tests/categories.test.jsx`, `ProductQuickView` coverage in `commerce.test.jsx`, `tests/e2e/categories.spec.js`, and `tests/e2e/categories.capture.spec.js`.
+
+### Changed
+
+- Refined `ProductCard` and `commerce.module.css` with optional category eyebrow, optional variant count note, `500ms` secondary-image crossfade + subtle scale, minimalist wishlist styling, and hairline `Quick View` bar.
+- Updated `data/mock/catalogue.js` with category labels, `/products/*` destinations, and consistent Studio → Worn image pairs (removing mismatched secondary photography on the unavailable bracelet sample).
+
+## [Unreleased] — Phase 03: homepage cinematic hero (2026-12-10) — READY_FOR_REVIEW (footage pending)
+
+### Added
+
+- **Homepage cinematic hero** (`components/homepage/hero/`): CinematicHero, HeroVideo, HeroContent, HeroVideoControls, BrandIntroduction, one `hero.module.css`.
+- **Configuration:** `config/heroCampaign.js` holds the campaign copy, posters, `video: null`, focal points, wash strength and the portrait composition query.
+- **Hooks:** `useHeroPlayback` and `useHeroEntrance`; `utils/sessionFlag.js`.
+- **Shared playback hook:** `components/media/useVideoPlayback.js`, extracted from VideoSurface and now used by both.
+- **Button:** a `to` prop renders a router `<Link>`.
+- **StorefrontLayout:** a `--site-header-height` variable.
+- **Assets:** original illustrative hero posters (WebP); synthetic test clips (`tests/fixtures/media`, tests only).
+- **Tests:**
+  - 19 client tests;
+  - `hero.spec.js` (layout, introduction, stability, poster, contrast, synthetic playback, reduced motion);
+  - hero axe scans;
+  - `hero.capture.spec.js`;
+  - the `addScrollRoom` e2e helper.
+
+### Changed
+
+- The homepage placeholder hero is replaced. HomePage renders `CinematicHero`, and `HomePage.module.css` is removed.
+- VideoSurface now uses the shared hook. Its behaviour is unchanged (its 9 tests pass) and it additionally pauses on hidden tabs.
+- Sticky-header e2e tests add test-only scroll room, because the homepage now fits the viewport.
+
+## [Unreleased] — Phase 02: storefront navigation and header (2026-12-10) — APPROVED to proceed
+
+### Added
+
+- **Storefront layout** at `/`: an announcement bar (config-driven; rotation with a pause control when there are several messages) and a sticky Classic Luxury header. The header has:
+  - a desktop brand row and category row;
+  - a dedicated mobile row;
+  - a compact state without layout shift (ADR-031).
+- **Navigation components** (`components/navigation/`):
+  - BrandWordmark, HeaderActions, DesktopNavigation;
+  - MegaMenu: editorial disclosure panels (ADR-032);
+  - SearchOverlay: local mock search with suggestions, categories, sample pieces, results, empty state and keyboard navigation;
+  - MobileNavigation: drawer with expandable groups.
+- **Configuration:** `config/brand.js` (temporary SIGMA) and `config/navigation.js` (temporary, illustrative content).
+- **Hook and pages:** `hooks/useStickyHeader.js`, `HomePage` (hero placeholder, Phase 03) and `PreviewPage` (honest temporary destinations, ADR-033).
+- **Overlay additions:** a `top` overlay placement and an `ariaLabel` option on OverlayLayer.
+- **Artwork:** original illustrative editorial artwork (ADR-034).
+- **Tests:**
+  - client tests grow from 64 to 95 (foundation-screen tests replaced);
+  - `navigation.spec.js` and new axe scans of every header state;
+  - a navigation capture spec with recordings.
+
+### Changed
+
+- The homepage no longer shows the Phase 00 foundation screen. `FoundationPage` and `useBackendStatus` are removed; the API service layer is kept.
+- Page titles come from React `<title>`: "SIGMA · Jewellery", "Rings · SIGMA".
+- `client.spec.js` now checks the storefront homepage. The Inter 600 face is loaded explicitly, because the header doesn't use it.
+
+### Fixed
+
+- **Overlay panels could not scroll internally when content was taller than the viewport.** The layer's grid row grew to fit its content. It is now `minmax(0, 1fr)`. This affected the Phase 01 Drawer and was found by the new drawer e2e test.
+- **The announcement content sat outside any landmark** (axe `region`). It is now a labelled `aside`.
+
+## [Unreleased] — Phase 01 closure (2026-12-10) — READY_FOR_REVIEW
+
+### Changed
+
+- **Functional colour tokens approved** (ADR-025): text-inverse (ivory), champagne-text `#74603D`, border-control (charcoal 55%), border-subtle (charcoal 14%), border-strong and focus-ring (charcoal). The `/design-system` badges read Approved; a unit test pins the values.
+- **Backend is independently installable** (ADR-029): API constants moved to `backend/src/constants/api.js`; the `file:../frontend/shared` dependency is removed. A parity test guards drift.
+
+### Added
+
+- Typography direction specimen (SIGMA wordmark, headline, section heading, product name, body, INR price) with a real-font e2e check.
+- `@axe-core/playwright` (dev only) and `tests/e2e/a11y.spec.js` (ADR-030).
+- Capture spec: typography specimen, full-page overview and a motion WebM recording.
+
+### Fixed
+
+- Toast container carried an `aria-label` without a role (axe `aria-prohibited-attr`).
+- Colour section cited the pre-restructure `packages/shared` path.
+
+## [Unreleased] — Phase 01: design system and motion architecture (2026-12-10) — READY_FOR_REVIEW
+
+### Added
+
+- **Tokens:**
+  - Fluid type scale with rem-based clamps and typography utility classes.
+  - Spacing to `--space-40`, stepped container gutters, section spacing, touch target, radii, focus ring and a single overlay elevation.
+  - Motion durations (100–1000ms), four easings, and stagger and reveal tokens, all zeroed under reduced motion or `html[data-motion='reduced']`.
+- **Provisional colour tokens (PROPOSED, not approved):** text-inverse, champagne-text `#74603D`, border-control, border-subtle, border-strong, focus-ring, backdrop, skeleton. Approved brand and semantic values are unchanged.
+- **Components:** layout primitives; Button, IconButton and Icon (lucide-react); form controls with FormField wiring; commerce presentation components on labelled mock data; Modal/Drawer/Dialog/Accordion/Tooltip/Popover on a shared accessible layer stack; skeleton, loader, empty, error, alert, toast and status feedback; VideoSurface.
+- **Motion primitives:** MotionProvider, useInView, usePresence, RevealText, RevealImage, FadeIn, StaggerGroup, EditorialParallax, AnimatedPresence, PageTransition (demo).
+- **`/design-system` internal route:** 27 sections, index, motion switch, replay and state inspection. Development builds only, unless `VITE_ENABLE_DESIGN_SYSTEM=true`.
+- **Tests:**
+  - 57 new client unit/component tests (client total 64), with jsdom stand-ins for IntersectionObserver, matchMedia and media playback.
+  - A Playwright design-system spec (responsive width matrix, overlays, reduced motion, fonts) and an opt-in screenshot capture spec.
+- **Configuration:** `E2E_CLIENT_PORT` / `E2E_ADMIN_PORT` / `E2E_API_PORT` let Playwright run its own servers alongside yours (ADR-028).
+- **Decisions:** ADR-023 to ADR-028.
+
+### Changed
+
+- **Token renames:** `--radius-xs` → `--radius-sm` (2px), the old `--radius-sm` (4px) → `--radius-md`, `--duration-fast|base|slow` → the new motion scale. `--letter-spacing-label` is now 0.04em. Existing usages were migrated.
+- The focus ring uses `--focus-ring-width` / `--focus-ring-offset`.
+
+### Fixed during Phase 01
+
+- Presence race: a stale exit frame could unmount an overlay opened right after page load.
+- Focus was not restored to the trigger in real browsers, because the page was still `inert` when focus returned.
+- RevealText accessible names joined words across lines.
+- React Router hydration warning on the lazy design-system route.
+
+## [Unreleased] — Phase 00: project foundation (2026-12-10)
+
+### Changed
+
+- **Repository layout:** split into two independent npm projects, `frontend/` (client, admin, shared, Playwright) and `backend/` (API), each with its own lockfile and lint/format config. Docs moved into `frontend/docs` and `backend/docs`. See ADR-022.
+
+### Added
+
+- **Monorepo:** npm workspaces (`client`, `admin`, `server`, `packages/shared`), a single lockfile, root scripts (`dev`, `dev:*`, `build`, `build:*`, `lint`, `format`, `format:check`, `test`, `test:e2e`), `.nvmrc` (Node 24), `.editorconfig`, `.gitignore`, Prettier and ESLint flat config.
+- **Shared package:** approved palette and provisional foundation tokens (`tokens.css`), self-hosted Marcellus 400 and Inter 400/500/600 WOFF2 (latin + latin-ext) with OFL licences (`fonts.css`), `reset.css`, `accessibility.css` (focus ring, skip link, visually-hidden, reduced motion), constants (API paths, error codes, brand palette and fonts, breakpoints) and `createApiClient`.
+- **Customer app:** Vite + React 19 + React Router 8 (port 5173, strict) with dev `/api` proxy, route table, root layout with skip link, root error boundary and route error element, a not-found page, env config, API service and a temporary Phase 00 foundation screen (wordmark, font specimens including ₹, palette, API/DB status).
+- **Admin app:** independent Vite + React app (port 5174, strict) with its own routes, layout, error handling, not-found page and temporary foundation screen.
+- **API:** Express 5 app factory and server entry; Zod-validated env; Pino structured logging with redaction; request IDs; Helmet; CORS allow-list; JSON body limit; per-IP rate limiting; standard success and error envelopes; 404 and error middleware; `GET /api/v1/health` and `GET /api/v1/ready`; Mongoose connection lifecycle with ping-based health; graceful shutdown.
+- **Tests:** 72 Vitest tests (shared 11, client 7, admin 5, server 49), plus 5 opt-in live MongoDB tests, and 32 Playwright smoke tests (Chromium at 390/768/1440 px; 4 API checks intentionally run only at 1440).
+- **CI:** GitHub Actions workflow (lint, format check, tests, both builds, Playwright). No deploy step.
+- **Docs:** README plus 13 documents under `docs/`.
+
+### Changed
+
+- Default API port is **5001** instead of the proposed 5000, because macOS AirPlay Receiver occupies 5000 (ADR-006, approved).
+
+### Phase 00 closure audit (2026-12-10)
+
+- **Process management:** Playwright no longer reuses whatever process answers on a port. Reuse is opt-in with `PW_REUSE_SERVERS=1`, and a taken port now fails with a clear message. The API logs an explicit `Port N is already in use…` message on `EADDRINUSE`. Recorded the manual `pkill -f` incident and added the process-management rule (ADR-018, DEVELOPMENT_GUIDELINES §9). Verified that one SIGINT cleanly stops all `npm run dev` processes.
+- **Security hardening:** production env validation requires https `CLIENT_ORIGIN`/`ADMIN_ORIGIN`. The unexpected-error log redacts MongoDB credentials from message and stack (ADR-019). Added 3 server tests (production https origins, production error-response shape, log redaction).
+- **Live MongoDB:** added the opt-in suite `npm run test:db -w server` (5 tests, loopback + `*_test` guard, excluded from the default run). Verified against a temporary local mongod 8.2.6, including the manual stop/restart recovery and shutdown scenario.
+- **Docs:** approvals recorded (ADR-004, 006, 014–017). Permanent typography and colour rules. Semantic colour proposals with contrast against ivory, sand and white. Dependency audit, security review, process model and outstanding items.
+
+### Phase 00 approval (2026-12-10)
+
+- Phase 00 technical implementation **approved**. Status of record: live MongoDB PASS; 109 tests passed, 4 intentionally skipped; `npm audit` 0 reported vulnerabilities; local commit DEFERRED; remote CI NOT RUN; production deployment NOT STARTED.
+- Semantic colours **approved** for functional UI states and supporting text only: success `#2F6B3F`, error `#9B2C2C`, warning `#7A5200`, information `#2C5577`, secondary text = Deep Charcoal at 78% (ADR-020). `tokens.css` comments updated; no token values changed.
+- Local commit deferred until a Git identity is provided (ADR-021).

@@ -1,0 +1,179 @@
+/* ---- Skeleton: quiet shimmer; static under reduced motion ---- */
+.skeleton {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--color-skeleton);
+}
+
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 45%), transparent);
+  transform: translateX(-100%);
+  animation: shimmer 1600ms var(--ease-standard) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+    display: none;
+  }
+}
+
+:root[data-motion='reduced'] .skeleton::after {
+  animation: none;
+  display: none;
+}
+
+.skeleton[data-shape='text'] {
+  block-size: 0.875em;
+  margin-block: 0.3em;
+}
+
+.skeleton[data-shape='circle'] {
+  border-radius: var(--radius-full);
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* ---- Empty and error states ---- */
+.state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  max-inline-size: 32rem;
+  margin-inline: auto;
+  padding-block: var(--space-16);
+  text-align: center;
+}
+
+.stateIcon {
+  display: grid;
+  place-items: center;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  border: var(--border-width-hairline) solid var(--color-border-subtle);
+  border-radius: var(--radius-full);
+  color: var(--color-charcoal);
+}
+
+.state[data-tone='error'] .stateIcon {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.stateTitle {
+  margin: 0;
+  font-size: var(--font-size-h3);
+}
+
+.stateBody {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.stateActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-block-start: var(--space-2);
+}
+
+/* ---- Alert: hairline left rule + icon + text ---- */
+.alert {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width-hairline) solid var(--color-border-subtle);
+  border-inline-start: var(--border-width-thick) solid var(--alert-color);
+  background: var(--color-white);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-snug);
+}
+
+.alert[data-tone='info'] {
+  --alert-color: var(--color-info);
+}
+
+.alert[data-tone='success'] {
+  --alert-color: var(--color-success);
+}
+
+.alert[data-tone='warning'] {
+  --alert-color: var(--color-warning);
+}
+
+.alert[data-tone='error'] {
+  --alert-color: var(--color-error);
+}
+
+.alertIcon {
+  color: var(--alert-color);
+  margin-block-start: 0.1em;
+}
+
+.alertTitle {
+  margin: 0 0 var(--space-1);
+  font-weight: var(--font-weight-semibold);
+}
+
+.alertBody {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.alertClose {
+  margin: calc(var(--space-2) * -1);
+}
+
+/* ---- Status indicator: dot + text ---- */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-label);
+}
+
+.statusDot {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--status-color);
+}
+
+.status[data-tone='success'] {
+  --status-color: var(--color-success);
+}
+
+.status[data-tone='error'] {
+  --status-color: var(--color-error);
+}
+
+.status[data-tone='warning'] {
+  --status-color: var(--color-warning);
+}
+
+.status[data-tone='info'] {
+  --status-color: var(--color-info);
+}
+
+.status[data-tone='neutral'] {
+  --status-color: var(--color-text-secondary);
+}
+
+/* Hollow dot for "pending"/"unknown" so shape, not only colour, differs. */
+.status[data-tone='neutral'] .statusDot {
+  border: var(--border-width-hairline) solid var(--status-color);
+  background: transparent;
+}

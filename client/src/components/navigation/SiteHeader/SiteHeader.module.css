@@ -1,0 +1,113 @@
+/*
+ * Header geometry lives in custom properties. `.headerSlot` reserves the initial header height
+ * in document flow so the fixed `.header` can smoothly compact on scroll with zero layout shift.
+ */
+.headerSlot {
+  block-size: var(--site-header-height, 3.75rem);
+  flex: none;
+}
+
+.header {
+  --header-brand-height: 3.75rem; /* mobile row: 60 */
+  --header-nav-height: 2.75rem; /* desktop category row: 44 */
+
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: var(--z-sticky);
+  background: var(--color-background);
+  border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+}
+
+/* ---- Shared three-column row: equal side columns keep the wordmark on the true centre ---- */
+.brandRow,
+.mobile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  block-size: var(--header-brand-height);
+  inline-size: min(100%, var(--container-wide));
+  margin-inline: auto;
+  padding-inline: var(--container-gutter);
+  transition: block-size var(--duration-standard) var(--ease-editorial);
+}
+
+.start,
+.end {
+  display: flex;
+  align-items: center;
+}
+
+.start {
+  justify-content: flex-start;
+  margin-inline-start: calc(var(--space-3) * -1); /* optical: icon glyph aligns with gutter */
+}
+
+.end {
+  justify-content: flex-end;
+  margin-inline-end: calc(var(--space-3) * -1);
+}
+
+.centre {
+  display: flex;
+  justify-content: center;
+}
+
+.desktop {
+  display: none;
+}
+
+/* Very small phones: tighten the icon spacing so nothing overlaps the wordmark. */
+@media (max-width: 359px) {
+  .mobile {
+    padding-inline: var(--space-3);
+  }
+
+  .mobile .start,
+  .mobile .end {
+    margin-inline: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .header {
+    --header-brand-height: 4.25rem; /* tablet: 68 */
+  }
+}
+
+@media (min-width: 1024px) {
+  .header {
+    --header-brand-height: 4.25rem; /* 68 + 44 nav = 112px total */
+    --header-nav-height: 2.75rem; /* 44 */
+  }
+
+  .header[data-compact='true'] {
+    --header-brand-height: 3.125rem; /* 50 + 38 nav = 88px compact */
+    --header-nav-height: 2.375rem; /* 38 */
+  }
+
+  .desktop {
+    display: block;
+  }
+
+  .mobile {
+    display: none;
+  }
+
+  .start {
+    margin-inline-start: 0;
+  }
+
+  .end {
+    margin-inline-end: calc(var(--space-3) * -1);
+  }
+
+  .wordmark {
+    transform-origin: center;
+    transition: transform var(--duration-standard) var(--ease-editorial);
+  }
+
+  .header[data-compact='true'] .wordmark {
+    transform: scale(0.84);
+  }
+}

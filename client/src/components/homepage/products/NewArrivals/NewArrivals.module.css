@@ -1,0 +1,11 @@
+.section {
+  background-color: var(--color-ivory);
+  padding-block: clamp(3rem, 2rem + 3.6vw, 6.25rem) clamp(4rem, 2.5rem + 4.5vw, 7.5rem);
+}
+
+.inner {
+  display: grid;
+  gap: clamp(2rem, 1.5rem + 1.8vw, 3.25rem);
+  padding-block-start: clamp(2.5rem, 1.8rem + 2.5vw, 4.5rem);
+  border-block-start: var(--border-width-hairline) solid var(--color-border-subtle);
+}

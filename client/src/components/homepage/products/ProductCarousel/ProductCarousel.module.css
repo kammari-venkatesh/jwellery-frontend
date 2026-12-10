@@ -1,0 +1,131 @@
+.wrap {
+  --carousel-gap: clamp(1rem, 0.7rem + 1vw, 1.75rem); /* 16 → 28px */
+
+  display: grid;
+  gap: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+}
+
+.track {
+  display: flex;
+  gap: var(--carousel-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline-start: 0;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Mobile (< 768px): bleed gallery to viewport edges for effortless peek & thumb swipe */
+@media (max-width: 767px) {
+  .track {
+    margin-inline: calc(var(--container-gutter) * -1);
+    padding-inline: var(--container-gutter);
+    scroll-padding-inline-start: var(--container-gutter);
+  }
+}
+
+.item {
+  flex: 0 0 calc((100% - var(--carousel-gap)) / 1.85);
+  min-inline-size: 0;
+  scroll-snap-align: start;
+  clip-path: inset(6% 0 0 0);
+  transform: translate3d(0, 1rem, 0);
+  transition:
+    clip-path 780ms var(--ease-editorial) calc(200ms + var(--card-index, 0) * 95ms),
+    transform 780ms var(--ease-editorial) calc(200ms + var(--card-index, 0) * 95ms);
+}
+
+@media (max-width: 359px) {
+  .item {
+    flex: 0 0 74%;
+  }
+}
+
+@media (min-width: 768px) {
+  .item {
+    flex: 0 0 calc((100% - 2 * var(--carousel-gap)) / 2.65);
+  }
+}
+
+@media (min-width: 1024px) {
+  .item {
+    /* Four full cards visible + refined partial fifth-card scroll affordance */
+    flex: 0 0 calc((100% - 3.35 * var(--carousel-gap)) / 4.2);
+  }
+}
+
+[data-revealed='true'] .item {
+  clip-path: inset(0 0 0 0);
+  transform: none;
+}
+
+/* ---- Controls: minimal hairline progress + thin-stroke navigation buttons ---- */
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  transform: translate3d(0, 0.5rem, 0);
+  transition: transform 520ms var(--ease-editorial) 420ms;
+}
+
+[data-revealed='true'] .controls {
+  transform: none;
+}
+
+.progressTrack {
+  position: relative;
+  flex: 1 1 auto;
+  max-inline-size: 18rem;
+  block-size: 1px;
+  background-color: var(--color-border-subtle);
+  overflow: hidden;
+}
+
+.progressFill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-charcoal);
+  transform-origin: left center;
+  transform: scaleX(var(--fill-scale, 0.55));
+  transition: transform 180ms var(--ease-standard);
+}
+
+.arrows {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.arrows button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item,
+  .controls,
+  .progressFill {
+    transition: none;
+  }
+
+  .item,
+  .controls {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+
+:root[data-motion='reduced'] .item,
+:root[data-motion='reduced'] .controls,
+:root[data-motion='reduced'] .progressFill {
+  transition: none;
+}

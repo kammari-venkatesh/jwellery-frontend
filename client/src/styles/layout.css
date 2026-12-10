@@ -1,0 +1,6 @@
+/* Layout primitives. Component layouts belong in CSS Modules. */
+.container {
+  inline-size: min(100%, var(--container-default));
+  margin-inline: auto;
+  padding-inline: var(--container-gutter);
+}

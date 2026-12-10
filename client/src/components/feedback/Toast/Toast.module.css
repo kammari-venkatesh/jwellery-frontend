@@ -1,0 +1,65 @@
+.region {
+  position: fixed;
+  inset-block-end: var(--space-4);
+  inset-inline: var(--space-4);
+  z-index: var(--z-toast);
+  display: grid;
+  justify-items: end;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .region {
+    inset-block-end: var(--space-6);
+    inset-inline: auto var(--space-6);
+    inline-size: min(24rem, calc(100vw - var(--space-12)));
+  }
+}
+
+.toast {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-3);
+  align-items: start;
+  inline-size: 100%;
+  padding: var(--space-4);
+  background: var(--color-charcoal);
+  color: var(--color-text-inverse);
+  box-shadow: var(--shadow-overlay);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-snug);
+  pointer-events: auto;
+  transition:
+    opacity var(--duration-standard) var(--ease-standard),
+    transform var(--duration-standard) var(--ease-enter);
+}
+
+.toast[data-visible='false'] {
+  opacity: 0;
+  transform: translate3d(0, var(--space-3), 0);
+}
+
+.icon {
+  margin-block-start: 0.1em;
+}
+
+.message {
+  margin: 0;
+}
+
+.close {
+  margin: calc(var(--space-2) * -1);
+  color: inherit;
+}
+
+.close:hover:not(:disabled) {
+  background-color: rgb(250 248 243 / 12%);
+}
+
+.region > div {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-2);
+  inline-size: 100%;
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@jewellery/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Design tokens, self-hosted fonts and framework-agnostic constants shared by all apps.",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    "./styles/tokens.css": "./styles/tokens.css",
+    "./styles/fonts.css": "./styles/fonts.css",
+    "./styles/reset.css": "./styles/reset.css",
+    "./styles/accessibility.css": "./styles/accessibility.css",
+    "./constants": "./constants/index.js",
+    "./api": "./api/index.js"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

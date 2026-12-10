@@ -1,0 +1,36 @@
+.root {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-6);
+  min-block-size: 100vh;
+  padding: var(--space-16) var(--container-gutter);
+  text-align: center;
+}
+
+.title {
+  font-size: var(--font-size-h2);
+}
+
+.message {
+  max-inline-size: 36rem;
+  color: var(--color-text-secondary);
+}
+
+.action {
+  padding: var(--space-3) var(--space-6);
+  border: var(--border-width-hairline) solid var(--color-charcoal);
+  border-radius: var(--radius-none);
+  background: var(--color-charcoal);
+  color: var(--color-ivory);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+  transition: background-color var(--duration-hover) var(--ease-standard);
+}
+
+.action:hover {
+  background: transparent;
+  color: var(--color-charcoal);
+}

@@ -1,0 +1,183 @@
+/* Layout primitives. Spacing values always resolve to --space-* tokens. */
+
+.container {
+  inline-size: 100%;
+  max-inline-size: calc(var(--container-max) + var(--container-gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--container-gutter);
+}
+
+.container[data-size='narrow'] {
+  --container-max: var(--container-narrow);
+}
+
+.container[data-size='default'] {
+  --container-max: var(--container-default);
+}
+
+.container[data-size='wide'] {
+  --container-max: var(--container-wide);
+}
+
+.container[data-size='full'] {
+  max-inline-size: none;
+  padding-inline: 0;
+}
+
+.section {
+  padding-block: var(--section-space);
+}
+
+.section[data-spacing='compact'] {
+  padding-block: var(--section-space-compact);
+}
+
+.section[data-spacing='none'] {
+  padding-block: 0;
+}
+
+.section[data-tone='secondary'] {
+  background: var(--color-background-secondary);
+}
+
+.section[data-tone='surface'] {
+  background: var(--color-surface);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap, var(--space-4));
+}
+
+.stack[data-align='start'] {
+  align-items: flex-start;
+}
+
+.stack[data-align='center'] {
+  align-items: center;
+}
+
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: var(--align, center);
+  justify-content: var(--justify, flex-start);
+  gap: var(--gap, var(--space-3));
+}
+
+.inline[data-wrap='false'] {
+  flex-wrap: nowrap;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols-base, 1), minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  row-gap: var(--row-gap, var(--grid-gap-row));
+}
+
+.grid[data-auto='true'] {
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--min-item), 100%), 1fr));
+}
+
+@media (min-width: 768px) {
+  .grid:not([data-auto='true']) {
+    grid-template-columns: repeat(var(--cols-md, var(--cols-base, 1)), minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid:not([data-auto='true']) {
+    grid-template-columns: repeat(
+      var(--cols-lg, var(--cols-md, var(--cols-base, 1))),
+      minmax(0, 1fr)
+    );
+  }
+}
+
+/* EditorialGrid: stacked on mobile, 12-column asymmetric compositions from 1024px. */
+.editorial {
+  display: grid;
+  gap: var(--space-10) var(--grid-gap);
+}
+
+@media (min-width: 1024px) {
+  .editorial {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: var(--align, start);
+  }
+
+  .editorial[data-layout='split'] > :nth-child(1) {
+    grid-column: 1 / span 6;
+  }
+
+  .editorial[data-layout='split'] > :nth-child(2) {
+    grid-column: 7 / span 6;
+  }
+
+  .editorial[data-layout='feature-start'] > :nth-child(1) {
+    grid-column: 1 / span 7;
+  }
+
+  .editorial[data-layout='feature-start'] > :nth-child(2) {
+    grid-column: 9 / span 4;
+  }
+
+  .editorial[data-layout='feature-end'] > :nth-child(1) {
+    grid-column: 1 / span 4;
+  }
+
+  .editorial[data-layout='feature-end'] > :nth-child(2) {
+    grid-column: 6 / span 7;
+  }
+
+  .editorial[data-layout='offset'] > :nth-child(1) {
+    grid-column: 1 / span 5;
+  }
+
+  .editorial[data-layout='offset'] > :nth-child(2) {
+    grid-column: 7 / span 6;
+    margin-block-start: var(--space-24);
+  }
+}
+
+.divider {
+  inline-size: 100%;
+  block-size: 0;
+  margin: 0;
+  border: 0;
+  border-block-start: var(--border-width-hairline) solid var(--color-border-subtle);
+}
+
+.divider[data-variant='strong'] {
+  border-color: var(--color-border-strong);
+}
+
+.divider[data-orientation='vertical'] {
+  inline-size: 0;
+  block-size: auto;
+  align-self: stretch;
+  border-block-start: 0;
+  border-inline-start: var(--border-width-hairline) solid var(--color-border-subtle);
+}
+
+/* Decorative champagne rule: short, never carries meaning. */
+.divider[data-variant='accent'] {
+  inline-size: var(--space-12);
+  border-color: var(--color-accent);
+}
+
+.aspect {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: var(--ratio, 4 / 5);
+}
+
+.aspect > :is(img, video, picture, iframe) {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}

@@ -1,0 +1,787 @@
+/*
+ * Homepage four-slide cinematic hero carousel (Phase 03).
+ *
+ * Coordinated entrance & slide-transition choreography:
+ *   Initial mount (--t0 = 700ms after first-visit veil, 0ms otherwise):
+ *     media 0 → 1050ms · eyebrow 180 → 830ms · headline lines 260/380 → 960/1080ms
+ *     supporting 480 → 1100ms · CTA 580 → 1200ms · controls 650 → 1250ms
+ *   Slide transitions (--t0 = 0ms):
+ *     outgoing media holds at z-index -2 while incoming media crossfades + unmasks + scales
+ *     1.035 → 1 over 950ms (cubic-bezier(0.22, 1, 0.36, 1)). Outgoing copy exits over 360ms
+ *     while incoming headline lines reveal inside overflow masks and CTA staggers behind.
+ *
+ * Only opacity, transform and clip-path animate. data-entrance="none" disables all motion.
+ */
+
+/* ---- Section ---- */
+.hero {
+  --t0: 0ms;
+  --hero-gutter: var(--container-gutter);
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  overflow: clip;
+  block-size: max(34rem, calc(100svh - var(--site-header-height, 0px)));
+  background-color: var(--color-ivory);
+  color: var(--color-text-primary);
+  touch-action: pan-y; /* allow horizontal swipe gestures without fighting vertical scroll */
+}
+
+.hero[data-entrance='intro'] {
+  --t0: 700ms;
+}
+
+/* ---- Media layers (outgoing holds underneath at z-index -2; incoming reveals at -1) ---- */
+.slideMedia {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--color-ivory);
+}
+
+.slideMedia[data-theme='light'] {
+  background-color: var(--color-charcoal);
+}
+
+.slideMedia[data-role='outgoing'] {
+  z-index: -2;
+}
+
+.slideMedia[data-role='incoming'] {
+  z-index: -1;
+  animation: slideMediaIn 950ms var(--ease-editorial) var(--t0) both;
+}
+
+.slideMedia[data-role='incoming'][data-direction='prev'] {
+  animation-name: slideMediaInPrev;
+}
+
+.parallax,
+.parallax > * {
+  position: absolute;
+  inset: 0;
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+}
+
+.poster,
+.video {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: var(--hero-focal-desktop, center);
+}
+
+/* Portrait-aspect campaigns in desktop widescreen blend organically from the right over ivory. */
+@media (min-width: 768px) and (orientation: landscape), (min-width: 1024px) {
+  .slideMedia[data-fit='editorial-right'] .parallax {
+    inset-inline: 28% 0;
+  }
+
+  .slideMedia[data-fit='editorial-right'] .picture {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 42%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 42%);
+  }
+
+  .slideMedia[data-theme='light']::after {
+    background:
+      radial-gradient(
+        ellipse 36% 62% at 14% 56%,
+        rgb(14 12 10 / calc(var(--hero-scrim, 0.68) * 100%)) 0%,
+        rgb(14 12 10 / calc(var(--hero-scrim, 0.68) * 84%)) 58%,
+        rgb(14 12 10 / calc(var(--hero-scrim, 0.68) * 28%)) 82%,
+        transparent 100%
+      ),
+      linear-gradient(
+        90deg,
+        rgb(14 12 10 / calc(var(--hero-scrim, 0.68) * 92%)) 0%,
+        rgb(14 12 10 / calc(var(--hero-scrim, 0.68) * 62%)) 26%,
+        transparent 40%
+      );
+  }
+
+  .content[data-theme='light'] {
+    max-inline-size: 29rem;
+  }
+
+  .content[data-theme='light'] .eyebrow,
+  .content[data-theme='light'] .supporting {
+    inline-size: fit-content;
+    color: rgb(250 248 243 / 92%);
+    text-shadow: 0 1px 14px rgb(12 10 8 / 45%);
+  }
+
+  .content[data-theme='light'] .title {
+    inline-size: fit-content;
+    font-size: clamp(2.875rem, 1.1rem + 3.1vw, 4.5rem);
+    color: var(--color-text-inverse);
+    text-shadow: 0 2px 24px rgb(12 10 8 / 38%);
+  }
+
+  .content[data-theme='light'] .cta {
+    min-block-size: 3rem;
+    padding-inline: var(--space-8);
+    font-size: var(--font-size-caption);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    background-color: rgb(20 17 15 / 38%);
+    color: var(--color-text-inverse);
+    border-color: rgb(250 248 243 / 78%);
+  }
+
+  .content[data-theme='light'] .cta:hover,
+  .content[data-theme='light'] .cta:focus-visible {
+    background-color: var(--color-ivory);
+    color: var(--color-charcoal);
+    border-color: var(--color-ivory);
+  }
+
+  .hero[data-theme='light'] .carouselControls {
+    background: rgb(20 17 15 / 52%);
+    border: 1px solid rgb(250 248 243 / 16%);
+  }
+
+  .hero[data-theme='light'] .counter,
+  .hero[data-theme='light'] .controlButton {
+    color: var(--color-text-inverse);
+  }
+
+  .hero[data-theme='light'] .counterTotal {
+    color: rgb(250 248 243 / 68%);
+  }
+
+  .hero[data-theme='light'] .progressTrack {
+    background-color: rgb(250 248 243 / 24%);
+  }
+
+  .hero[data-theme='light'] .progressFill {
+    background-color: var(--color-ivory);
+  }
+
+  .hero[data-theme='light'] .controls button {
+    background-color: rgb(20 17 15 / 52%);
+    border-color: rgb(250 248 243 / 22%);
+    color: var(--color-text-inverse);
+  }
+
+  .hero[data-theme='light'] .controls button:hover {
+    background-color: rgb(20 17 15 / 76%);
+    border-color: rgb(250 248 243 / 48%);
+  }
+}
+
+/* Video fades in over the poster once frames actually play; the poster stays beneath. */
+.video {
+  opacity: 0;
+  transition: opacity var(--duration-cinematic) var(--ease-standard);
+}
+
+.slideMedia[data-status='playing'] .video,
+.slideMedia[data-has-played='true']:not([data-status='error']) .video {
+  opacity: 1;
+}
+
+.slideMedia[data-status='error'] .video {
+  display: none;
+}
+
+/* Subtle ivory atmospheric wash on the left negative space for guaranteed contrast. */
+.slideMedia::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-ivory) calc(var(--hero-scrim, 0) * 100%), transparent) 0%,
+    color-mix(in srgb, var(--color-ivory) calc(var(--hero-scrim, 0) * 78%), transparent) 26%,
+    transparent 46%
+  );
+  pointer-events: none;
+}
+
+/* ---- Content ---- */
+.inner {
+  position: relative;
+  display: grid;
+  align-content: center;
+  inline-size: 100%;
+  max-inline-size: var(--container-wide);
+  margin-inline: auto;
+  padding-inline: var(--hero-gutter);
+  padding-block: var(--space-12) calc(var(--space-16) + 3svh);
+}
+
+.content {
+  grid-area: 1 / 1;
+  max-inline-size: 36rem;
+}
+
+.content[data-align='center'] {
+  justify-self: center;
+  text-align: center;
+}
+
+.content[data-copy-state='exiting'] {
+  z-index: 1;
+  pointer-events: none;
+  animation: copyOut 360ms var(--ease-exit) both;
+}
+
+.content[data-copy-state='entering'] {
+  z-index: 2;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+  font-family: var(--font-body);
+  font-size: var(--font-size-eyebrow);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.4;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.content[data-copy-state='entering'] .eyebrow {
+  animation: rise var(--duration-editorial) var(--ease-editorial) calc(var(--t0) + 180ms) both;
+}
+
+.eyebrow::before {
+  content: '';
+  inline-size: 1.75rem;
+  block-size: 1px;
+  background-color: var(--color-champagne);
+  flex-shrink: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  font-synthesis: none;
+  /* 60 → 92 on large desktops, fluid below. */
+  font-size: clamp(3.375rem, 1.2rem + 4vw, 5.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  color: var(--color-text-primary);
+}
+
+/* Editorial line mask: each authored line slides up inside its own clipped box. */
+.line {
+  display: block;
+  overflow: clip;
+  padding-block-end: 0.1em;
+  margin-block-end: -0.1em;
+}
+
+.lineInner {
+  display: block;
+}
+
+.content[data-copy-state='entering'] .lineInner {
+  animation: lineIn 750ms var(--ease-editorial) calc(var(--t0) + 260ms + var(--line, 0) * 110ms)
+    both;
+}
+
+.supporting {
+  margin: var(--space-5) 0 0;
+  max-inline-size: 26rem;
+  font-family: var(--font-body);
+  font-size: clamp(0.9375rem, 0.88rem + 0.2vw, 1.0625rem);
+  line-height: 1.65;
+  letter-spacing: 0.01em;
+  color: var(--color-text-secondary);
+}
+
+.content[data-copy-state='entering'] .supporting {
+  animation: rise var(--duration-editorial) var(--ease-editorial) calc(var(--t0) + 480ms) both;
+}
+
+.actions {
+  display: flex;
+  margin-block-start: var(--space-8);
+}
+
+.content[data-copy-state='entering'] .actions {
+  animation: rise var(--duration-editorial) var(--ease-editorial) calc(var(--t0) + 580ms) both;
+}
+
+.cta {
+  min-block-size: 3.25rem;
+  padding-inline: var(--space-10);
+  font-size: var(--font-size-small);
+  letter-spacing: 0.05em;
+  transition:
+    background-color var(--duration-standard) var(--ease-editorial),
+    color var(--duration-standard) var(--ease-editorial),
+    border-color var(--duration-standard) var(--ease-editorial),
+    opacity var(--duration-micro) var(--ease-standard);
+}
+
+.cta svg {
+  transition: transform var(--duration-standard) var(--ease-editorial);
+}
+
+.cta:hover svg,
+.cta:focus-visible svg {
+  transform: translateX(0.3rem);
+}
+
+/* ---- Minimal carousel controls (01 ———— 04  ‹ ⏸ ›) ---- */
+.carouselControls {
+  position: absolute;
+  inset-block-end: var(--space-6);
+  inset-inline-end: max(
+    var(--hero-gutter),
+    calc((100% - var(--container-wide)) / 2 + var(--hero-gutter))
+  );
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+  background: color-mix(in srgb, var(--color-ivory) 82%, transparent);
+  animation: fade var(--duration-editorial) var(--ease-standard) calc(var(--t0) + 650ms) both;
+}
+
+.counter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-body);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  color: var(--color-text-primary);
+}
+
+.counterTotal {
+  color: var(--color-text-secondary);
+}
+
+.progressTrack {
+  position: relative;
+  inline-size: 4rem;
+  block-size: 1px;
+  background-color: rgb(48 42 36 / 20%);
+  overflow: hidden;
+}
+
+.progressFill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-charcoal);
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: progressAdvance var(--slide-duration, 6500ms) linear both;
+}
+
+.carouselControls[data-playing='false'] .progressFill {
+  animation-play-state: paused;
+}
+
+.hero[data-entrance='none'] .progressFill {
+  animation: none;
+  transform: scaleX(1);
+}
+
+.controlButtons {
+  display: inline-flex;
+  align-items: center;
+}
+
+.controlButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--touch-target);
+  min-block-size: var(--touch-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-charcoal);
+  cursor: pointer;
+  transition: opacity var(--duration-hover) var(--ease-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.controlButton:hover {
+  opacity: 0.65;
+}
+
+.controlButton:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: -4px;
+}
+
+/* ---- Video play/pause control (rendered only when actual video footage exists) ---- */
+.controls {
+  position: absolute;
+  inset-block-end: var(--space-6);
+  inset-inline-start: max(
+    var(--hero-gutter),
+    calc((100% - var(--container-wide)) / 2 + var(--hero-gutter))
+  );
+  z-index: 3;
+  animation: fade var(--duration-editorial) var(--ease-standard) calc(var(--t0) + 700ms) both;
+}
+
+.controls[data-status='loading'] button {
+  cursor: progress;
+}
+
+/* ---- Brand introduction (first visit of the session only) ---- */
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  background-color: var(--color-ivory);
+  pointer-events: none;
+  animation: veilOut var(--duration-standard) var(--ease-exit) 650ms both;
+}
+
+.mark {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  font-synthesis: none;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  line-height: 1.1;
+  letter-spacing: 0.32em;
+  margin-inline-end: -0.32em;
+  color: var(--color-text-primary);
+  animation: markIn 580ms var(--ease-editorial) 0ms both;
+}
+
+.rule {
+  inline-size: 4rem;
+  block-size: 1px;
+  background-color: var(--color-champagne);
+  transform-origin: center;
+  animation: ruleIn 550ms var(--ease-editorial) 120ms both;
+}
+
+/* ---- Portrait composition: phones and portrait tablets (HERO_PORTRAIT_QUERY) ---- */
+@media (max-width: 767px), (max-width: 1023px) and (orientation: portrait) {
+  .hero {
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+
+  .slideMedia {
+    position: relative;
+    inset: auto;
+    grid-area: 1 / 1;
+    min-block-size: 0;
+  }
+
+  .slideMedia[data-role='outgoing'] {
+    z-index: 0;
+  }
+
+  .slideMedia[data-role='incoming'] {
+    z-index: 1;
+  }
+
+  .poster,
+  .video {
+    object-position: var(--hero-focal-mobile, 50% 32%);
+  }
+
+  /* Soft atmospheric feather into Warm Ivory at the bottom edge of the portrait frame. */
+  .slideMedia::after {
+    background: linear-gradient(
+      to top,
+      var(--color-ivory) 0%,
+      color-mix(in srgb, var(--color-ivory) 65%, transparent) 6%,
+      transparent 16%
+    );
+  }
+
+  .inner {
+    position: relative;
+    z-index: 2;
+    grid-row: 2;
+    align-content: start;
+    justify-items: center;
+    text-align: center;
+    padding-block: var(--space-3) var(--space-2);
+    background-color: var(--color-ivory);
+  }
+
+  .content {
+    display: grid;
+    justify-items: center;
+  }
+
+  .eyebrow {
+    margin-block-end: var(--space-3);
+  }
+
+  .eyebrow::before {
+    display: none;
+  }
+
+  .title {
+    font-size: clamp(2.125rem, 1.45rem + 4.2vw, 3.125rem); /* 34 at 320 → 50 on portrait tablets */
+    line-height: 1.06;
+  }
+
+  .supporting {
+    margin-block-start: var(--space-3);
+  }
+
+  .actions {
+    margin-block-start: var(--space-5);
+  }
+
+  .carouselControls {
+    position: static;
+    grid-row: 3;
+    justify-self: center;
+    gap: var(--space-2);
+    padding: 0 var(--space-2) max(var(--space-2), env(safe-area-inset-bottom));
+    background: transparent;
+  }
+
+  .progressTrack {
+    inline-size: 2.75rem;
+  }
+
+  .controls {
+    inset-block: var(--space-4) auto;
+    inset-inline: auto var(--hero-gutter);
+  }
+}
+
+@media (max-width: 767px) and (orientation: portrait) {
+  .hero {
+    block-size: max(28rem, calc(100svh - var(--site-header-height, 0px)));
+  }
+}
+
+@media (max-width: 767px) and (orientation: portrait) and (max-height: 700px) {
+  .poster,
+  .video {
+    object-position: 50% 38%;
+  }
+
+  .inner {
+    padding-block: var(--space-2) var(--space-1);
+  }
+
+  .eyebrow {
+    margin-block-end: var(--space-2);
+  }
+
+  .title {
+    font-size: clamp(1.875rem, 1.4rem + 3vw, 2.25rem);
+  }
+
+  .supporting {
+    margin-block-start: var(--space-2);
+    font-size: var(--font-size-small);
+  }
+
+  .actions {
+    margin-block-start: var(--space-3);
+  }
+
+  .cta {
+    min-block-size: var(--touch-target);
+  }
+}
+
+/* ---- Held under the opening overlay: every entrance/progress animation waits on its first
+   frame and resumes at the handover. !important: the slide/copy selectors set the animation
+   shorthand (which resets play-state) at higher specificity. ---- */
+.hero[data-held='true'] *,
+.hero[data-held='true'] *::before,
+.hero[data-held='true'] *::after {
+  animation-play-state: paused !important;
+}
+
+/* After the opening overlay, slide 1's media is already on screen: the overlay ends on its
+   campaign frame, so the media must not fade in from blank beneath it. The copy still enters. */
+.hero[data-opening-handover='true'] .slideMedia[data-role='incoming'] {
+  animation: none;
+}
+
+/* After the opening frame has slid away, the copy continues its motion as one overlapping
+   sequence (eyebrow → headline lines → description → CTA → controls). Longhands only, so the
+   approved keyframes, easing and the normal (non-opening) entrance are unchanged. */
+.hero[data-opening-handover='true'] .content[data-copy-state='entering'] .eyebrow {
+  animation-duration: 450ms;
+  animation-delay: 0ms;
+}
+
+.hero[data-opening-handover='true'] .content[data-copy-state='entering'] .lineInner {
+  animation-duration: 1000ms;
+  animation-delay: calc(120ms + var(--line, 0) * 140ms);
+}
+
+.hero[data-opening-handover='true'] .content[data-copy-state='entering'] .supporting {
+  animation-duration: 580ms;
+  animation-delay: 520ms;
+}
+
+.hero[data-opening-handover='true'] .content[data-copy-state='entering'] .actions {
+  animation-duration: 580ms;
+  animation-delay: 660ms;
+}
+
+.hero[data-opening-handover='true'] .carouselControls {
+  animation-duration: 450ms;
+  animation-delay: 820ms;
+}
+
+.hero[data-opening-handover='true'] .controls {
+  animation-duration: 450ms;
+  animation-delay: 860ms;
+}
+
+/* ---- Reduced motion: wins over all slide/copy animation selectors ---- */
+.hero[data-entrance='none'] *,
+.hero[data-entrance='none'] *::after,
+.hero[data-entrance='none'] [data-role],
+.hero[data-entrance='none'] [data-copy-state],
+.hero[data-entrance='none'] [data-copy-state] .eyebrow,
+.hero[data-entrance='none'] [data-copy-state] .lineInner,
+.hero[data-entrance='none'] [data-copy-state] .supporting,
+.hero[data-entrance='none'] [data-copy-state] .actions {
+  animation: none;
+}
+
+/* ---- Keyframes ---- */
+@keyframes slideMediaIn {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 0 3%);
+    transform: scale(1.035);
+  }
+
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: scale(1);
+  }
+}
+
+@keyframes slideMediaInPrev {
+  from {
+    opacity: 0;
+    clip-path: inset(0 3% 0 0);
+    transform: scale(1.035);
+  }
+
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: scale(1);
+  }
+}
+
+@keyframes copyOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate3d(0, -0.5rem, 0);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.75rem, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lineIn {
+  from {
+    transform: translate3d(0, 108%, 0);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes progressAdvance {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes veilOut {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes markIn {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    letter-spacing: 0.42em;
+    margin-inline-end: -0.42em;
+    transform: translate3d(0, 0.5rem, 0);
+  }
+
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    letter-spacing: 0.32em;
+    margin-inline-end: -0.32em;
+    transform: none;
+  }
+}
+
+@keyframes ruleIn {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}

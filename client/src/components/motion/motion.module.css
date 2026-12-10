@@ -1,0 +1,160 @@
+/*
+ * Motion primitives. Every duration and easing comes from tokens.css, so reduced motion
+ * (which zeroes the tokens) makes every primitive render its final state instantly.
+ * Only transform, opacity and clip-path are animated.
+ */
+
+/* ---- RevealText: line-by-line, clipped, upward ---- */
+.revealText {
+  margin: 0;
+}
+
+.line {
+  display: block;
+  overflow: clip;
+  /* Room for descenders without visibly clipping them. */
+  padding-block-end: 0.12em;
+  margin-block-end: -0.12em;
+}
+
+.lineInner {
+  display: block;
+  transform: translate3d(0, 108%, 0);
+  transition: transform var(--duration-editorial) var(--ease-editorial);
+  transition-delay: calc(
+    var(--reveal-delay, 0ms) + min(var(--line-index, 0) * var(--stagger-step), var(--stagger-max))
+  );
+}
+
+[data-revealed='true'] > .line > .lineInner {
+  transform: none;
+}
+
+/* ---- RevealImage: directional clipping mask + optional settle-in scale ---- */
+.revealImage {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  background: var(--color-skeleton);
+}
+
+.revealImage img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.revealMask {
+  block-size: 100%;
+  transition: clip-path var(--reveal-duration, var(--duration-cinematic)) var(--ease-editorial);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.revealMask[data-direction='up'] {
+  clip-path: inset(100% 0 0 0);
+}
+
+.revealMask[data-direction='down'] {
+  clip-path: inset(0 0 100% 0);
+}
+
+.revealMask[data-direction='left'] {
+  clip-path: inset(0 0 0 100%);
+}
+
+.revealMask[data-direction='right'] {
+  clip-path: inset(0 100% 0 0);
+}
+
+.revealMask[data-scale='true'] img {
+  transform: scale(1.1);
+  transition: transform calc(var(--reveal-duration, var(--duration-cinematic)) * 1.4)
+    var(--ease-editorial);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+[data-revealed='true'] > .revealMask {
+  clip-path: inset(0 0 0 0);
+}
+
+[data-revealed='true'] > .revealMask img {
+  transform: none;
+}
+
+/* ---- FadeIn ---- */
+.fadeIn {
+  opacity: 0;
+  transition:
+    opacity var(--duration-editorial) var(--ease-standard),
+    transform var(--duration-editorial) var(--ease-editorial);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.fadeIn[data-rise='true'] {
+  transform: translate3d(0, var(--reveal-distance), 0);
+}
+
+.fadeIn[data-revealed='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- StaggerGroup ---- */
+.staggerItem {
+  opacity: 0;
+  transform: translate3d(0, var(--reveal-distance), 0);
+  transition:
+    opacity var(--duration-standard) var(--ease-standard),
+    transform var(--duration-editorial) var(--ease-editorial);
+  transition-delay: min(
+    var(--stagger-index, 0) * var(--group-step, var(--stagger-step)),
+    var(--group-max, var(--stagger-max))
+  );
+}
+
+[data-revealed='true'] > .staggerItem {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- EditorialParallax ---- */
+.parallax {
+  overflow: hidden;
+}
+
+.parallaxInner {
+  /* JS writes --parallax-y; only transform changes, so there is no layout work. */
+  transform: translate3d(0, var(--parallax-y, 0), 0) scale(var(--parallax-scale, 1));
+}
+
+/* ---- AnimatedPresence ---- */
+.presence {
+  transition:
+    opacity var(--duration-standard) var(--ease-standard),
+    transform var(--duration-standard) var(--ease-enter);
+}
+
+.presence[data-visible='false'] {
+  opacity: 0;
+}
+
+.presence[data-variant='rise'][data-visible='false'] {
+  transform: translate3d(0, var(--space-3), 0);
+}
+
+.presence[data-variant='scale'][data-visible='false'] {
+  transform: scale(0.98);
+}
+
+/* ---- PageTransition (enter only: no exit, so routes never wait on animation) ---- */
+.page {
+  animation: pageEnter var(--duration-standard) var(--ease-enter) both;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--space-2), 0);
+  }
+}

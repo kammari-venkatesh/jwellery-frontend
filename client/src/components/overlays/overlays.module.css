@@ -1,0 +1,282 @@
+/* ---- Backdrop ---- */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--color-backdrop);
+  opacity: 0;
+  transition: opacity var(--duration-overlay) var(--ease-standard);
+}
+
+[data-visible='true'] > .backdrop {
+  opacity: 1;
+}
+
+/* ---- Layer root ---- */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  /* The single row is the viewport, never the content height: long panels scroll inside. */
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.layer[data-placement='center'] {
+  place-items: center;
+  padding: var(--space-4);
+}
+
+.layer[data-placement='end'] {
+  justify-items: end;
+}
+
+.layer[data-placement='start'] {
+  justify-items: start;
+}
+
+.layer[data-placement='bottom'] {
+  align-items: end;
+}
+
+.layer[data-placement='top'] {
+  align-items: start;
+}
+
+/* ---- Panel ---- */
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-block-size: 100%;
+  background: var(--color-background);
+  box-shadow: var(--shadow-overlay);
+  outline: none;
+  transition:
+    opacity var(--duration-overlay) var(--ease-standard),
+    transform var(--duration-overlay) var(--ease-enter);
+}
+
+[data-visible='false'] > .panel {
+  transition-timing-function: var(--ease-standard), var(--ease-exit);
+}
+
+.layer[data-placement='center'] > .panel {
+  inline-size: min(var(--panel-width, 36rem), 100%);
+  max-block-size: min(90dvh, 100%);
+}
+
+[data-placement='center'][data-visible='false'] > .panel {
+  opacity: 0;
+  transform: translate3d(0, var(--space-4), 0) scale(0.985);
+}
+
+.layer[data-placement='end'] > .panel,
+.layer[data-placement='start'] > .panel {
+  inline-size: min(var(--panel-width, 28rem), 100%);
+  block-size: 100%;
+}
+
+[data-placement='end'][data-visible='false'] > .panel {
+  transform: translate3d(100%, 0, 0);
+}
+
+[data-placement='start'][data-visible='false'] > .panel {
+  transform: translate3d(-100%, 0, 0);
+}
+
+.layer[data-placement='bottom'] > .panel {
+  inline-size: 100%;
+  max-block-size: 85dvh;
+}
+
+[data-placement='bottom'][data-visible='false'] > .panel {
+  transform: translate3d(0, 100%, 0);
+}
+
+/* Top sheet (search): a short, restrained drop rather than a full-height slide. */
+.layer[data-placement='top'] > .panel {
+  inline-size: 100%;
+  max-block-size: 92dvh;
+}
+
+[data-placement='top'][data-visible='false'] > .panel {
+  opacity: 0;
+  transform: translate3d(0, -1.5rem, 0);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-6) var(--space-4);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-h3);
+}
+
+.description {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.close {
+  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0 0;
+}
+
+.body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--space-6) var(--space-6);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  border-block-start: var(--border-width-hairline) solid var(--color-border-subtle);
+}
+
+@media (max-width: 479px) {
+  .footer > * {
+    flex: 1 1 100%;
+  }
+}
+
+/* ---- Accordion ---- */
+.accordion {
+  border-block-start: var(--border-width-hairline) solid var(--color-border-subtle);
+}
+
+.accordionItem {
+  border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+}
+
+.accordionHeading {
+  margin: 0;
+  font: inherit;
+}
+
+.accordionTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  inline-size: 100%;
+  min-block-size: var(--touch-target);
+  padding: var(--space-5) 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  text-align: start;
+  cursor: pointer;
+}
+
+.accordionIcon {
+  flex: none;
+  transition: transform var(--duration-standard) var(--ease-editorial);
+}
+
+.accordionTrigger[aria-expanded='true'] .accordionIcon {
+  transform: rotate(45deg);
+}
+
+/* Height animation via grid rows 0fr → 1fr (no JS measuring). */
+.accordionPanel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--duration-standard) var(--ease-editorial);
+}
+
+.accordionPanel[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+
+.accordionPanelInner {
+  overflow: hidden;
+}
+
+.accordionContent {
+  padding-block-end: var(--space-5);
+  color: var(--color-text-secondary);
+}
+
+/* ---- Tooltip and popover ---- */
+.anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.floating {
+  position: absolute;
+  z-index: var(--z-tooltip);
+  inset-inline-start: 50%;
+  transition:
+    opacity var(--duration-micro) var(--ease-standard),
+    transform var(--duration-micro) var(--ease-enter);
+}
+
+.floating[data-side='top'] {
+  inset-block-end: calc(100% + var(--space-2));
+  transform: translate3d(-50%, 0, 0);
+}
+
+.floating[data-side='bottom'] {
+  inset-block-start: calc(100% + var(--space-2));
+  transform: translate3d(-50%, 0, 0);
+}
+
+.floating[data-visible='false'] {
+  opacity: 0;
+}
+
+.floating[data-side='top'][data-visible='false'] {
+  transform: translate3d(-50%, var(--space-1), 0);
+}
+
+.floating[data-side='bottom'][data-visible='false'] {
+  transform: translate3d(-50%, calc(var(--space-1) * -1), 0);
+}
+
+.tooltip {
+  inline-size: max-content;
+  max-inline-size: 16rem;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-charcoal);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-snug);
+  pointer-events: none;
+}
+
+.popover {
+  z-index: var(--z-dropdown);
+  inline-size: min(20rem, calc(100vw - var(--space-8)));
+  padding: var(--space-5);
+  border: var(--border-width-hairline) solid var(--color-border-subtle);
+  background: var(--color-white);
+  box-shadow: var(--shadow-overlay);
+  font-size: var(--font-size-small);
+}
+
+.popover[data-align='start'] {
+  inset-inline-start: 0;
+}
+
+.popover[data-align='start'][data-side='bottom'] {
+  transform: none;
+}
+
+.popover[data-align='start'][data-side='bottom'][data-visible='false'] {
+  transform: translate3d(0, calc(var(--space-1) * -1), 0);
+}

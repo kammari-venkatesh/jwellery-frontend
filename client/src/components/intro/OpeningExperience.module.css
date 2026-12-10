@@ -1,0 +1,224 @@
+/*
+ * Opening experience — the supplied reference (style.css) translated to the design system.
+ * Structure and proportions are the reference's; sizes become fluid and tokens replace its
+ * yellow, black, Montserrat and PP Neue World. GSAP animates only transform, clip-path, width
+ * (the progress bar, as in the reference) and opacity.
+ */
+
+.overlay {
+  --opening-inset: clamp(1.25rem, 3vw, 3rem); /* reference: 3em padding around the photographs */
+  --counter-size: clamp(3.5rem, 2rem + 5vw, 6.25rem); /* reference: 100px (70px ≤ 900px) */
+
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-toast) + 100);
+  overflow: hidden;
+  background-color: var(--color-ivory);
+  color: var(--color-text-primary);
+}
+
+/* ---- Photographic composition (reference .hero / .hero-imgs / img) ---- */
+.stage {
+  inline-size: 100%;
+  block-size: 100%;
+  padding: var(--opening-inset);
+  transform-origin: 50% 50%;
+}
+
+.images {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%);
+  /* Tonal panel: visible only if a photograph cannot load at all. */
+  background-color: color-mix(
+    in srgb,
+    var(--color-sand) calc(100% - var(--tone, 0) * 8%),
+    var(--color-champagne)
+  );
+}
+
+.image picture {
+  display: contents;
+}
+
+.image img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: var(--focal-desktop, center);
+}
+
+/* ---- Brand reveal (reference .header h1 + h1 span) ---- */
+.brand {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.wordmark {
+  display: flex;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  font-synthesis: none;
+  font-size: clamp(4.5rem, 17vw, 20rem);
+  line-height: 1.05;
+  letter-spacing: 0.08em;
+  margin-inline-end: -0.08em; /* optical centring of the tracked caps */
+  text-transform: uppercase;
+  color: var(--color-ivory);
+  /* The reference's mask: characters rise from below into this clipped line. */
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.wordmark[data-tone='charcoal'] {
+  color: var(--color-charcoal);
+}
+
+.wordmark[data-tone='black'] {
+  color: #000;
+}
+
+.char {
+  display: inline-block;
+  transform: translateY(115%);
+}
+
+/* ---- Preloader (reference .pre-loader, .counter, .progress-bar) ---- */
+/* 200% wide and anchored right, exactly as the reference: as the bar grows it pushes the label
+   and counter off the left edge. */
+.preloader {
+  --preloader-pad: clamp(1rem, 2.2vw, 2rem);
+
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  inline-size: 200%;
+  block-size: 100%;
+  padding: var(--preloader-pad);
+  overflow: hidden;
+  padding-block-end: max(var(--preloader-pad), env(safe-area-inset-bottom));
+}
+
+/* "Welcome 100%": in the reference, the in-flow bar (0 wide, after a 0.5em gap) sits to its
+   right; the trailing margin keeps that position. It slides left (transform) as the bar grows. */
+.readout {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5em;
+  margin-inline-end: 0.5em;
+}
+
+.label {
+  margin: 0;
+  inline-size: max-content;
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-regular);
+  font-size: calc(var(--counter-size) * 0.6);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-text-primary);
+}
+
+.counter {
+  display: flex;
+  block-size: 1em;
+  font-family: var(--font-body);
+  font-size: var(--counter-size);
+  font-weight: var(--font-weight-regular);
+  line-height: 1.5;
+  color: var(--color-text-primary);
+  /* The reference's rectangular mask (clip-path: polygon(0 0,100% 0,100% 1em,0 1em)) as an
+     overflow clip: identical edges, but the rolling columns stay composited (no repaint). */
+  overflow: hidden;
+}
+
+.digit {
+  position: relative;
+  inset-block-start: -0.15em;
+}
+
+.num {
+  display: block;
+}
+
+.offset {
+  position: relative;
+  inset-inline-end: -0.075em; /* the reference's optical nudge for "1" */
+}
+
+.bar {
+  position: absolute;
+  inset-inline-end: var(--preloader-pad);
+  inset-block-end: calc(
+    max(var(--preloader-pad), env(safe-area-inset-bottom)) + var(--counter-size) * 0.15
+  );
+  inline-size: calc(100% - 2 * var(--preloader-pad));
+  block-size: 4px;
+  background-color: var(--color-champagne);
+  transform: scaleX(0);
+  transform-origin: right center;
+}
+
+/* ---- Skip ---- */
+.skip {
+  position: absolute;
+  inset-block-start: max(var(--space-4), env(safe-area-inset-top));
+  inset-inline-end: max(var(--space-4), env(safe-area-inset-right));
+  z-index: 3;
+  min-block-size: var(--touch-target, 2.75rem);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-subtle);
+  background-color: color-mix(in srgb, var(--color-ivory) 90%, transparent);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color var(--duration-hover) var(--ease-standard);
+}
+
+.skip:hover {
+  background-color: var(--color-ivory);
+}
+
+.skip:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---- Portrait composition ---- */
+@media (max-width: 767px), (max-width: 1023px) and (orientation: portrait) {
+  .image img {
+    object-position: var(--focal-mobile, center);
+  }
+}
+
+@media (max-width: 900px) {
+  .bar {
+    block-size: 3px;
+  }
+}
+
+@media (max-width: 480px) {
+  .label {
+    font-size: calc(var(--counter-size) * 0.5);
+  }
+}

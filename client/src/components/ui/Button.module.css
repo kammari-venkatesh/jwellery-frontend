@@ -1,0 +1,178 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: var(--button-height);
+  padding-inline: var(--button-padding);
+  border: var(--border-width-hairline) solid transparent;
+  border-radius: var(--radius-none);
+  font-family: var(--font-body);
+  font-size: var(--button-font-size);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-hover) var(--ease-standard),
+    color var(--duration-hover) var(--ease-standard),
+    border-color var(--duration-hover) var(--ease-standard),
+    opacity var(--duration-micro) var(--ease-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button[data-size='sm'] {
+  --button-height: 2.25rem;
+  --button-padding: var(--space-4);
+  --button-font-size: var(--font-size-caption);
+}
+
+.button[data-size='md'] {
+  --button-height: 3rem;
+  --button-padding: var(--space-6);
+  --button-font-size: var(--font-size-small);
+}
+
+.button[data-size='lg'] {
+  --button-height: 3.5rem;
+  --button-padding: var(--space-8);
+  --button-font-size: var(--font-size-body);
+}
+
+.button[data-full-width='true'] {
+  inline-size: 100%;
+}
+
+.content {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  transition: opacity var(--duration-micro) var(--ease-standard);
+}
+
+/* ---- Primary: charcoal field, ivory text; inverts to an outline on hover ---- */
+.button[data-variant='primary'] {
+  border-color: var(--color-charcoal);
+  background-color: var(--color-charcoal);
+  color: var(--color-text-inverse);
+}
+
+.button[data-variant='primary']:hover:not(:disabled, [aria-disabled='true']) {
+  background-color: transparent;
+  color: var(--color-charcoal);
+}
+
+/* ---- Secondary: restrained outline; fills on hover ---- */
+.button[data-variant='secondary'] {
+  border-color: var(--color-charcoal);
+  background-color: transparent;
+  color: var(--color-charcoal);
+}
+
+.button[data-variant='secondary']:hover:not(:disabled, [aria-disabled='true']) {
+  background-color: var(--color-charcoal);
+  color: var(--color-text-inverse);
+}
+
+/* ---- Ghost: no frame; quiet sand field on hover ---- */
+.button[data-variant='ghost'] {
+  background-color: transparent;
+  color: var(--color-charcoal);
+}
+
+.button[data-variant='ghost']:hover:not(:disabled, [aria-disabled='true']) {
+  background-color: var(--color-sand);
+}
+
+/* ---- Destructive: functional contexts only (error colour, never decorative) ---- */
+.button[data-variant='destructive'] {
+  border-color: var(--color-error);
+  background-color: transparent;
+  color: var(--color-error);
+}
+
+.button[data-variant='destructive']:hover:not(:disabled, [aria-disabled='true']) {
+  background-color: var(--color-error);
+  color: var(--color-white);
+}
+
+/* ---- Text link: hairline underline that sweeps out and back in on hover ---- */
+.button[data-variant='text'] {
+  --button-padding: 0;
+  min-block-size: auto;
+  padding-block: var(--space-1);
+  background: none;
+  color: var(--color-charcoal);
+}
+
+.button[data-variant='text']::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: var(--border-width-hairline);
+  background-color: currentcolor;
+  transform-origin: right center;
+}
+
+.button[data-variant='text']:hover:not(:disabled, [aria-disabled='true'])::after {
+  animation: underlineSweep var(--duration-editorial) var(--ease-editorial);
+}
+
+@keyframes underlineSweep {
+  0% {
+    transform: scaleX(1);
+    transform-origin: right center;
+  }
+
+  45% {
+    transform: scaleX(0);
+    transform-origin: right center;
+  }
+
+  46% {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  100% {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+}
+
+/* ---- States ---- */
+.button:active:not(:disabled, [aria-disabled='true']) {
+  opacity: 0.82;
+}
+
+.button:disabled,
+.button[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.button[aria-busy='true'] {
+  cursor: progress;
+  opacity: 1;
+}
+
+.button[aria-busy='true'] .content {
+  opacity: 0;
+}
+
+.loader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+@media (pointer: coarse) {
+  .button:not([data-variant='text']) {
+    min-block-size: max(var(--button-height), var(--touch-target));
+  }
+}

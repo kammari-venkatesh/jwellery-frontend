@@ -1,0 +1,339 @@
+/*
+ * Homepage Phase 04 — Shop by Category editorial section.
+ *
+ * Coordinated viewport reveal (runs once via IntersectionObserver, zero replay):
+ *   1. Eyebrow fades/rises (0ms)
+ *   2. Marcellus heading slides up inside clip mask (100ms → 800ms, 700ms duration)
+ *   3. Supporting text settles (220ms → 600ms, 380ms duration)
+ *   4. Portrait category masks clip open 1.04 → 1 with 100ms stagger (260ms + index × 100ms)
+ *   5. Category titles and directional arrows reveal beneath (360ms + index × 100ms)
+ *
+ * Only transform, opacity and clip-path animate; reduced motion resolves to final state.
+ */
+
+.section {
+  background-color: var(--color-ivory);
+  padding-block: clamp(3.5rem, 2.2rem + 4.5vw, 6.5rem) clamp(4rem, 2.5rem + 5vw, 7.5rem);
+}
+
+.header {
+  display: grid;
+  gap: var(--space-3);
+  margin-block-end: clamp(2rem, 1.5rem + 1.8vw, 3.25rem);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-eyebrow);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.24em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.eyebrow::before {
+  content: '';
+  inline-size: 1.5rem;
+  block-size: 1px;
+  background-color: var(--color-champagne);
+  flex-shrink: 0;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 480ms var(--ease-editorial);
+}
+
+.textMask {
+  display: block;
+  overflow: clip;
+  padding-block-end: 0.1em;
+  margin-block-end: -0.1em;
+}
+
+.eyebrowInner {
+  display: block;
+  transform: translate3d(0, 108%, 0);
+  transition: transform 420ms var(--ease-editorial);
+}
+
+.headingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-8);
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  font-synthesis: none;
+  font-size: var(--font-size-h2);
+  line-height: 1.12;
+  letter-spacing: var(--letter-spacing-heading);
+  color: var(--color-text-primary);
+}
+
+.headingMask {
+  display: block;
+  overflow: clip;
+  padding-block-end: 0.1em;
+  margin-block-end: -0.1em;
+}
+
+.headingInner {
+  display: block;
+  transform: translate3d(0, 108%, 0);
+  transition: transform var(--duration-editorial) var(--ease-editorial) 100ms;
+}
+
+.supporting {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  max-inline-size: var(--measure-narrow);
+}
+
+.supportingInner {
+  display: block;
+  transform: translate3d(0, 108%, 0);
+  transition: transform 420ms var(--ease-editorial) 220ms;
+}
+
+.section[data-revealed='true'] .eyebrow::before,
+.section[data-revealed='true'] .eyebrowInner,
+.section[data-revealed='true'] .headingInner,
+.section[data-revealed='true'] .supportingInner {
+  transform: none;
+}
+
+/* ---- Category Gallery Grid & Mobile Snap Track ---- */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1.25rem, 1rem + 0.8vw, 1.75rem); /* 20px → 28px on desktop */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Portrait / narrow tablets use a balanced 2-column editorial layout; 1024px+ holds 4 columns. */
+@media (max-width: 1023px) {
+  .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8) var(--space-6);
+  }
+}
+
+/* Mobile (< 768px): native horizontal snap-scrolling gallery showing ~1.5–1.8 cards. */
+@media (max-width: 767px) {
+  .header {
+    gap: var(--space-2);
+    margin-block-end: var(--space-6);
+  }
+
+  .headingRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .gallery {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: clamp(58%, 62vw, 17.5rem);
+    gap: var(--space-4);
+    margin-inline: calc(var(--container-gutter) * -1);
+    padding-inline: var(--container-gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--container-gutter);
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .gallery::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ---- Individual Category Item & Card ---- */
+.item {
+  min-inline-size: 0;
+}
+
+@media (max-width: 767px) {
+  .item {
+    scroll-snap-align: start;
+  }
+}
+
+.card {
+  display: grid;
+  gap: var(--space-4);
+  color: inherit;
+  text-decoration: none;
+}
+
+.card:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  background-color: var(--color-sand);
+}
+
+.mediaMask {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  clip-path: inset(8% 0 0 0);
+  opacity: 0;
+  transition:
+    clip-path 800ms var(--ease-editorial) calc(260ms + var(--cat-index, 0) * 100ms),
+    opacity 680ms var(--ease-standard) calc(260ms + var(--cat-index, 0) * 100ms);
+}
+
+.section[data-revealed='true'] .mediaMask {
+  clip-path: inset(0 0 0 0);
+  opacity: 1;
+}
+
+.image {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transform: scale(1.04);
+  transition: transform 850ms var(--ease-editorial) calc(260ms + var(--cat-index, 0) * 100ms);
+}
+
+.section[data-revealed='true'] .image {
+  transform: scale(1);
+}
+
+/* After reveal settles cleanly, desktop pointer hover gently zooms inside the clipped frame. */
+@media (hover: hover) and (pointer: fine) {
+  .section[data-revealed='true'] .card:hover .image,
+  .section[data-revealed='true'] .card:focus-visible .image {
+    transform: scale(1.04);
+    transition-duration: 620ms;
+    transition-delay: 0ms;
+  }
+}
+
+.caption {
+  display: block;
+  overflow: clip;
+  padding-block-start: var(--space-1);
+}
+
+.captionInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  transform: translate3d(0, 108%, 0);
+  transition: transform 520ms var(--ease-editorial) calc(340ms + var(--cat-index, 0) * 100ms);
+}
+
+.section[data-revealed='true'] .captionInner {
+  transform: none;
+}
+
+.title {
+  position: relative;
+  display: inline-block;
+  padding-block-end: 0.25rem;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  font-synthesis: none;
+  font-size: clamp(1.25rem, 1.12rem + 0.45vw, 1.5rem);
+  line-height: 1.2;
+  color: var(--color-text-primary);
+}
+
+.title::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 1px;
+  background-color: var(--color-champagne);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 360ms var(--ease-editorial);
+}
+
+.arrow {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  transition:
+    transform 320ms var(--ease-editorial),
+    color 240ms var(--ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .title::after,
+  .card:focus-visible .title::after {
+    transform: scaleX(1);
+  }
+
+  .card:hover .arrow,
+  .card:focus-visible .arrow {
+    color: var(--color-text-primary);
+    transform: translate3d(0.25rem, -0.15rem, 0);
+  }
+}
+
+/* Instant final state under reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .eyebrow::before,
+  .eyebrowInner,
+  .headingInner,
+  .supportingInner,
+  .mediaMask,
+  .image,
+  .captionInner,
+  .title::after,
+  .arrow {
+    transition: none;
+  }
+
+  .eyebrow::before,
+  .eyebrowInner,
+  .headingInner,
+  .supportingInner,
+  .mediaMask,
+  .image,
+  .captionInner {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+
+:root[data-motion='reduced'] .eyebrow::before,
+:root[data-motion='reduced'] .eyebrowInner,
+:root[data-motion='reduced'] .headingInner,
+:root[data-motion='reduced'] .supportingInner,
+:root[data-motion='reduced'] .mediaMask,
+:root[data-motion='reduced'] .image,
+:root[data-motion='reduced'] .captionInner,
+:root[data-motion='reduced'] .title::after,
+:root[data-motion='reduced'] .arrow {
+  transition: none;
+}

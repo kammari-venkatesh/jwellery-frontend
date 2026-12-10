@@ -1,0 +1,7 @@
+/* Matches the opening overlay's first frame and stacking (OpeningExperience.module.css). */
+.cover {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-toast) + 100);
+  background-color: var(--color-ivory);
+}

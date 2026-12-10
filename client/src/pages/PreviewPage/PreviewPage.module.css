@@ -1,0 +1,48 @@
+.root {
+  display: grid;
+  gap: var(--space-5);
+  justify-items: center;
+  min-block-size: 60svh;
+  align-content: center;
+  padding: var(--section-space) var(--container-gutter);
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-eyebrow);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-tight);
+}
+
+.message {
+  max-inline-size: 42ch;
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch-target);
+  color: var(--color-charcoal);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  text-underline-offset: 0.25em;
+}
+
+.back:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}

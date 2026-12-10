@@ -1,0 +1,189 @@
+/*
+ * Homepage Phase 07 — Customer Trust & Brand Experience ("The Details That Matter.").
+ * Minimal architectural 4-column ledger on Desktop · 2-column layout on Tablet & Mobile.
+ * Uses subtle hairline dividers and thin-stroke Lucide icons without boxes, cards, or shadows.
+ */
+
+.section {
+  background-color: var(--color-ivory);
+  padding-block: clamp(2rem, 1.5rem + 1.5vw, 3rem);
+}
+
+.frame {
+  position: relative;
+  display: grid;
+  gap: clamp(2rem, 1.5rem + 1.5vw, 3rem);
+  padding-block: clamp(2.75rem, 2rem + 2.4vw, 4.5rem);
+}
+
+.frame::before,
+.frame::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  block-size: var(--border-width-hairline);
+  background-color: var(--color-border-subtle);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 760ms var(--ease-editorial);
+}
+
+.frame::before {
+  inset-block-start: 0;
+}
+
+.frame::after {
+  inset-block-end: 0;
+  transition-delay: 140ms;
+}
+
+.section[data-revealed='true'] .frame::before,
+.section[data-revealed='true'] .frame::after {
+  transform: scaleX(1);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  min-inline-size: 0;
+  transform: translate3d(0, 0.9rem, 0);
+  transition: transform 620ms var(--ease-editorial) calc(150ms + var(--trust-index, 0) * 80ms);
+}
+
+.section[data-revealed='true'] .item {
+  transform: none;
+}
+
+.link {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  min-block-size: var(--touch-target);
+  padding-block: var(--space-1);
+  color: inherit;
+  text-decoration: none;
+}
+
+.link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.iconRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-champagne);
+  margin-block-end: var(--space-1);
+  transition: transform 320ms var(--ease-editorial);
+}
+
+.link:hover .iconRow,
+.link:focus-visible .iconRow {
+  transform: translate3d(0, -0.125rem, 0);
+}
+
+.titleRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  font-synthesis: none;
+  font-size: clamp(1rem, 0.92rem + 0.35vw, 1.1875rem);
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: var(--color-text-primary);
+}
+
+.titleArrow {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  transition:
+    transform 300ms var(--ease-editorial),
+    color 240ms var(--ease-editorial);
+}
+
+.link:hover .titleArrow,
+.link:focus-visible .titleArrow {
+  transform: translate3d(0.2rem, -0.1rem, 0);
+  color: var(--color-text-primary);
+}
+
+.summary {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+@media (min-width: 768px) {
+  .list {
+    gap: var(--space-8) var(--space-6);
+  }
+}
+
+/* Desktop (>= 1024px): 4 horizontal items separated by subtle vertical hairlines */
+@media (min-width: 1024px) {
+  .list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .item {
+    padding-inline: clamp(1rem, 1.5vw, 1.75rem);
+    border-inline-start: var(--border-width-hairline) solid var(--color-border-subtle);
+  }
+
+  .item:first-child {
+    padding-inline-start: 0;
+    border-inline-start: none;
+  }
+
+  .item:last-child {
+    padding-inline-end: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame::before,
+  .frame::after,
+  .item,
+  .iconRow,
+  .titleArrow {
+    transition: none;
+  }
+
+  .frame::before,
+  .frame::after,
+  .item {
+    transform: none;
+  }
+}
+
+:global([data-motion='reduced']) .frame::before,
+:global([data-motion='reduced']) .frame::after,
+:global([data-motion='reduced']) .item,
+:global([data-motion='reduced']) .iconRow,
+:global([data-motion='reduced']) .titleArrow {
+  transition: none;
+}
+
+:global([data-motion='reduced']) .frame::before,
+:global([data-motion='reduced']) .frame::after,
+:global([data-motion='reduced']) .item {
+  transform: none;
+}

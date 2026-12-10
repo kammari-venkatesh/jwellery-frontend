@@ -1,0 +1,193 @@
+/* Mobile-first source order: Heading → Campaign photo → 2-column Product grid → Collection CTA */
+.layout {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.header {
+  min-inline-size: 0;
+}
+
+.campaign {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  aspect-ratio: 3 / 4;
+  background-color: var(--color-ivory);
+}
+
+.campaignMask {
+  inline-size: 100%;
+  block-size: 100%;
+  clip-path: inset(8% 0 0 0);
+  transition: clip-path 880ms var(--ease-editorial) 120ms;
+}
+
+.campaignImage {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  transform: scale(1.04);
+  transition: transform 920ms var(--ease-editorial) 120ms;
+}
+
+[data-revealed='true'] .campaignMask {
+  clip-path: inset(0 0 0 0);
+}
+
+[data-revealed='true'] .campaignImage {
+  transform: scale(1);
+}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8) clamp(1rem, 0.7rem + 1vw, 1.75rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 359px) {
+  .products {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.productItem {
+  min-inline-size: 0;
+  clip-path: inset(6% 0 0 0);
+  transform: translate3d(0, 1rem, 0);
+  transition:
+    clip-path 780ms var(--ease-editorial) calc(260ms + var(--feature-index, 0) * 110ms),
+    transform 780ms var(--ease-editorial) calc(260ms + var(--feature-index, 0) * 110ms);
+}
+
+[data-revealed='true'] .productItem {
+  clip-path: inset(0 0 0 0);
+  transform: none;
+}
+
+.ctaWrap {
+  display: flex;
+  align-items: center;
+  padding-block-start: var(--space-1);
+}
+
+.cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch-target);
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.04em;
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.ctaLabel {
+  position: relative;
+  padding-block-end: 0.25rem;
+}
+
+.ctaLabel::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 1px;
+  background-color: var(--color-charcoal);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 340ms var(--ease-editorial);
+}
+
+.ctaArrow {
+  transition: transform 300ms var(--ease-editorial);
+}
+
+.cta:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover .ctaLabel::after,
+  .cta:focus-visible .ctaLabel::after {
+    transform: scaleX(1);
+  }
+
+  .cta:hover .ctaArrow,
+  .cta:focus-visible .ctaArrow {
+    transform: translate3d(0.25rem, -0.12rem, 0);
+  }
+}
+
+/* Desktop editorial asymmetric split (~46% campaign portrait left · ~54% products & copy right) */
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    grid-template-rows: auto auto auto;
+    column-gap: clamp(2.5rem, 3.8vw, 5rem);
+    row-gap: var(--space-8);
+    align-items: start;
+  }
+
+  .campaign {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    align-self: stretch;
+    aspect-ratio: auto;
+    min-block-size: clamp(32rem, 42vw, 44rem);
+  }
+
+  .header {
+    grid-column: 2;
+    grid-row: 1;
+    padding-block-start: var(--space-2);
+  }
+
+  .products {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .ctaWrap {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campaignMask,
+  .campaignImage,
+  .productItem,
+  .ctaLabel::after,
+  .ctaArrow {
+    transition: none;
+  }
+
+  .campaignMask,
+  .productItem {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+
+  .campaignImage {
+    transform: none;
+  }
+}
+
+:root[data-motion='reduced'] .campaignMask,
+:root[data-motion='reduced'] .campaignImage,
+:root[data-motion='reduced'] .productItem,
+:root[data-motion='reduced'] .ctaLabel::after,
+:root[data-motion='reduced'] .ctaArrow {
+  transition: none;
+}

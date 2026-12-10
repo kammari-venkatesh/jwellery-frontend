@@ -1,0 +1,11 @@
+export { default as AnimatedPresence } from './AnimatedPresence.jsx';
+export { default as EditorialParallax } from './EditorialParallax.jsx';
+export { default as FadeIn } from './FadeIn.jsx';
+export { default as MotionProvider } from './MotionProvider.jsx';
+export { useMotionPreference, useReducedMotion } from './motionContext.js';
+export { default as PageTransition } from './PageTransition.jsx';
+export { default as RevealImage } from './RevealImage.jsx';
+export { default as RevealText } from './RevealText.jsx';
+export { default as StaggerGroup } from './StaggerGroup.jsx';
+export { useInView } from './useInView.js';
+export { usePresence } from './usePresence.js';

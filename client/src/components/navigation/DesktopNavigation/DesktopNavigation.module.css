@@ -1,0 +1,80 @@
+.nav {
+  position: relative;
+}
+
+.list {
+  display: flex;
+  justify-content: center;
+  gap: clamp(1.5rem, 0.75rem + 2vw, 2.75rem);
+  block-size: var(--header-nav-height);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: block-size var(--duration-standard) var(--ease-editorial);
+}
+
+.item {
+  display: flex;
+}
+
+.trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-1);
+  border: 0;
+  background: transparent;
+  color: var(--color-charcoal);
+  font-family: var(--font-body);
+  font-size: 0.78125rem; /* 12.5px */
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--duration-hover) var(--ease-standard);
+}
+
+/* Hairline underline: grows from the centre on hover, stays for the open or current item. */
+.trigger::after {
+  content: '';
+  position: absolute;
+  inset-inline: var(--space-1);
+  inset-block-end: 0.625rem;
+  block-size: 1px;
+  background: currentcolor;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--duration-hover) var(--ease-editorial);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .trigger:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+.trigger[aria-expanded='true']::after,
+.trigger[data-current='true']::after,
+.trigger[aria-current='page']::after {
+  transform: scaleX(1);
+}
+
+.trigger:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+
+/* Below the sticky header, above the page. */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-sticky) - 1);
+  background: var(--color-backdrop);
+  opacity: 0;
+  transition: opacity var(--duration-standard) var(--ease-standard);
+}
+
+.scrim[data-visible='true'] {
+  opacity: 0.45; /* lighter than a modal backdrop: the page stays legible */
+}

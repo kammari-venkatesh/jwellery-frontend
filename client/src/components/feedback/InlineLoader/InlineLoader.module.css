@@ -1,0 +1,29 @@
+.loader {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: currentcolor;
+  font-size: var(--font-size-small);
+}
+
+.arc {
+  inline-size: 1.125em;
+  block-size: 1.125em;
+  animation: spin 900ms linear infinite;
+}
+
+.track {
+  stroke: currentcolor;
+  opacity: 0.18;
+}
+
+.head {
+  stroke: currentcolor;
+  stroke-linecap: round;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

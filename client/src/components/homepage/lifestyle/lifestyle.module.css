@@ -1,0 +1,218 @@
+/*
+ * Homepage Phase 07 — Lifestyle & Social Gallery ("The Art of Wearing.").
+ * Architectural 4-column lookbook composition on Desktop/Tablet with narrow gaps;
+ * native horizontal scroll-snap swipe strip (~1.8–2.1 visible images) on Mobile.
+ */
+
+.section {
+  background-color: var(--color-ivory);
+  padding-block: clamp(3rem, 2rem + 3vw, 5.5rem) clamp(4.5rem, 3rem + 4.8vw, 8rem);
+}
+
+.inner {
+  display: grid;
+  gap: clamp(2rem, 1.5rem + 1.6vw, 3rem);
+}
+
+.galleryRegion {
+  min-inline-size: 0;
+}
+
+.galleryRegion:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Desktop & Tablet (>= 768px): 4 architectural columns with narrow editorial spacing */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.75rem, 0.5rem + 0.6vw, 1.125rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Mobile (< 768px): horizontal scroll-snap gallery (~1.8–2.1 visible portraits) */
+@media (max-width: 767px) {
+  .grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: clamp(10.5rem, 47vw, 14.5rem);
+    gap: var(--space-3);
+    margin-inline: calc(var(--container-gutter) * -1);
+    padding-inline: var(--container-gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--container-gutter);
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .grid::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.item {
+  min-inline-size: 0;
+}
+
+@media (max-width: 767px) {
+  .item {
+    scroll-snap-align: start;
+  }
+}
+
+.card {
+  display: grid;
+  gap: var(--space-3);
+  color: inherit;
+  text-decoration: none;
+}
+
+.card:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  background-color: var(--color-sand);
+}
+
+.mediaMask {
+  inline-size: 100%;
+  block-size: 100%;
+  clip-path: inset(8% 0 0 0);
+  transition: clip-path 800ms var(--ease-editorial) calc(150ms + var(--lifestyle-index, 0) * 90ms);
+}
+
+.section[data-revealed='true'] .mediaMask {
+  clip-path: inset(0 0 0 0);
+}
+
+.image {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  transform: scale(1.04);
+  transition: transform 860ms var(--ease-editorial) calc(150ms + var(--lifestyle-index, 0) * 90ms);
+}
+
+.section[data-revealed='true'] .image {
+  transform: scale(1);
+}
+
+@media (hover: hover) {
+  .section[data-revealed='true'] .card:hover .image,
+  .section[data-revealed='true'] .card:focus-visible .image {
+    transform: scale(1.035);
+    transition: transform 420ms var(--ease-editorial);
+  }
+}
+
+.captionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-block-size: var(--touch-target);
+  padding-block-end: var(--space-2);
+  border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+  transform: translate3d(0, 0.55rem, 0);
+  transition: transform 480ms var(--ease-editorial) calc(220ms + var(--lifestyle-index, 0) * 90ms);
+}
+
+.section[data-revealed='true'] .captionRow {
+  transform: none;
+}
+
+.caption {
+  position: relative;
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.04em;
+  color: var(--color-text-primary);
+}
+
+.caption::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -0.2rem;
+  block-size: 1px;
+  background-color: var(--color-champagne);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 320ms var(--ease-editorial);
+}
+
+.card:hover .caption::after,
+.card:focus-visible .caption::after {
+  transform: scaleX(1);
+}
+
+.arrow {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  transition:
+    transform 300ms var(--ease-editorial),
+    color 240ms var(--ease-editorial);
+}
+
+.card:hover .arrow,
+.card:focus-visible .arrow {
+  transform: translate3d(0.2rem, -0.15rem, 0);
+  color: var(--color-text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mediaMask,
+  .image,
+  .captionRow,
+  .caption::after,
+  .arrow {
+    transition: none;
+  }
+
+  .mediaMask {
+    clip-path: none;
+  }
+
+  .image,
+  .captionRow {
+    transform: none;
+  }
+
+  .section[data-revealed='true'] .card:hover .image {
+    transform: none;
+  }
+}
+
+:global([data-motion='reduced']) .mediaMask,
+:global([data-motion='reduced']) .image,
+:global([data-motion='reduced']) .captionRow,
+:global([data-motion='reduced']) .caption::after,
+:global([data-motion='reduced']) .arrow {
+  transition: none;
+}
+
+:global([data-motion='reduced']) .mediaMask {
+  clip-path: none;
+}
+
+:global([data-motion='reduced']) .image,
+:global([data-motion='reduced']) .captionRow {
+  transform: none;
+}
+
+:global([data-motion='reduced']) .section[data-revealed='true'] .card:hover .image {
+  transform: none;
+}

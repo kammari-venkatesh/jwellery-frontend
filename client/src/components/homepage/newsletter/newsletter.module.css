@@ -1,0 +1,119 @@
+/*
+ * Homepage Phase 08 — Newsletter ("Letters from the House.").
+ * Soft Sand editorial band bridging Warm Ivory Lifestyle Gallery into Deep Charcoal SiteFooter.
+ */
+
+.section {
+  background-color: var(--color-sand);
+  padding-block: clamp(3.5rem, 2.4rem + 3.8vw, 6.5rem);
+}
+
+.layout {
+  display: grid;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+.copy {
+  min-inline-size: 0;
+}
+
+.formColumn {
+  min-inline-size: 0;
+  transform: translate3d(0, 0.85rem, 0);
+  transition: transform 640ms var(--ease-editorial) 180ms;
+}
+
+.section[data-revealed='true'] .formColumn {
+  transform: none;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: 34rem;
+}
+
+.label {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-label);
+  color: var(--color-text-primary);
+}
+
+.controlRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: stretch;
+}
+
+.inputWrap {
+  min-inline-size: 0;
+}
+
+.submitBtn {
+  inline-size: 100%;
+  min-block-size: 3rem;
+}
+
+@media (min-width: 480px) {
+  .controlRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .submitBtn {
+    inline-size: auto;
+  }
+}
+
+.metaRow {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.privacyNote {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-caption);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.privacyLink {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.privacyLink:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    column-gap: clamp(3rem, 5vw, 6.5rem);
+  }
+
+  .form {
+    margin-inline-start: auto;
+    inline-size: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .formColumn {
+    transition: none;
+    transform: none;
+  }
+}
+
+:global([data-motion='reduced']) .formColumn {
+  transition: none;
+  transform: none;
+}

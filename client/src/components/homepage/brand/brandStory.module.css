@@ -1,0 +1,197 @@
+/*
+ * Homepage Phase 07 — Brand Story & Craftsmanship ("Behind the Beauty.").
+ * Inset architectural composition on Warm Ivory (~54% portrait left · ~46% editorial copy right),
+ * visually distinct from the full-bleed Soft Sand Gifting banner above it.
+ */
+
+.section {
+  background-color: var(--color-ivory);
+  padding-block: clamp(4rem, 2.6rem + 4.8vw, 8rem);
+}
+
+.layout {
+  display: grid;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+.mediaWrap {
+  min-inline-size: 0;
+}
+
+.media {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  background-color: var(--color-sand);
+}
+
+.mediaMask {
+  inline-size: 100%;
+  block-size: 100%;
+  clip-path: inset(0 10% 0 0);
+  transition: clip-path 880ms var(--ease-editorial) 100ms;
+}
+
+.section[data-revealed='true'] .mediaMask {
+  clip-path: inset(0 0 0 0);
+}
+
+.image {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 50% 48%;
+  transform: scale(1.04);
+  transition: transform 940ms var(--ease-editorial) 100ms;
+}
+
+.section[data-revealed='true'] .image {
+  transform: scale(1);
+}
+
+.content {
+  display: grid;
+  gap: var(--space-6);
+  align-content: center;
+  min-inline-size: 0;
+}
+
+.actionRow {
+  display: flex;
+  align-items: center;
+  transform: translate3d(0, 0.75rem, 0);
+  transition: transform 480ms var(--ease-editorial) 240ms;
+}
+
+.section[data-revealed='true'] .actionRow {
+  transform: none;
+}
+
+.storyLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch-target);
+  padding-block: var(--space-1);
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.04em;
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.storyLinkLabel {
+  position: relative;
+  padding-block-end: 0.25rem;
+}
+
+.storyLinkLabel::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 1px;
+  background-color: var(--color-champagne);
+  transform: scaleX(0.45);
+  transform-origin: left center;
+  transition:
+    transform 360ms var(--ease-editorial),
+    background-color 280ms var(--ease-editorial);
+}
+
+.storyLink:hover .storyLinkLabel::after,
+.storyLink:focus-visible .storyLinkLabel::after {
+  transform: scaleX(1);
+  background-color: var(--color-text-primary);
+}
+
+.storyLinkArrow {
+  transition: transform 320ms var(--ease-editorial);
+}
+
+.storyLink:hover .storyLinkArrow,
+.storyLink:focus-visible .storyLinkArrow {
+  transform: translate3d(0.28rem, 0, 0);
+}
+
+.storyLink:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Tablet & Desktop inset portrait layout (~54% inset imagery · ~46% copy with generous air) */
+@media (min-width: 768px) {
+  .layout {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.94fr);
+    column-gap: clamp(2.5rem, 4vw, 5.5rem);
+    padding-inline: clamp(0.75rem, 2.5vw, 3.5rem);
+  }
+
+  .mediaWrap {
+    max-inline-size: 38rem;
+  }
+
+  .content {
+    padding-inline-end: clamp(0rem, 1.5vw, 2rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.96fr);
+    column-gap: clamp(3.5rem, 5vw, 6.5rem);
+    padding-inline: clamp(2rem, 4.5vw, 5.5rem);
+  }
+}
+
+/* Mobile (< 768px): natural stacked flow (portrait inset image -> editorial message -> link) */
+@media (max-width: 767px) {
+  .layout {
+    gap: var(--space-6);
+  }
+
+  .content {
+    gap: var(--space-5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mediaMask,
+  .image,
+  .actionRow,
+  .storyLinkLabel::after,
+  .storyLinkArrow {
+    transition: none;
+  }
+
+  .mediaMask {
+    clip-path: none;
+  }
+
+  .image,
+  .actionRow {
+    transform: none;
+  }
+}
+
+:global([data-motion='reduced']) .mediaMask,
+:global([data-motion='reduced']) .image,
+:global([data-motion='reduced']) .actionRow,
+:global([data-motion='reduced']) .storyLinkLabel::after,
+:global([data-motion='reduced']) .storyLinkArrow {
+  transition: none;
+}
+
+:global([data-motion='reduced']) .mediaMask {
+  clip-path: none;
+}
+
+:global([data-motion='reduced']) .image,
+:global([data-motion='reduced']) .actionRow {
+  transform: none;
+}

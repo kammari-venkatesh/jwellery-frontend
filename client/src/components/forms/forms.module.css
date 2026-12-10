@@ -1,0 +1,293 @@
+/* Form controls: hairline frames, Inter throughout, explicit state styling. */
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-label);
+}
+
+/* Required marker is decorative: the input carries aria-required / required. */
+.required {
+  color: var(--color-error);
+}
+
+.optional {
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-regular);
+}
+
+.helper {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-snug);
+}
+
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-snug);
+}
+
+.message svg {
+  flex: none;
+  margin-block-start: 0.1em;
+}
+
+.message[data-tone='error'] {
+  color: var(--color-error);
+}
+
+.message[data-tone='success'] {
+  color: var(--color-success);
+}
+
+/* ---- Text-like controls ---- */
+.control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input,
+.textarea,
+.select {
+  inline-size: 100%;
+  min-block-size: 3rem;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-none);
+  background-color: var(--color-white);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-snug);
+  transition:
+    border-color var(--duration-micro) var(--ease-standard),
+    box-shadow var(--duration-micro) var(--ease-standard);
+  appearance: none;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+
+.input:hover:not(:disabled),
+.textarea:hover:not(:disabled),
+.select:hover:not(:disabled) {
+  border-color: var(--color-charcoal);
+}
+
+/* Focus = colour change + 1px inset rule (doubles the line), plus the global focus ring. */
+.input:focus-visible,
+.textarea:focus-visible,
+.select:focus-visible {
+  border-color: var(--color-charcoal);
+  box-shadow: inset 0 0 0 1px var(--color-charcoal);
+  outline-offset: 2px;
+}
+
+.input:disabled,
+.textarea:disabled,
+.select:disabled {
+  border-style: dashed;
+  background-color: var(--color-ivory);
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+}
+
+.input[aria-invalid='true'],
+.textarea[aria-invalid='true'],
+.select[aria-invalid='true'] {
+  border-color: var(--color-error);
+  box-shadow: inset 0 0 0 1px var(--color-error);
+}
+
+.control[data-state='success'] .input {
+  border-color: var(--color-success);
+}
+
+.textarea {
+  min-block-size: 8rem;
+  resize: vertical;
+}
+
+.input[data-has-start='true'] {
+  padding-inline-start: calc(var(--space-4) + 1.5rem);
+}
+
+.input[data-has-end='true'] {
+  padding-inline-end: calc(var(--space-2) + var(--touch-target));
+}
+
+.adornStart {
+  position: absolute;
+  inset-inline-start: var(--space-4);
+  display: grid;
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+
+.adornEnd {
+  position: absolute;
+  inset-inline-end: var(--space-1);
+  display: flex;
+  align-items: center;
+}
+
+.select {
+  padding-inline-end: calc(var(--space-4) + 1.5rem);
+  cursor: pointer;
+}
+
+.selectIcon {
+  position: absolute;
+  inset-inline-end: var(--space-4);
+  pointer-events: none;
+}
+
+.input[type='search']::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* ---- Checkbox and radio ---- */
+.choice {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-block-size: var(--touch-target);
+  padding-block: var(--space-2);
+  cursor: pointer;
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-snug);
+}
+
+.choice[data-disabled='true'] {
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+}
+
+.choiceInput {
+  position: absolute;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border: var(--border-width-hairline) solid var(--color-border-control);
+  background: var(--color-white);
+  color: var(--color-text-inverse);
+  transition:
+    background-color var(--duration-micro) var(--ease-standard),
+    border-color var(--duration-micro) var(--ease-standard);
+}
+
+.box[data-shape='radio'] {
+  border-radius: var(--radius-full);
+}
+
+.box svg {
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity var(--duration-micro) var(--ease-standard),
+    transform var(--duration-micro) var(--ease-enter);
+}
+
+.dot {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--color-text-inverse);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity var(--duration-micro) var(--ease-standard),
+    transform var(--duration-micro) var(--ease-enter);
+}
+
+.choice:hover .choiceInput:not(:disabled) + .box {
+  border-color: var(--color-charcoal);
+}
+
+.choiceInput:checked + .box {
+  border-color: var(--color-charcoal);
+  background: var(--color-charcoal);
+}
+
+.choiceInput:checked + .box svg,
+.choiceInput:checked + .box .dot {
+  opacity: 1;
+  transform: none;
+}
+
+.choiceInput:focus-visible + .box {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.choiceInput[aria-invalid='true'] + .box {
+  border-color: var(--color-error);
+}
+
+.choiceInput:disabled + .box {
+  border-style: dashed;
+  background: var(--color-ivory);
+}
+
+.choiceText {
+  display: grid;
+  gap: var(--space-1);
+  padding-block-start: 0.05em;
+}
+
+.choiceHint {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+}
+
+.fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-block-end: var(--space-2);
+  padding: 0;
+}
+
+.radioList {
+  display: grid;
+  gap: 0;
+}
+
+.radioList[data-orientation='horizontal'] {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-6);
+}

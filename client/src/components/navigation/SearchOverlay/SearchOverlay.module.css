@@ -179,8 +179,28 @@
 }
 
 .categoryLink:hover .arrow,
-.categoryLink:focus-visible .arrow {
+.categoryLink:focus-visible .arrow,
+.viewAllLink:hover .arrow,
+.viewAllLink:focus-visible .arrow {
   transform: translateX(3px);
+}
+
+.viewAllLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-block-size: var(--touch-target);
+  margin-block-start: var(--space-3);
+  border-block-start: var(--border-width-hairline) solid var(--color-border-subtle);
+  color: var(--color-charcoal);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.emptyActions {
+  margin-block-start: var(--space-3);
 }
 
 /* ---- Product rows ---- */

@@ -46,7 +46,7 @@ describe('Phase 08 — Newsletter, Editorial Footer & Wordmark', () => {
     await user.type(input, 'patron@example.com');
     await user.click(submit);
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(screen.getByRole('status').textContent).toMatch(/preview mode/i);
+    expect(screen.getByRole('status').textContent).toMatch(/subscriptions are not connected/i);
     expect(screen.getByRole('link', { name: /Privacy Policy/i }).getAttribute('href')).toBe(
       '/privacy',
     );
@@ -71,7 +71,7 @@ describe('Phase 08 — Newsletter, Editorial Footer & Wordmark', () => {
     expect(screen.getByRole('contentinfo')).toBeTruthy();
     expect(screen.getByRole('navigation', { name: /Footer navigation/i })).toBeTruthy();
     expect(screen.queryByTestId('footer-mobile-accordions')).toBeNull();
-    expect(screen.getByTestId('footer-wordmark').textContent).toBe('SIGMA');
+    expect(screen.getByTestId('footer-wordmark').textContent).toBe('AYRA');
     expect(screen.queryByRole('banner')).toBeNull();
   });
 

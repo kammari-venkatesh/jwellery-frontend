@@ -5,6 +5,9 @@ import { OPENING_TIMING } from '../../config/openingExperience.js';
 
 /** Clip-paths from the reference: collapsed on the right edge → revealed leftwards. */
 export const CLIP_COLLAPSED = 'polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%)';
+/** Fired on a slot's wrapper the moment its reveal begins (it is still fully masked). */
+export const SLOT_DUE_EVENT = 'opening:slot-due';
+
 export const CLIP_REVEALED = 'polygon(100% 0%, 0% 0%, 0% 100%, 100% 100%)';
 /** Distance a digit column rolls: (rows − 1) × rendered row height, measured, never hardcoded. */
 function rollDistance(column) {
@@ -97,6 +100,11 @@ export function buildOpeningTimeline({
       ease: reveal.ease,
       stagger: {
         each: reveal.stagger,
+        // The slot's reveal is starting (it is still fully masked): let it switch to its prepared
+        // surface now if its photograph has not arrived, rather than reveal an empty frame.
+        onStart() {
+          this.targets()[0].dispatchEvent?.(new Event(SLOT_DUE_EVENT));
+        },
         // Once a photograph fully covers the one beneath, stop painting the hidden one.
         onComplete() {
           const index = images.indexOf(this.targets()[0]);

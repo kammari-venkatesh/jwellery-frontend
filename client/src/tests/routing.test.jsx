@@ -14,7 +14,7 @@ describe('customer routing', () => {
 
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Elegance Beyond Time.' })).toBeVisible();
-    expect(document.title).toBe('SIGMA · Jewellery');
+    expect(document.title).toBe('Ayra Artificial Jewellery');
   });
 
   it('no longer shows the technical foundation screen on the homepage', () => {
@@ -67,13 +67,20 @@ describe('customer routing', () => {
     ]);
   });
 
-  it('category preview pages say plainly that the page is not available yet', () => {
+  it('category routes resolve to the Phase 09 product listing page', async () => {
     renderRoute('/shop/rings/solitaire');
 
-    const page = screen.getByTestId('preview-page');
+    const page = await screen.findByTestId('product-listing-page');
     expect(within(page).getByRole('heading', { level: 1, name: 'Solitaire Rings' })).toBeVisible();
+    expect(document.title).toMatch(/^Solitaire Rings · /);
+  });
+
+  it('deferred content and product detail pages still show an honest preview screen', () => {
+    renderRoute('/care');
+
+    const page = screen.getByTestId('preview-page');
+    expect(within(page).getByRole('heading', { level: 1, name: /Quality/ })).toBeVisible();
     expect(within(page).getByText('Coming soon')).toBeVisible();
-    expect(document.title).toBe('Solitaire Rings · SIGMA');
   });
 
   it('account, wishlist and bag destinations do not simulate sign-in or a basket', () => {

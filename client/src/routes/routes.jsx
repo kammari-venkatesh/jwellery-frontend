@@ -5,6 +5,7 @@ import StorefrontLayout from '../layouts/StorefrontLayout';
 import HomePage from '../pages/HomePage';
 import NotFoundPage from '../pages/NotFoundPage';
 import PreviewPage from '../pages/PreviewPage';
+import ProductListingPage from '../pages/ProductListingPage';
 
 /**
  * Internal design-system reference. Included in development, and in a build only when
@@ -25,21 +26,35 @@ const designSystemRoutes = DESIGN_SYSTEM_ENABLED
     ]
   : [];
 
+function listingRoute(path, routeType) {
+  return {
+    path,
+    element: <ProductListingPage routeType={routeType} />,
+  };
+}
+
 /**
- * Route table shared by the browser router and tests (createMemoryRouter).
- * Future pages are added here with route-level code splitting (`lazy`).
+ * Phase 09 product discovery routes sharing `ProductListingPage`.
  */
+export const CATALOGUE_DISCOVERY_ROUTES = [
+  listingRoute('shop', 'category'),
+  listingRoute('shop/:category', 'category'),
+  listingRoute('shop/:category/:subcategory', 'category'),
+  listingRoute('new-arrivals', 'new-arrivals'),
+  listingRoute('bestsellers', 'bestsellers'),
+  listingRoute('collections', 'collection'),
+  listingRoute('collections/:slug', 'collection'),
+  listingRoute('occasions/:slug', 'occasion'),
+  listingRoute('gifting', 'gifting'),
+  listingRoute('gifting/:slug', 'gifting'),
+  listingRoute('search', 'search'),
+];
+
 /**
- * Temporary destinations for navigation links whose pages arrive in later phases. Each renders
- * PreviewPage, which says plainly that the page is not available yet.
+ * Temporary destinations for navigation links whose pages arrive in Phases 10–13 (PDP, Account,
+ * Wishlist, Bag, Content/Legal pages). Each renders PreviewPage honestly.
  */
 export const PREVIEW_PATHS = [
-  'new-arrivals',
-  'gifting',
-  'gifting/*',
-  'occasions/*',
-  'shop/*',
-  'collections/*',
   'products/*',
   'story',
   'care',
@@ -61,10 +76,11 @@ export const routes = [
     errorElement: <RouteErrorPage />,
     children: [
       {
-        // Customer storefront: announcement bar + sticky header on every page.
+        // Customer storefront: header + persistent wishlist + routed page + editorial footer.
         element: <StorefrontLayout />,
         children: [
           { index: true, element: <HomePage /> },
+          ...CATALOGUE_DISCOVERY_ROUTES,
           ...PREVIEW_PATHS.map((path) => ({ path, element: <PreviewPage /> })),
           { path: '*', element: <NotFoundPage /> },
         ],

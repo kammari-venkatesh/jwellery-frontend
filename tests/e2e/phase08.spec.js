@@ -67,7 +67,7 @@ test.describe('Phase 08 — Newsletter, Editorial Footer & Complete Homepage Aud
 
     await email.fill('reader@example.com');
     await submit.click();
-    await expect(section.getByRole('status')).toContainText('Recorded in preview mode');
+    await expect(section.getByRole('status')).toContainText('subscriptions are not connected yet');
   });
 
   test('footer displays 4 desktop columns, oversized Marcellus wordmark, and mobile accordions', async ({
@@ -107,8 +107,8 @@ test.describe('Phase 08 — Newsletter, Editorial Footer & Complete Homepage Aud
       await ctx.close();
     }
 
-    // Mobile 390 + 320 accordions
-    for (const width of [390, 320]) {
+    // Mobile 430, 390, 375 + 320 accordions & keyboard navigation
+    for (const width of [430, 390, 375, 320]) {
       const { ctx, p } = await newViewportPage(browser, baseURL, { width, height: 844 });
       await p.goto('/');
       const footer = p.getByTestId('site-footer');
@@ -118,7 +118,8 @@ test.describe('Phase 08 — Newsletter, Editorial Footer & Complete Homepage Aud
       await expect(accordions).toBeVisible();
       const firstBtn = accordions.getByRole('button', { name: 'Collections' });
       await expect(firstBtn).toHaveAttribute('aria-expanded', 'false');
-      await firstBtn.click();
+      await firstBtn.focus();
+      await p.keyboard.press('Enter');
       await expect(firstBtn).toHaveAttribute('aria-expanded', 'true');
       await expect(accordions.getByRole('link', { name: 'Signature Collection' })).toBeVisible();
 
@@ -134,7 +135,7 @@ test.describe('Phase 08 — Newsletter, Editorial Footer & Complete Homepage Aud
     test.skip(info.project.name !== 'desktop-1440', 'Full homepage audit runs once cleanly');
     test.setTimeout(90_000);
 
-    for (const width of [320, 390, 480, 768, 1024, 1280, 1440, 1920]) {
+    for (const width of [320, 375, 390, 430, 480, 768, 1024, 1280, 1440, 1920]) {
       const { ctx, p } = await newViewportPage(browser, baseURL, { width, height: 900 });
       const consoleErrors = [];
       p.on('pageerror', (err) => consoleErrors.push(err.message));
@@ -188,5 +189,40 @@ test.describe('Phase 08 — Newsletter, Editorial Footer & Complete Homepage Aud
 
       await ctx.close();
     }
+  });
+
+  test('keyboard focus traverses newsletter and footer links with visible focus rings and landmark hygiene', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'desktop-1440', 'Desktop keyboard traversal check');
+    await page.goto('/');
+
+    const newsletter = page.getByTestId('newsletter-section');
+    await newsletter.scrollIntoViewIfNeeded();
+    const input = newsletter.getByLabel('Email address');
+    await input.focus();
+    await expect(input).toBeFocused();
+    await expect(input).toHaveCSS('outline-style', /solid/);
+
+    await page.keyboard.press('Tab');
+    await expect(newsletter.getByRole('button', { name: 'Subscribe' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(newsletter.getByRole('link', { name: 'Privacy Policy' })).toBeFocused();
+
+    await page.keyboard.press('Tab');
+    const footer = page.getByTestId('site-footer');
+    await expect(footer.getByRole('link', { name: 'New Arrivals' })).toBeFocused();
+    const linkFocusOutline = await page.evaluate(
+      () => getComputedStyle(document.activeElement).outlineColor,
+    );
+    expect(linkFocusOutline).not.toBe('rgb(48, 42, 36)');
+
+    const landmarks = await page.evaluate(() => ({
+      banners: document.querySelectorAll('header, [role="banner"]').length,
+      mains: document.querySelectorAll('main, [role="main"]').length,
+      contentinfos: document.querySelectorAll('footer, [role="contentinfo"]').length,
+      h1s: document.querySelectorAll('h1').length,
+    }));
+    expect(landmarks).toEqual({ banners: 1, mains: 1, contentinfos: 1, h1s: 1 });
   });
 });

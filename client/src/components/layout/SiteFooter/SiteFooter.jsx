@@ -125,7 +125,7 @@ export default function SiteFooter({ config = footerConfig }) {
             </button>
           </div>
 
-          <FooterWordmark word={brand.name} />
+          <FooterWordmark word={brand.wordmark} />
         </div>
       </Container>
     </footer>

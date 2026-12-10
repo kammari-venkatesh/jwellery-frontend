@@ -1,14 +1,37 @@
 .wordmark {
-  display: inline-block;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3em;
   color: var(--color-charcoal);
   font-family: var(--font-display);
   font-weight: var(--font-weight-regular);
   font-synthesis: none;
   line-height: 1;
   white-space: nowrap;
+}
+
+.mark {
   /* Optical centring: trailing tracking would push the letters left of centre. */
   margin-inline-end: calc(var(--wordmark-tracking) * -1);
   letter-spacing: var(--wordmark-tracking);
+}
+
+.descriptor {
+  font-family: var(--font-body);
+  font-size: max(0.3em, 0.5625rem);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.32em;
+  margin-inline-end: -0.32em;
+  text-transform: uppercase;
+}
+
+/* The narrowest phones keep the wordmark alone so it never meets the header controls; the full
+   name stays in the link's accessible label. */
+@media (max-width: 359.98px) {
+  .descriptor {
+    display: none;
+  }
 }
 
 .wordmark[data-size='lg'] {

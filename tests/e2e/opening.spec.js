@@ -71,7 +71,8 @@ test.describe('opening experience', () => {
       'aria-hidden',
       'true',
     );
-    await expect(page.getByTestId('opening-wordmark').locator('span')).toHaveCount(5);
+    await expect(page.getByTestId('opening-wordmark').locator('span')).toHaveCount(4);
+    await expect(page.getByTestId('opening-descriptor')).toHaveText('Artificial Jewellery');
     await expect(page.locator('[data-slot]')).toHaveCount(7);
 
     // Every photograph is revealed right → left before the handover.

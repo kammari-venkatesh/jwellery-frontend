@@ -1,6 +1,6 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Search, X } from 'lucide-react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 import { searchSuggestions } from '../../../config/navigation.js';
 import { formatPrice } from '../../../utils/formatPrice.js';
@@ -72,6 +72,7 @@ function useArrowNavigation(containerRef, inputRef) {
  * locked (all from OverlayLayer). Results update as you type; arrow keys move through them.
  */
 export default function SearchOverlay({ open, onClose }) {
+  const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const inputRef = useRef(null);
   const contentRef = useRef(null);
@@ -84,6 +85,15 @@ export default function SearchOverlay({ open, onClose }) {
   const close = () => {
     onClose();
     setQuery('');
+  };
+
+  const buildSearchPath = (q) => `/search?${new URLSearchParams({ q }).toString()}`;
+
+  const goToSearchResults = (term) => {
+    const q = (term ?? trimmed).trim();
+    if (!q) return;
+    close();
+    navigate(buildSearchPath(q));
   };
 
   let status = '';
@@ -110,7 +120,11 @@ export default function SearchOverlay({ open, onClose }) {
           className={styles.form}
           onSubmit={(event) => {
             event.preventDefault();
-            contentRef.current?.querySelector('[data-result]')?.focus();
+            if (trimmed) {
+              goToSearchResults(trimmed);
+            } else {
+              contentRef.current?.querySelector('[data-result]')?.focus();
+            }
           }}
         >
           <label htmlFor={inputId} className="visually-hidden">
@@ -216,6 +230,15 @@ export default function SearchOverlay({ open, onClose }) {
                     />
                   ))}
                 </ul>
+                <Link
+                  to={buildSearchPath(trimmed)}
+                  className={styles.viewAllLink}
+                  onClick={close}
+                  data-result=""
+                >
+                  <span>View all {results.totalProducts} matching pieces</span>
+                  <Icon icon={ArrowRight} size={14} className={styles.arrow} />
+                </Link>
               </section>
             )}
             {results.links.length > 0 && (
@@ -248,6 +271,12 @@ export default function SearchOverlay({ open, onClose }) {
         {trimmed && results.total === 0 && (
           <div className={styles.empty} data-testid="search-empty">
             <p className={styles.emptyTitle}>Nothing matches “{trimmed}”</p>
+            <p className={styles.emptyActions}>
+              <Link to={buildSearchPath(trimmed)} className={styles.categoryLink} onClick={close}>
+                <span>Open search page</span>
+                <Icon icon={ArrowRight} size={14} className={styles.arrow} />
+              </Link>
+            </p>
             <p className={styles.emptyText}>
               Try a broader word such as “rings” or “gold”, or explore a category below.
             </p>

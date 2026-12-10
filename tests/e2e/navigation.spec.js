@@ -48,7 +48,9 @@ test.describe('header layout across widths', () => {
       await page.evaluate(() => document.fonts.ready);
       expect(await hasHorizontalOverflow(page), `overflow at ${width}`).toBe(false);
 
-      const wordmark = page.getByRole('link', { name: 'SIGMA, home' }).filter({ visible: true });
+      const wordmark = page
+        .getByRole('link', { name: 'Ayra Artificial Jewellery, home' })
+        .filter({ visible: true });
       await expect(wordmark).toHaveCount(1);
       const box = await wordmark.boundingBox();
       // Glyph box minus the trailing tracking compensation: centred within 2px of the viewport.
@@ -64,7 +66,7 @@ test.describe('header layout across widths', () => {
 
       const controls = await headerControls(page);
       for (const control of controls) {
-        if (control.name === 'SIGMA, home') continue;
+        if (control.name === 'Ayra Artificial Jewellery, home') continue;
         expect(
           Math.min(control.width, control.height),
           `${control.name} target at ${width}`,
@@ -222,17 +224,25 @@ test.describe('desktop mega menu', () => {
 
     await collections.click();
     await page.getByRole('link', { name: 'Gifting' }).first().focus();
-    await page.getByRole('link', { name: 'SIGMA, home' }).filter({ visible: true }).focus();
+    await page
+      .getByRole('link', { name: 'Ayra Artificial Jewellery, home' })
+      .filter({ visible: true })
+      .focus();
     await expect(collections).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('following a menu link navigates to an honest preview page', async ({ page }) => {
+  test('following a menu link navigates to the matching listing page and deferred pages keep honest preview', async ({
+    page,
+  }) => {
     await page.getByRole('button', { name: 'Earrings', exact: true }).click();
     await page.getByRole('link', { name: 'Hoop Earrings' }).click();
     await expect(page).toHaveURL('/shop/earrings/hoop');
     await expect(page.getByRole('heading', { level: 1, name: 'Hoop Earrings' })).toBeVisible();
-    await expect(page.getByText('Coming soon')).toBeVisible();
+    await expect(page.getByTestId('product-listing-page')).toBeVisible();
     await expect(page.getByTestId('mega-menu-earrings')).toHaveCount(0);
+
+    await page.goto('/care');
+    await expect(page.getByText('Coming soon')).toBeVisible();
   });
 });
 

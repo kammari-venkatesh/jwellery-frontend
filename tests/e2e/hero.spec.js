@@ -3,10 +3,11 @@ import { fileURLToPath } from 'node:url';
 import { addScrollRoom, expect, hasHorizontalOverflow, test } from './fixtures.js';
 
 /*
- * Phase 03 four-slide homepage hero carousel in a real browser.
- *
- * Slide 01 uses the trimmed campaign MP4 film (desktop + mobile portrait + WebP posters), while
- * Slides 02–04 use generated photorealistic campaign WebPs (`video: null`).
+ * Homepage hero in a real browser. By the owner's decision the homepage shows the signature
+ * campaign film alone (no carousel), streamed from Cloudinary: the approved 17s cut (seconds
+ * 3.0–20.0 of the source), 1280×720 on landscape layouts and a 540×960 centre crop on portrait
+ * ones. The carousel component's multi-slide behaviour (navigation, keyboard, swipe, pause,
+ * auto-advance) is covered by the unit tests in client/src/tests/hero.test.jsx.
  * `?hero-media=test|broken|none` exercises synthetic codec tests, error recovery and no-video mode.
  */
 const MEDIA_DIR = fileURLToPath(new URL('../fixtures/media/', import.meta.url));
@@ -150,51 +151,31 @@ test.describe('homepage hero carousel', () => {
     ).toBeVisible();
   });
 
-  test('cycles through all four campaigns with stable height, accessible controls and keyboard nav', async ({
+  test('shows the signature film alone: no carousel controls, no slide changes, stable height', async ({
     page,
   }) => {
     await page.goto('/');
     await waitForEntrance(page);
     const initialHeight = (await hero(page).boundingBox()).height;
 
-    const controls = page.getByTestId('hero-carousel-controls');
-    await expect(controls).toContainText('01');
-    await expect(controls).toContainText('04');
+    await expect(page.getByTestId('hero-carousel-controls')).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: /campaign slide|campaign carousel/ }),
+    ).toHaveCount(0);
+    await expect(hero(page)).not.toHaveAttribute('aria-roledescription', /.+/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Elegance Beyond Time.');
 
-    const expected = [
-      { id: 'everyday-gold', title: 'Made to Be Worn.', num: '02' },
-      { id: 'modern-heirlooms', title: 'Modern Heirlooms.', num: '03' },
-      { id: 'gifting', title: 'Something to Remember.', num: '04' },
-      { id: 'signature', title: 'Elegance Beyond Time.', num: '01' },
-    ];
-
-    const next = page.getByRole('button', { name: 'Next campaign slide' });
-    for (const step of expected) {
-      await next.click();
-      await expect(hero(page)).toHaveAttribute('data-active-slide', step.id);
-      await expect(page.getByRole('heading', { level: 1, name: step.title })).toBeVisible();
-      await expect(controls).toContainText(step.num);
-      expect((await hero(page).boundingBox()).height).toBeCloseTo(initialHeight, 0);
-    }
-
-    // Keyboard Left/Right and pause/resume controls
-    await next.focus();
+    // Arrow keys and time change nothing: there is no other slide to reach.
+    await hero(page).getByRole('link', { name: 'Explore the Collection' }).focus();
     await page.keyboard.press('ArrowRight');
-    await expect(hero(page)).toHaveAttribute('data-active-slide', 'everyday-gold');
     await page.keyboard.press('ArrowLeft');
     await expect(hero(page)).toHaveAttribute('data-active-slide', 'signature');
-
-    const pause = page.getByRole('button', { name: 'Pause campaign carousel' });
-    const pauseBox = await pause.boundingBox();
-    expect(Math.min(pauseBox.width, pauseBox.height)).toBeGreaterThanOrEqual(44);
-    await pause.click();
-    await expect(page.getByRole('button', { name: 'Resume campaign carousel' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    await page.waitForTimeout(1500);
+    await expect(hero(page)).toHaveAttribute('data-active-slide', 'signature');
+    expect((await hero(page).boundingBox()).height).toBeCloseTo(initialHeight, 0);
   });
 
-  test('supports horizontal touch swipe gestures on mobile', async ({ page }, info) => {
+  test('a horizontal touch swipe does not change the single hero slide', async ({ page }, info) => {
     test.skip(isDesktop(info), 'Touch swipe verification runs on mobile/tablet projects');
     await page.goto('/');
     await waitForEntrance(page);
@@ -218,8 +199,12 @@ test.describe('homepage hero carousel', () => {
         }),
       );
     });
-    await expect(hero(page)).toHaveAttribute('data-active-slide', 'everyday-gold');
-    await expect(page.getByRole('heading', { level: 1, name: 'Made to Be Worn.' })).toBeVisible();
+    await page.waitForTimeout(800);
+    await expect(hero(page)).toHaveAttribute('data-active-slide', 'signature');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Elegance Beyond Time.' }),
+    ).toBeVisible();
+    expect(await hasHorizontalOverflow(page)).toBe(false);
   });
 
   test('brand introduction plays once per session and never blocks the header', async ({
@@ -239,7 +224,7 @@ test.describe('homepage hero carousel', () => {
 
     await hero(page).getByRole('link', { name: 'Explore the Collection' }).click();
     await page
-      .getByRole('link', { name: /SIGMA, home/ })
+      .getByRole('link', { name: /Ayra Artificial Jewellery, home/ })
       .first()
       .click();
     await expect(hero(page)).toHaveAttribute('data-entrance', 'enter');
@@ -280,7 +265,7 @@ test.describe('homepage hero carousel', () => {
     await expect(page.getByRole('button', { name: /campaign video/i })).toHaveCount(0);
   });
 
-  test('Slide 01 plays real trimmed MP4 campaign video muted inline and stops on Slide 02', async ({
+  test('plays the approved 17s Cloudinary campaign cut, muted, inline and looping', async ({
     page,
   }, info) => {
     await page.goto('/');
@@ -288,8 +273,22 @@ test.describe('homepage hero carousel', () => {
     await expect.poll(async () => (await videoState(page))?.time ?? 0).toBeGreaterThan(0.25);
     const state = await videoState(page);
     expect(state.paused).toBe(false);
-    expect(state.src).toMatch(isDesktop(info) ? /hero-campaign-desktop/ : /hero-campaign-mobile/);
-    expect(await page.getByTestId('hero-video').evaluate((v) => v.muted)).toBe(true);
+    // One responsive source: the 17s cut (so_3.0,eo_20.0); portrait layouts add the centre crop.
+    expect(state.src).toMatch(/^https:\/\/res\.cloudinary\.com\/.+\/so_3\.0,eo_20\.0[,/].*\.mp4$/);
+    if (isDesktop(info)) expect(state.src).not.toMatch(/c_fill/);
+    else expect(state.src).toMatch(/\/so_3\.0,eo_20\.0,c_fill,g_center,w_540,h_960\//);
+    const media = await page.getByTestId('hero-video').evaluate((v) => ({
+      muted: v.muted,
+      inline: v.playsInline,
+      loop: v.loop,
+      duration: v.duration,
+      w: v.videoWidth,
+      h: v.videoHeight,
+    }));
+    expect(media).toMatchObject({ muted: true, inline: true, loop: true });
+    expect(media.duration).toBeGreaterThan(16.5);
+    expect(media.duration).toBeLessThan(17.5);
+    expect([media.w, media.h]).toEqual(isDesktop(info) ? [1280, 720] : [540, 960]);
     await expect(page.getByTestId('hero-media')).toHaveAttribute('data-status', 'playing');
 
     const pause = page.getByRole('button', { name: 'Pause campaign video' });
@@ -298,27 +297,19 @@ test.describe('homepage hero carousel', () => {
     expect((await videoState(page)).paused).toBe(true);
     await page.getByRole('button', { name: 'Play campaign video' }).click();
     await expect.poll(async () => (await videoState(page)).paused).toBe(false);
-
-    await page.getByRole('button', { name: 'Next campaign slide' }).click();
-    await expect(hero(page)).toHaveAttribute('data-active-slide', 'everyday-gold');
-    await expect(hero(page)).toHaveAttribute('data-media', 'poster');
-    await page.waitForTimeout(1200);
-    await expect(page.getByTestId('hero-video')).toHaveCount(0);
   });
 
-  test('copy keeps WCAG contrast across all four slides', async ({ page }) => {
+  test('copy keeps WCAG contrast over the campaign film', async ({ page }) => {
     test.setTimeout(60_000);
     await page.goto('/');
     await waitForEntrance(page);
+    // Sample several moments of the playing film, not just its first frame.
     for (let i = 0; i < 4; i += 1) {
       await page.waitForTimeout(1100);
       const contrast = await contrastBehindCopy(page);
-      expect(contrast.headline, `slide ${i + 1} headline`).toBeGreaterThanOrEqual(3);
-      expect(contrast.eyebrow, `slide ${i + 1} eyebrow`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast.supporting, `slide ${i + 1} supporting`).toBeGreaterThanOrEqual(4.5);
-      if (i < 3) {
-        await page.getByRole('button', { name: 'Next campaign slide' }).click();
-      }
+      expect(contrast.headline, `sample ${i + 1} headline`).toBeGreaterThanOrEqual(3);
+      expect(contrast.eyebrow, `sample ${i + 1} eyebrow`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast.supporting, `sample ${i + 1} supporting`).toBeGreaterThanOrEqual(4.5);
     }
   });
 

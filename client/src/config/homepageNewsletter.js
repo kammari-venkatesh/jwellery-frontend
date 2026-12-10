@@ -20,6 +20,6 @@ export const homepageNewsletterConfig = Object.freeze({
     emptyError: 'Please enter your email address.',
     invalidError: 'Please enter a valid email address (for example, name@example.com).',
     previewSuccess:
-      'Recorded in preview mode. Newsletter delivery will become available when client messaging is connected.',
+      'Preview only — newsletter subscriptions are not connected yet, and your email address was not stored or transmitted.',
   }),
 });

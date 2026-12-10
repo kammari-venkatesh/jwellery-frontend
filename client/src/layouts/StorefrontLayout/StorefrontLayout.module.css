@@ -2,6 +2,7 @@
   /* Sticky header height, mirrored from SiteHeader.module.css (brand row [+ category row]).
      Consumers such as the homepage hero size themselves to the remaining viewport with it. */
   --site-header-height: 3.75rem; /* 60 */
+  --sticky-offset: var(--site-header-height);
 
   position: relative;
   display: flex;
@@ -12,12 +13,18 @@
 @media (min-width: 768px) {
   .shell {
     --site-header-height: 4.25rem; /* 68 */
+    --sticky-offset: var(--site-header-height);
   }
 }
 
 @media (min-width: 1024px) {
   .shell {
     --site-header-height: 7rem; /* 68 brand row + 44 category row = 112 */
+    --sticky-offset: var(--site-header-height);
+  }
+
+  .shell[data-header-compact='true'] {
+    --sticky-offset: 5.5rem; /* 50 compact brand row + 38 category row = 88 */
   }
 }
 

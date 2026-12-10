@@ -66,7 +66,7 @@ export default function MobileNavigation({ open, onClose, items }) {
       onClose={onClose}
       side="start"
       ariaLabel="Menu"
-      title={<span className={styles.wordmark}>{brand.name}</span>}
+      title={<span className={styles.wordmark}>{brand.wordmark}</span>}
       width="min(26rem, 88vw)"
       className={styles.drawer}
       testId="mobile-navigation"

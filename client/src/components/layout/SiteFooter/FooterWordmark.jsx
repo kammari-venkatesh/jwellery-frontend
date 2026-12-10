@@ -7,7 +7,7 @@ import styles from './SiteFooter.module.css';
  * Oversized editorial Marcellus wordmark spanning the bottom of the footer.
  * Animates letter-by-letter through masked overflow on first viewport entry.
  */
-export default function FooterWordmark({ word = brand.name }) {
+export default function FooterWordmark({ word = brand.wordmark }) {
   const reduced = useReducedMotion();
   const [bandRef, inView] = useInView({
     once: true,

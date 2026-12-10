@@ -2,30 +2,30 @@
 
 Statuses: `NOT_STARTED` · `IN_PROGRESS` · `BLOCKED` · `READY_FOR_REVIEW` · `APPROVED` (set only after explicit user approval).
 
-| Phase | Name                                   | Status                                  | Notes                                                           |
-| ----- | -------------------------------------- | --------------------------------------- | --------------------------------------------------------------- |
-| 00    | MERN project foundation                | **APPROVED (technical implementation)** | Approved 2026-12-10. Local commit DEFERRED; remote CI NOT RUN   |
-| 01    | Complete design system                 | **READY_FOR_REVIEW**                    | 2026-12-10. Closure done; awaiting visual approval              |
-| 02    | Navigation and header                  | **APPROVED to proceed**                 | Per the Phase 03 brief (2026-12-10)                             |
-| 03    | Hero section                           | **APPROVED (owner video locked)**       | 2026-12-10. Trimmed campaign MP4 film approved on Slide 01      |
-| 04    | Categories and product cards           | **READY_FOR_REVIEW**                    | 2026-12-10. Shop by Category below hero + ProductCard/QuickView |
-| 05    | New arrivals and bestsellers           | **READY_FOR_REVIEW**                    | 2026-12-10. New Arrivals carousel + Bestsellers split           |
-| 06    | Collections, occasions and gifting     | **READY_FOR_REVIEW**                    | 2026-12-10. Featured Collections, Occasions, Gifting editorial  |
-| 07    | Brand story, trust and social gallery  | **READY_FOR_REVIEW**                    | 2026-12-10. Brand Story, Customer Trust & Lifestyle Gallery     |
-| 08    | Newsletter, footer and homepage audit  | **READY_FOR_REVIEW**                    | 2026-12-10. Newsletter, editorial footer, wordmark & full audit |
-| 09    | Product listing and search             | NOT_STARTED                             |                                                                 |
-| 10    | Product details page                   | NOT_STARTED                             |                                                                 |
-| 11    | Wishlist and shopping bag              | NOT_STARTED                             |                                                                 |
-| 12    | Checkout and customer account UI       | NOT_STARTED                             |                                                                 |
-| 13    | Supporting website pages               | NOT_STARTED                             |                                                                 |
-| 14    | Backend database and API foundation    | NOT_STARTED                             |                                                                 |
-| 15    | Authentication and authorization       | NOT_STARTED                             |                                                                 |
-| 16    | Product, category and inventory APIs   | NOT_STARTED                             |                                                                 |
-| 17    | Orders, payments and shipping          | NOT_STARTED                             |                                                                 |
-| 18    | Admin dashboard                        | NOT_STARTED                             |                                                                 |
-| 19    | Frontend and backend integration       | NOT_STARTED                             |                                                                 |
-| 20    | Security, SEO and performance audit    | NOT_STARTED                             |                                                                 |
-| 21    | Complete testing and production launch | NOT_STARTED                             |                                                                 |
+| Phase | Name                                   | Status                                  | Notes                                                             |
+| ----- | -------------------------------------- | --------------------------------------- | ----------------------------------------------------------------- |
+| 00    | MERN project foundation                | **APPROVED (technical implementation)** | Approved 2026-12-10. Local commit DEFERRED; remote CI NOT RUN     |
+| 01    | Complete design system                 | **READY_FOR_REVIEW**                    | 2026-12-10. Closure done; awaiting visual approval                |
+| 02    | Navigation and header                  | **APPROVED to proceed**                 | Per the Phase 03 brief (2026-12-10)                               |
+| 03    | Hero section                           | **APPROVED (owner video locked)**       | 2026-12-10. Trimmed campaign MP4 film approved on Slide 01        |
+| 04    | Categories and product cards           | **READY_FOR_REVIEW**                    | 2026-12-10. Shop by Category below hero + ProductCard/QuickView   |
+| 05    | New arrivals and bestsellers           | **READY_FOR_REVIEW**                    | 2026-12-10. New Arrivals carousel + Bestsellers split             |
+| 06    | Collections, occasions and gifting     | **READY_FOR_REVIEW**                    | 2026-12-10. Featured Collections, Occasions, Gifting editorial    |
+| 07    | Brand story, trust and social gallery  | **READY_FOR_REVIEW**                    | 2026-12-10. Brand Story, Customer Trust & Lifestyle Gallery       |
+| 08    | Newsletter, footer and homepage audit  | **READY_FOR_REVIEW**                    | 2026-12-10. Newsletter, editorial footer, wordmark & full audit   |
+| 09    | Product listing and search             | **READY_FOR_REVIEW**                    | 2026-12-10. Shared discovery routes, filters, sort, search & URLs |
+| 10    | Product details page                   | NOT_STARTED                             |                                                                   |
+| 11    | Wishlist and shopping bag              | NOT_STARTED                             |                                                                   |
+| 12    | Checkout and customer account UI       | NOT_STARTED                             |                                                                   |
+| 13    | Supporting website pages               | NOT_STARTED                             |                                                                   |
+| 14    | Backend database and API foundation    | NOT_STARTED                             |                                                                   |
+| 15    | Authentication and authorization       | NOT_STARTED                             |                                                                   |
+| 16    | Product, category and inventory APIs   | NOT_STARTED                             |                                                                   |
+| 17    | Orders, payments and shipping          | NOT_STARTED                             |                                                                   |
+| 18    | Admin dashboard                        | NOT_STARTED                             |                                                                   |
+| 19    | Frontend and backend integration       | NOT_STARTED                             |                                                                   |
+| 20    | Security, SEO and performance audit    | NOT_STARTED                             |                                                                   |
+| 21    | Complete testing and production launch | NOT_STARTED                             |                                                                   |
 
 ## Enhancement: premium cinematic opening experience — READY_FOR_REVIEW (2026-12-10, motion refinement applied)
 

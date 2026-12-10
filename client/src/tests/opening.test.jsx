@@ -9,6 +9,7 @@ import { decideOpening } from '../components/intro/openingDecision.js';
 import {
   buildOpeningTimeline,
   CLIP_COLLAPSED,
+  SLOT_DUE_EVENT,
   stagesFor,
 } from '../components/intro/useOpeningTimeline.js';
 import { REDUCED_MOTION_QUERY } from '../components/motion/motionContext.js';
@@ -51,7 +52,7 @@ beforeEach(() => {
 });
 
 describe('opening configuration', () => {
-  it('defines seven ordered slots with temporary fallbacks until photography is supplied', () => {
+  it('defines seven ordered slots; slot 07 falls back to a Warm Ivory surface, never a photograph', () => {
     expect(openingImages.map((slot) => slot.id)).toEqual([
       'intro-01',
       'intro-02',
@@ -61,13 +62,17 @@ describe('opening configuration', () => {
       'intro-06',
       'intro-07',
     ]);
+    for (const slot of openingImages.slice(0, 6)) expect(slot.fallback.desktop).toBeTruthy();
+    const last = openingImages[6];
+    expect(last.fallback).toBeNull(); // no dark photograph behind the black wordmark
+    expect(last.surface).toBe('ivory');
     for (const slot of openingImages) {
-      expect(slot.fallback.desktop).toBeTruthy();
       expect(slot.focal.desktop).toMatch(/%/);
       expect(slot.focal.mobile).toMatch(/%/);
       expect(slot.temporary).toBe(!slot.supplied);
     }
-    expect(openingExperience.wordmark).toBe('SIGMA');
+    expect(openingExperience.wordmark).toBe('AYRA');
+    expect(openingExperience.descriptor).toBe('Artificial Jewellery');
   });
 
   it('defaults to the cinematic preset and keeps the reference preset for comparison', () => {
@@ -267,6 +272,23 @@ describe('cinematic preset (default)', () => {
     tl.kill();
   });
 
+  it('announces each slot at the start of its reveal, while it is still masked', () => {
+    const { tl, parts } = buildFor('cinematic');
+    const { at, stagger } = stagesFor('cinematic').images;
+    const due = [];
+    parts.images.forEach((image, index) =>
+      image.addEventListener(SLOT_DUE_EVENT, () => due.push([index, +tl.time().toFixed(2)])),
+    );
+    // Seek in small steps so each stagger starts on its own frame.
+    for (let t = 0; t <= at + stagger * 6 + 0.05; t += 0.01) tl.time(t, false);
+    expect(due.map(([index]) => index)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    due.forEach(([index, time]) => {
+      expect(time).toBeGreaterThanOrEqual(+(at + index * stagger).toFixed(2));
+      expect(time).toBeLessThan(at + index * stagger + 0.03);
+    });
+    tl.kill();
+  });
+
   it('stops painting a photograph once the next one fully covers it', () => {
     const { tl, parts } = buildFor('cinematic');
     tl.progress(1);
@@ -299,11 +321,13 @@ describe('opening decision', () => {
 describe('opening overlay', () => {
   it('covers the page, holds the hero and hides decorative motion from assistive tech', async () => {
     await renderPlaying();
-    const dialog = screen.getByRole('dialog', { name: /SIGMA/ });
+    const dialog = screen.getByRole('dialog', { name: /Ayra Artificial Jewellery/ });
     expect(dialog).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Skip intro' })).toHaveFocus();
     expect(screen.getByTestId('opening-counter')).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.getByTestId('opening-wordmark').querySelectorAll('span')).toHaveLength(5);
+    expect(screen.getByTestId('opening-wordmark').querySelectorAll('span')).toHaveLength(4);
+    // The descriptor rises as the fifth item of the same stagger, so the timeline keeps its length.
+    expect(screen.getByTestId('opening-descriptor')).toHaveTextContent('Artificial Jewellery');
     expect(document.querySelectorAll('[data-slot]')).toHaveLength(7);
     expect(document.body.style.overflow).toBe('hidden');
     expect(heroHeld()).toBe('true');
@@ -355,6 +379,34 @@ describe('opening overlay', () => {
     fireEvent.error(slot.querySelector('img'));
     expect(slot.dataset.source).toBe('tonal');
     expect(slot.querySelector('img')).toBeNull();
+  });
+
+  it('the final photograph falls straight to a plain Warm Ivory surface when it fails', async () => {
+    await renderPlaying();
+    const slot = document.querySelector('[data-slot="intro-07"]');
+    expect(slot.dataset.source).toBe('supplied');
+    fireEvent.error(slot.querySelector('img'));
+    expect(slot.dataset.source).toBe('tonal');
+    expect(slot.dataset.surface).toBe('ivory');
+    expect(slot.querySelector('img')).toBeNull();
+  });
+
+  it('a photograph still missing when its reveal begins yields to its surface and stays', async () => {
+    await renderPlaying();
+    const late = document.querySelector('[data-slot="intro-06"]');
+    const ready = document.querySelector('[data-slot="intro-05"]');
+    // jsdom never loads images: mark intro-05 as arrived, leave intro-06 pending.
+    const img = ready.querySelector('img');
+    Object.defineProperty(img, 'complete', { value: true });
+    Object.defineProperty(img, 'naturalWidth', { value: 1200 });
+    act(() => {
+      ready.dispatchEvent(new Event(SLOT_DUE_EVENT));
+      late.dispatchEvent(new Event(SLOT_DUE_EVENT));
+    });
+    expect(ready.dataset.source).toBe('temporary');
+    expect(ready.querySelector('img')).not.toBeNull();
+    expect(late.dataset.source).toBe('tonal');
+    expect(late.querySelector('img')).toBeNull();
   });
 
   it('a fail-safe always reveals the site', async () => {

@@ -37,12 +37,17 @@
   position: absolute;
   inset: 0;
   clip-path: polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%);
-  /* Tonal panel: visible only if a photograph cannot load at all. */
+  /* Tonal panel: shown if a photograph cannot load, or has not arrived when its reveal begins. */
   background-color: color-mix(
     in srgb,
     var(--color-sand) calc(100% - var(--tone, 0) * 8%),
     var(--color-champagne)
   );
+}
+
+/* Slot 07's surface (the black wordmark's backdrop): plain Warm Ivory, no gradient. */
+.image[data-surface='ivory'] {
+  background-color: var(--color-ivory);
 }
 
 .image picture {
@@ -64,6 +69,8 @@
   z-index: 1;
   display: grid;
   place-items: center;
+  align-content: center;
+  row-gap: clamp(0.5rem, 1.4vw, 1.25rem);
   pointer-events: none;
 }
 
@@ -80,6 +87,29 @@
   color: var(--color-ivory);
   /* The reference's mask: characters rise from below into this clipped line. */
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* Small descriptor beneath the wordmark: spaced capitals rising through their own mask. */
+.descriptor {
+  display: flex;
+  justify-content: center;
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-medium);
+  font-size: clamp(0.75rem, 1.35vw, 1.375rem);
+  line-height: 1.3;
+  letter-spacing: 0.42em;
+  margin-inline-end: -0.42em;
+  text-transform: uppercase;
+  color: var(--color-ivory);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.descriptor[data-tone='charcoal'] {
+  color: var(--color-charcoal);
+}
+
+.descriptor[data-tone='black'] {
+  color: #000;
 }
 
 .wordmark[data-tone='charcoal'] {

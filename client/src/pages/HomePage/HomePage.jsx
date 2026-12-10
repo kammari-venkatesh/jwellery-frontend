@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
 import { ProductQuickView } from '../../components/commerce';
 import {
@@ -16,6 +16,7 @@ import {
 } from '../../components/homepage';
 import { OpeningExperience } from '../../components/intro';
 import { pageTitle } from '../../config/brand.js';
+import { useWishlist } from '../../state/wishlistStore.js';
 
 /**
  * Homepage composition order:
@@ -30,23 +31,13 @@ import { pageTitle } from '../../config/brand.js';
  *   9. Customer Trust & Brand Experience architectural strip (Phase 07)
  *  10. Lifestyle & Social Gallery lookbook strip (Phase 07)
  *  11. Private Invitations / Newsletter editorial signup (Phase 08)
- * Shares local wishlist and Quick View state across product showcase sections.
+ * Shares persistent storefront wishlist state and Quick View across sections.
  * The first homepage load of a session opens with the full-screen OpeningExperience overlay; the
  * hero waits beneath it and takes over at the handover.
  */
 export default function HomePage() {
-  const [wishlistedIds, setWishlistedIds] = useState(() => new Set());
+  const { isWishlisted, setWishlisted } = useWishlist();
   const [quickViewProduct, setQuickViewProduct] = useState(null);
-
-  const isWishlisted = useCallback((id) => wishlistedIds.has(id), [wishlistedIds]);
-  const handleWishlistToggle = useCallback((id, next) => {
-    setWishlistedIds((prev) => {
-      const updated = new Set(prev);
-      if (next) updated.add(id);
-      else updated.delete(id);
-      return updated;
-    });
-  }, []);
 
   return (
     <OpeningExperience>
@@ -55,12 +46,12 @@ export default function HomePage() {
       <ShopByCategory />
       <NewArrivals
         isWishlisted={isWishlisted}
-        onWishlistToggle={handleWishlistToggle}
+        onWishlistToggle={setWishlisted}
         onQuickView={setQuickViewProduct}
       />
       <Bestsellers
         isWishlisted={isWishlisted}
-        onWishlistToggle={handleWishlistToggle}
+        onWishlistToggle={setWishlisted}
         onQuickView={setQuickViewProduct}
       />
       <FeaturedCollections />

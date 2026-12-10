@@ -197,7 +197,7 @@ frontend/tests/fixtures/media/hero-test-{desktop,mobile}.webm   SYNTHETIC test c
 7. Playback pauses when less than 35% of the hero is visible, or when the tab is hidden. It resumes only if the pause was the system's, not the viewer's.
 8. The observer and the `visibilitychange` listener are removed on unmount.
 
-Routes: the storefront routes (`/`, preview destinations, `*`) render inside `StorefrontLayout`; `/design-system` keeps the bare `RootLayout`. Configuration holds content, `DesktopNavigation`/`SiteHeader`/hooks hold behaviour, and CSS Modules hold presentation.
+Routes: the storefront routes (`/`, catalogue discovery `/shop`, `/shop/:category`, `/shop/:category/:subcategory`, `/new-arrivals`, `/bestsellers`, `/collections`, `/collections/:slug`, `/occasions/:slug`, `/gifting`, `/gifting/:slug`, `/search`, preview destinations, `*`) render inside `StorefrontLayout` wrapped by `WishlistProvider` (`state/WishlistContext.jsx` + `state/wishlistStore.js`), exposing `data-header-compact` / `--sticky-offset` to sticky listing toolbars (`ListingToolbar`); `/design-system` keeps the bare `RootLayout`. Pure catalogue logic lives under `services/catalogue/`, discovery route state in `hooks/useCatalogueDiscovery.js`, UI modules under `components/catalogue/`, and full Phase 09 design details in [CATALOGUE_ARCHITECTURE.md](file:///Users/venkatesh/Jwellery/frontend/docs/CATALOGUE_ARCHITECTURE.md).
 
 Features import primitives from these folders and never redefine tokens. Shared tokens stay in `frontend/shared/styles/tokens.css`.
 

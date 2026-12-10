@@ -2,6 +2,21 @@
 
 All notable changes to this project. Format based on Keep a Changelog.
 
+## [Unreleased] — Phase 09: product listing, category pages, filtering, sorting & search (2026-12-10) — READY_FOR_REVIEW
+
+### Added
+
+- **Pure catalogue query engine (`client/src/services/catalogue/`):** framework-agnostic ESM pipeline covering option metadata (`filterMeta.js`), faceted OR-within-group / AND-across-group filtering with live cross-facet counts (`catalogueFilters.js`), case/accent/whitespace-normalized weighted search ranking (`catalogueSearch.js`), numeric paise sorting (`catalogueSort.js`), allowlisted/sanitized URL parameter serialization (`urlState.js`), and `queryCatalogue` / `countMatchingProducts` (`catalogueService.js`, `PAGE_SIZE = 12`).
+- **Expanded illustrative catalogue (`client/src/data/mock/catalogue.js`) & contextual configs (`client/src/config/listingConfigs.js`):** 24 structured demonstration pieces (6 per primary category: Rings, Earrings, Necklaces, Bracelets) preserving all 7 existing homepage items, prices, and megamenu `src/assets/editorial/` deferral.
+- **Persistent wishlist & shared layout sync (`client/src/state/` & `StorefrontLayout.jsx`):** `wishlistStore.js` + `WishlistContext.jsx` sync localStorage-persisted wishlist state across homepage cards, discovery grids, Quick View, and search results; `StorefrontLayout` exposes `data-header-compact` and `--sticky-offset` (`116px` / `80px` / `64px`) to `ListingToolbar`.
+- **Shared discovery experience (`pages/ProductListingPage/` + `components/catalogue/` + `hooks/useCatalogueDiscovery.js`):** mounts `/shop`, `/shop/:category`, `/shop/:category/:subcategory`, `/new-arrivals`, `/bestsellers`, `/collections`, `/collections/:slug`, `/occasions/:slug`, `/gifting`, `/gifting/:slug`, and `/search` with `CatalogueBreadcrumbs`, `CategoryIntroduction`, `SubcategoryNavigation`, sticky `ListingToolbar` + `SortSelector`, collapsible `FilterSidebar`, `FilterGroup`, `PriceRangeFilter`, `ActiveFilters` chips, draft/apply `MobileFilterDrawer`, responsive `ListingProductGrid` reusing approved `ProductCard` & `ProductQuickView`, `CatalogueEmptyState`, and `LoadMoreProducts`.
+- **Documentation & tests:** `docs/CATALOGUE_ARCHITECTURE.md`, updated `ARCHITECTURE.md`, `DESIGN_SYSTEM.md`, `PHOTOGRAPHY_BACKLOG.md`, `client/src/tests/phase09Catalogue.test.jsx`, `tests/e2e/phase09.spec.js`, and `tests/e2e/phase09.capture.spec.js` (14 visual PNGs + 2 WebM interaction recordings in `artifacts/phase09/`).
+
+### Changed
+
+- **Header SearchOverlay (`SearchOverlay.jsx`):** preserves keyboard `ArrowDown` traversal while navigating Enter submissions and `"View all X matching pieces"` links cleanly to `/search?q=...` via `URLSearchParams`.
+- **Accessibility & rapid URL state:** fixed mobile `<480px` `SortSelector` label via visually-hidden CSS, synchronized `aria-controls` / `aria-expanded` on `ListingToolbar`, aligned sidebar accordion headings to `<h2>` (`headingLevel="h2"`), and guarded rapid consecutive filter/sort commits via `pendingQueryRef` in `useCatalogueDiscovery.js`.
+
 ## [Unreleased] — Phase 08: newsletter, editorial footer & complete homepage audit (2026-12-10) — READY_FOR_REVIEW
 
 ### Added

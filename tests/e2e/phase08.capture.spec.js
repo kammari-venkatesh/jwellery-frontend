@@ -176,3 +176,54 @@ test('Phase 08 desktop scroll, newsletter validation and oversized wordmark reco
   await ctx.close();
   if (video) await video.saveAs(`${OUT}/phase08-desktop-walkthrough.webm`);
 });
+
+test('Phase 08 dedicated wordmark animation and mobile accordion recordings', async ({
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(120_000);
+
+  // Wordmark entrance recording (scroll stops just above wordmark, then scrolls smoothly to trigger)
+  {
+    const ctx = await createCaptureContext(browser, {
+      baseURL,
+      viewport: { width: 1440, height: 900 },
+      recordVideo: { dir: `${OUT}/video-wordmark`, size: { width: 1440, height: 900 } },
+    });
+    const page = await ctx.newPage();
+    const video = page.video();
+    await page.goto('/');
+    await settleHero(page);
+    await page.getByTestId('newsletter-section').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
+    await page
+      .getByTestId('site-footer')
+      .evaluate((el) => el.scrollIntoView({ behavior: 'smooth', block: 'end' }));
+    await page.waitForTimeout(1600);
+    await ctx.close();
+    if (video) await video.saveAs(`${OUT}/phase08-wordmark-reveal.webm`);
+  }
+
+  // Mobile footer accordions recording (390x844)
+  {
+    const ctx = await createCaptureContext(browser, {
+      baseURL,
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      recordVideo: { dir: `${OUT}/video-mobile-accordion`, size: { width: 390, height: 844 } },
+    });
+    const page = await ctx.newPage();
+    const video = page.video();
+    await page.goto('/');
+    await settleHero(page);
+    const footer = page.getByTestId('site-footer');
+    await footer.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    for (const label of ['Collections', 'Client Care', 'Collections']) {
+      await footer.getByRole('button', { name: label }).click();
+      await page.waitForTimeout(550);
+    }
+    await ctx.close();
+    if (video) await video.saveAs(`${OUT}/phase08-mobile-accordion.webm`);
+  }
+});

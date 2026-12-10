@@ -11,7 +11,7 @@ function RouteHost() {
 }
 
 const UNVERIFIED_CLAIM_PATTERN =
-  /hallmark|gia|igi|certified diamond|free shipping|free returns|lifetime warranty|24\/7|founded in|artisan|since 19|since 20|@sigma|followers|customer review/i;
+  /hallmark|gia|igi|certified diamond|free shipping|free returns|lifetime warranty|24\/7|founded in|artisan|since 19|since 20|@ayra|followers|customer review/i;
 
 describe('Phase 07 — Brand Story, Customer Trust & Lifestyle Gallery', () => {
   it('renders Brand Story with editorial copy, link and no duplicate banner landmark', () => {

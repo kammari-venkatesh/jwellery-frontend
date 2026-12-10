@@ -89,7 +89,7 @@ export default function OpeningOverlay({ preset, timeScale, onReveal, onHandover
       className={styles.overlay}
       role="dialog"
       aria-modal="true"
-      aria-label={`${config.wordmark} — opening`}
+      aria-label={`${config.name} — opening`}
       data-testid="opening-experience"
       data-preset={preset}
     >
@@ -100,7 +100,12 @@ export default function OpeningOverlay({ preset, timeScale, onReveal, onHandover
           portraitQuery={config.portraitQuery}
         />
       </div>
-      <IntroBrandReveal text={config.wordmark} tone={config.wordmarkTone} charRefs={charRefs} />
+      <IntroBrandReveal
+        text={config.wordmark}
+        descriptor={config.descriptor}
+        tone={config.wordmarkTone}
+        charRefs={charRefs}
+      />
       <div ref={preloaderRef} className={styles.preloader} aria-hidden="true">
         <div ref={readoutRef} className={styles.readout}>
           <p className={styles.label}>{config.label}</p>

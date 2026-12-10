@@ -14,7 +14,7 @@ export default function BrandIntroduction() {
       data-testid="brand-introduction"
       aria-hidden="true"
     >
-      <span className={styles.mark}>{brand.name}</span>
+      <span className={styles.mark}>{brand.wordmark}</span>
       <span className={styles.rule} />
     </div>
   );

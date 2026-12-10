@@ -1,5 +1,26 @@
 # Opening experience photography — replacement manifest (for Antigravity)
 
+> **FROZEN — accepted by the owner on 2026-12-10.** The opening animation is final: photography
+> configuration, GSAP timeline, black wordmark, responsive image selection, slow-network
+> protection, Warm Ivory fallback and hero handover. No redesigns or optimisations without
+> explicit owner approval. The one allowed change is dropping a higher-resolution
+> `intro-06.webp` in under the same name, which needs no code change.
+>
+> **Verified baseline:** 175 unit tests passed (shared 14, client 156, admin 5). 249 browser
+> tests passed, 0 failed, 156 intentional skips (capture-only specs and tests for one viewport
+> only). Formatting, lint and production builds pass. Both original hero video SHA-256 checksums
+> are unchanged (desktop `a6ae6b3e…f1997`, mobile `3b50860e…f1184`). The hero video and its
+> Cloudinary configuration are preserved.
+>
+> **Pre-launch requirements (open):**
+>
+> 1. Real-device performance testing on physical phones and low-end hardware. All measurements
+>    so far are desktop Chrome emulation.
+> 2. A higher-resolution desktop slot 06 photograph (≥ 2560 × 1440; the current one is
+>    2000 × 1125). Tracked in `docs/PHOTOGRAPHY_BACKLOG.md`.
+> 3. Third-party hero video licensing. The hero film (Cloudinary, and the local copies in
+>    `assets/videos/`) is Tiffany & Co. campaign footage and must be licensed or replaced.
+
 Drop the final photographs here with exactly these names. Nothing else needs to change: the files
 are discovered by `import.meta.glob` in `src/config/openingExperience.js`. Until a file exists, its
 slot shows the TEMPORARY fallback listed below (existing homepage photography).
@@ -12,7 +33,7 @@ slot shows the TEMPORARY fallback listed below (existing homepage photography).
 | 4     | `intro-04.webp` | `intro-04-mobile.webp` | Fine jewellery necklace                                         | `editorial/necklaces.webp`                |
 | 5     | `intro-05.webp` | `intro-05-mobile.webp` | Elegant bracelet                                                | `editorial/bracelets.webp`                |
 | 6     | `intro-06.webp` | `intro-06-mobile.webp` | Jewellery lifestyle portrait                                    | `lifestyle/lifestyle-earring-edit.webp`   |
-| 7     | `intro-07.webp` | `intro-07-mobile.webp` | Signature campaign photograph (backdrop for the black wordmark) | hero video posters (desktop / mobile)     |
+| 7     | `intro-07.webp` | `intro-07-mobile.webp` | Signature campaign photograph (backdrop for the black wordmark) | none: plain Warm Ivory surface            |
 
 **Format and size**
 
@@ -53,10 +74,39 @@ slot 07 desktop 0.87× at 1920 @1×, 1.38× at 1440 @2×; mobile slots 1.15× at
 
 Payload: slots 06+07 add 724 KB (desktop set) or 1,035 KB (mobile set). The full opening is
 1.15 MB desktop and 1.70 MB mobile. Photographs are decoded before the sequence starts
-(`whenImagesReady`, capped at 1.2 s). On a Fast-4G profile with 4× CPU the sequence started at
-≈ 2.1 s and `intro-07-mobile` finished at ≈ 3.2 s, well before its reveal at ≈ 9.9 s. Much slower
-networks could still reach that reveal before the file arrives.
+(`whenImagesReady`, capped at 1.2 s), so the sequence never waits indefinitely.
 
 The black wordmark reads clearly on both slot 07 photographs throughout the rise and hold, so the
-temporary ivory glow (`.wash`) was removed. If a slot 07 file fails to load, the temporary dark
-video poster returns behind the black wordmark with low contrast. That is a degraded fallback.
+temporary ivory glow (`.wash`) was removed.
+
+### Failure and slow-network behaviour
+
+- **Load failure.** Slots 01–06 fall back to their temporary photograph, then to a tonal panel.
+  Slot 07 has no photographic fallback: it goes straight to a plain Warm Ivory (`#FAF8F3`)
+  surface (`surface: 'ivory'` in the config), so the black wordmark always has full contrast.
+  The character reveal and the leftward exit run unchanged over it. No broken-image icon.
+- **Late arrival.** When a slot's reveal begins (the timeline fires `opening:slot-due` while the
+  slot is still fully masked), a photograph that has not arrived is replaced by that slot's
+  surface for the rest of the run. A photograph arriving later is never swapped in mid-animation.
+  A photograph arriving after the start but before its reveal is decoded on arrival, so its first
+  frame is never blank. No timing or duration changed.
+- **Measured** on the production build, headless Chrome, 150 ms latency, 4× CPU throttling.
+  "Surface" means the slot used its surface instead of the photo:
+
+  | Network           | Slot 06                                  | Slot 07                     |
+  | ----------------- | ---------------------------------------- | --------------------------- |
+  | Mobile, 1.6 Mbps  | arrived 30 ms after its reveal → surface | arrived at 11.6 s → ivory   |
+  | Desktop, 1.6 Mbps | arrived at 6.0 s → photo shown           | arrived at 10.3 s → ivory   |
+  | Mobile, 0.75 Mbps | surface                                  | ivory (slots 01 and 05 too) |
+
+  No rendered frame exceeded 34 ms between 5.8 s and 12.3 s in any of these runs. Times are on the
+  opening timeline, where slot 06 reveals at 7.45 s and slot 07 at 7.77 s. Below about 2 Mbps,
+  visitors see the Warm Ivory final frame instead of the slot 07 photograph.
+
+### Regression status (2026-12-10)
+
+- Playwright e2e (all 405 tests, mobile-390 / tablet-768 / desktop-1440): **249 passed, 0 failed,
+  156 skipped**. The skips are the 84 screenshot-capture specs, which run only with `CAPTURE=1`,
+  plus tests limited to one viewport. Same counts as the previous verified state.
+- Unit tests: shared 14, client 156, admin 5. All passed.
+- Lint, Prettier and both production builds pass. The hero video SHA-256 checksums are unchanged.

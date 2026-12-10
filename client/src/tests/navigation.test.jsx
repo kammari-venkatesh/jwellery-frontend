@@ -279,7 +279,10 @@ describe('search logic (local mock data)', () => {
     expect(products.map((p) => p.name)).toEqual([
       'Aurelia Solitaire Ring',
       'Solenne Bezel Signet Ring',
+      'Noemi Cathedral Solitaire',
       'Verona Stacking Trio',
+      'Lia Contoured Band',
+      'Sora Satin Signet Band',
     ]);
     expect(searchCatalogue('platinum ring').total).toBe(0);
   });

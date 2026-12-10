@@ -1,57 +1,26 @@
 /**
- * Local, in-memory search over ILLUSTRATIVE mock data (Phase 02). Not a search service and
- * not real inventory. Replaced by the catalogue search API in a later phase.
+ * Header SearchOverlay helper powered by the centralized Phase 09 catalogue search utilities.
+ * Keeps illustrative catalogue search deterministic across both overlay preview and `/search`.
  */
 import { listDestinations, primaryNavigation } from '../../../config/navigation.js';
 import { mockProducts } from '../../../data/mock/catalogue.js';
-
-const PRODUCT_CATEGORY = {
-  'demo-ring-01': 'Rings',
-  'demo-necklace-01': 'Necklaces',
-  'demo-earrings-01': 'Earrings',
-  'demo-bracelet-01': 'Bracelets',
-};
+import {
+  normalizeSearchText,
+  searchProducts,
+  tokenizeSearchQuery,
+} from '../../../services/catalogue/catalogueSearch.js';
 
 export const MAX_RESULTS = 6;
 
-function fold(text) {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '');
-}
+export const tokenize = tokenizeSearchQuery;
 
-/** Crude plural folding is enough for the demo vocabulary ("rings" → "ring"). */
-function stem(word) {
-  return word.length > 3 && word.endsWith('s') ? word.slice(0, -1) : word;
-}
-
-function words(text) {
-  return fold(text)
+function matchesAllLabel(text, tokens) {
+  const haystack = normalizeSearchText(text)
     .split(/[^a-z0-9]+/)
     .filter(Boolean)
-    .map(stem);
-}
-
-export function tokenize(query) {
-  return words(query);
-}
-
-function matchesAll(text, tokens) {
-  const haystack = words(text);
+    .map((w) => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w));
   return tokens.every((token) => haystack.some((word) => word.startsWith(token)));
 }
-
-const products = mockProducts.map((product) => ({
-  id: product.id,
-  name: product.name,
-  material: product.material,
-  category: product.category ?? PRODUCT_CATEGORY[product.id] ?? '',
-  price: product.price,
-  image: product.images[0].src,
-  available: product.available,
-  to: product.href ?? `/products/${product.id}`,
-}));
 
 const utilityPaths = new Set(['/account', '/wishlist', '/bag']);
 const destinations = listDestinations().filter((d) => !utilityPaths.has(d.to));
@@ -60,19 +29,38 @@ export const popularCategories = primaryNavigation
   .filter((item) => item.menu && item.to.startsWith('/shop/'))
   .map(({ id, label, to }) => ({ id, label, to }));
 
-export const suggestedProducts = products.slice(0, 4);
+export const suggestedProducts = mockProducts.slice(0, 4).map((product) => ({
+  id: product.id,
+  name: product.name,
+  material: product.material,
+  category: product.category,
+  price: product.price,
+  image: product.images[0].src,
+  available: product.available,
+  to: product.href ?? `/products/${product.id}`,
+}));
 
 export function searchCatalogue(query) {
   const tokens = tokenize(query);
   if (tokens.length === 0) return { products: [], links: [], total: 0 };
-  const productHits = products.filter((p) =>
-    matchesAll(`${p.name} ${p.material} ${p.category}`, tokens),
-  );
-  const linkHits = destinations.filter((d) => matchesAll(d.label, tokens));
+
+  const matchedProducts = searchProducts(mockProducts, query).map((product) => ({
+    id: product.id,
+    name: product.name,
+    material: product.material,
+    category: product.category,
+    price: product.price,
+    image: product.images[0].src,
+    available: product.available,
+    to: product.href ?? `/products/${product.id}`,
+  }));
+
+  const linkHits = destinations.filter((d) => matchesAllLabel(d.label, tokens));
   return {
-    products: productHits.slice(0, MAX_RESULTS),
+    products: matchedProducts.slice(0, MAX_RESULTS),
     links: linkHits.slice(0, MAX_RESULTS),
-    total: productHits.length + linkHits.length,
+    total: matchedProducts.length + linkHits.length,
+    totalProducts: matchedProducts.length,
   };
 }
 
@@ -84,7 +72,7 @@ export function highlight(text, query) {
     .split(/(\s+)/)
     .filter((part) => part !== '')
     .map((part) => {
-      const word = words(part)[0];
+      const word = tokenizeSearchQuery(part)[0];
       const match = Boolean(word) && tokens.some((token) => word.startsWith(token));
       return { text: part, match };
     });

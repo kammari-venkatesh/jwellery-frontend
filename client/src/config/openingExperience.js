@@ -5,8 +5,6 @@ import bracelets from '../assets/editorial/bracelets.webp';
 import earrings from '../assets/editorial/earrings.webp';
 import necklaces from '../assets/editorial/necklaces.webp';
 import rings from '../assets/editorial/rings.webp';
-import videoDesktopPoster from '../assets/images/hero-campaign-video-desktop-poster.webp';
-import videoMobilePoster from '../assets/images/hero-campaign-video-mobile-poster.webp';
 import lifestylePortrait from '../assets/lifestyle/lifestyle-earring-edit.webp';
 
 /**
@@ -67,10 +65,13 @@ const SLOTS = [
     focal: { desktop: '50% 30%', mobile: '50% 30%' },
   },
   {
-    // Final backdrop for the wordmark, and the frame the hero campaign film opens on.
+    // Final backdrop for the black wordmark. No photographic fallback: if the photograph fails
+    // (or is not ready when its reveal begins) the frame is a plain Warm Ivory surface, so the
+    // black wordmark always has full contrast. Never a dark image behind black letters.
     id: 'intro-07',
     subject: 'Signature campaign photograph (wordmark backdrop)',
-    fallback: { desktop: videoDesktopPoster, mobile: videoMobilePoster },
+    fallback: null,
+    surface: 'ivory',
     focal: { desktop: '50% 42%', mobile: '50% 34%' },
   },
 ];
@@ -169,7 +170,9 @@ export const OPENING_TIMING = Object.freeze({
 export const openingExperience = Object.freeze({
   /** Small label beside the counter. Not "Loading": the counter is choreography, not progress. */
   label: 'Welcome',
-  wordmark: brand.name,
+  name: brand.name,
+  wordmark: brand.wordmark,
+  descriptor: brand.descriptor,
   /** Wordmark colour over the seventh photograph: 'black' (#000), 'charcoal' or 'ivory'. */
   wordmarkTone: 'black',
   skipLabel: 'Skip intro',

@@ -4,6 +4,10 @@ node_modules/
 # Build output
 dist/
 build/
+# Vite imports this checked-in build source.
+!/client/build/
+/client/build/*
+!/client/build/storefrontBuild.mjs
 
 # Local environment files (examples stay tracked)
 .env

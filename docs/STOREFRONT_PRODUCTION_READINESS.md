@@ -25,13 +25,13 @@ on the business and infrastructure items below. This document does not mark any 
 
 ## Blocking infrastructure items
 
-| #   | Item                                                                                                                            | Owner              |
-| --- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| I1  | API origin. If not same-origin `/api`, add it to CSP `connect-src`                                                              | Owner + Codex      |
-| I2  | Run `generate-sitemap.mjs` in the deploy pipeline against the production API                                                    | Owner / DevOps     |
-| I3  | Catalogue over 2,400 products needs a backend sitemap feed                                                                      | Codex              |
-| I4  | Per-product social previews and true 404 status need edge middleware or an OG endpoint                                          | Owner decision     |
-| I5  | Verify on the first Vercel preview: `cleanUrls` serves `<route>.html`; CSP has no violations; preview `X-Robots-Tag` is present | Owner / DevOps     |
-| I6  | Product identity contract: cart, quote and wishlist lines need display summaries (name, slug, image) from the backend           | Codex              |
-| I7  | Error monitoring (optionally with hidden source maps) and real-user Web Vitals                                                  | Owner decision     |
-| I8  | Phase 20A.1 backend performance stabilization (20,000-product query timeouts)                                                   | Codex, in progress |
+| #   | Item                                                                                                                                         | Owner              |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| I1  | API origin. If not same-origin `/api`, add it to CSP `connect-src`                                                                           | Owner + Codex      |
+| I2  | Run `generate-sitemap.mjs` in the deploy pipeline against the production API                                                                 | Owner / DevOps     |
+| I3  | Catalogue over 2,400 products needs a backend sitemap feed                                                                                   | Codex              |
+| I4  | Per-product social previews and true 404 status need edge middleware or an OG endpoint                                                       | Owner decision     |
+| I5  | Verify on the first Vercel preview: `cleanUrls` serves `<route>.html`; CSP has no violations; preview `X-Robots-Tag` is present              | Owner / DevOps     |
+| I6  | ~~Product identity contract (cart, quote and wishlist display data)~~ Resolved after Phase 20B: see `FINAL_COMMERCE_INTEGRATION_HANDOVER.md` | Codex              |
+| I7  | Error monitoring (optionally with hidden source maps) and real-user Web Vitals                                                               | Owner decision     |
+| I8  | Phase 20A.1 backend performance stabilization (20,000-product query timeouts)                                                                | Codex, in progress |

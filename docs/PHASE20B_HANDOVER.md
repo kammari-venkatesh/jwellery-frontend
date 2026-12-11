@@ -65,8 +65,8 @@ live (`catalogueA11y`, `commerceA11y`) and mocked suites above.
 
 ## Coordination items
 
-- **Codex (backend):** cart, quote and wishlist display summaries (not present yet; nothing
-  invented); a sitemap feed above 2,400 products; confirm the API origin for CSP `connect-src`.
+- **Codex (backend):** cart, quote and wishlist display data was added after this phase and is
+  integrated in the storefront (`FINAL_COMMERCE_INTEGRATION_HANDOVER.md`); a sitemap feed above 2,400 products; confirm the API origin for CSP `connect-src`.
 - **Owner:** see the readiness doc, items B1–B7 and I1–I8.
 
 ## Cleanup

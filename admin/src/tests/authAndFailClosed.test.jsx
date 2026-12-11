@@ -60,7 +60,10 @@ describe('admin authentication & production fail-closed guardrails', () => {
     const user = userEvent.setup();
     const apiClient = {
       get: vi.fn().mockResolvedValue({ data: { customer: null } }),
-      request: vi.fn().mockRejectedValue({ message: 'Invalid credentials.' }),
+      request: vi.fn().mockRejectedValue({
+        code: 'INVALID_CREDENTIALS',
+        message: 'Email or credentials were not accepted',
+      }),
     };
     const authAdapter = createAuthAdapter({ mode: 'api', isProduction: true, apiClient });
 
@@ -70,7 +73,9 @@ describe('admin authentication & production fail-closed guardrails', () => {
     await user.type(screen.getByLabelText('Password'), 'wrong-passphrase-15chars');
     await user.click(screen.getByRole('button', { name: 'Sign In to Operations' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(/Invalid credentials/i);
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Username or password was not accepted.',
+    );
     expect(
       screen.queryByRole('link', { name: /register|create account|sign up/i }),
     ).not.toBeInTheDocument();

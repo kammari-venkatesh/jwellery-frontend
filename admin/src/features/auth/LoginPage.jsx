@@ -108,7 +108,11 @@ export default function LoginPage() {
       await signIn({ username: normalizedUsername, password });
       navigate(redirectTarget, { replace: true });
     } catch (err) {
-      setFormError(err?.message || 'Sign-in failed. Verify your credentials and origin.');
+      setFormError(
+        err?.code === 'INVALID_CREDENTIALS'
+          ? 'Username or password was not accepted.'
+          : err?.message || 'Sign-in failed. Please try again.',
+      );
     } finally {
       setSubmitting(false);
     }

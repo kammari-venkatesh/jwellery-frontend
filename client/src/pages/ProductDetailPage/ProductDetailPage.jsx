@@ -50,7 +50,9 @@ export default function ProductDetailPage() {
   const { slug } = useParams();
   const response = useProductDetail(slug);
   if (response.status === 'loading') return <ProductLoading />;
-  if (response.status === 'error') return <ProductNotFound error onRetry={response.retry} />;
+  if (response.status === 'error') {
+    return <ProductNotFound error errorDetail={response.error} onRetry={response.retry} />;
+  }
   const detail = response.data;
   if (!detail) return <ProductNotFound />;
   // A new product starts from a clean state (selection, validation, viewer).

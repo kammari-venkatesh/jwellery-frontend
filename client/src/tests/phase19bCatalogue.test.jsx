@@ -8,6 +8,12 @@ import { useLiveProductDetail, useLiveProductLookup } from '../hooks/useCatalogu
 import { resolveBag } from '../services/bag';
 import { EMPTY_FILTERS } from '../services/catalogue/catalogueFilters.js';
 import {
+  describeListingError,
+  describeProductError,
+  resolveListingEmptyState,
+} from '../services/catalogue/catalogueMessages.js';
+import { HTTP_ERROR_CODES, HttpError } from '../services/http';
+import {
   isLiveFilterValue,
   mapFacetGroups,
   mapProductCard,
@@ -518,6 +524,120 @@ describe('live listing (MOCKED API)', () => {
     const { result } = renderHook(() => useLiveListing(context, stateFor()), { wrapper });
     await waitFor(() => expect(result.current.result.status).toBe('success'));
     expect(result.current.result).toMatchObject({ items: [], totalCount: 0, hasMore: false });
+  });
+
+  it('distinguishes API unavailable, DB unavailable, missing collection, empty collection, filtered-empty, and populated responses', async () => {
+    const collectionContext = {
+      mode: 'collection',
+      baseFilter: { collection: 'modern-heirlooms' },
+      defaultSort: 'featured',
+      unknownContext: false,
+    };
+
+    // 1. API unavailable (transport error)
+    stubCatalogue(() => new TypeError('offline'));
+    const apiFail = renderHook(() => useLiveListing(collectionContext, stateFor()), { wrapper });
+    await waitFor(() => expect(apiFail.result.current.result.status).toBe('error'));
+    expect(describeListingError(apiFail.result.current.result.error)).toMatchObject({
+      kind: 'api_unavailable',
+      title: 'Unable to load pieces.',
+    });
+    expect(describeProductError(apiFail.result.current.result.error)).toMatchObject({
+      kind: 'api_unavailable',
+      eyebrow: 'API unavailable',
+    });
+
+    // 2. Database unavailable (503 SERVICE_UNAVAILABLE)
+    liveCatalogue.cache.clear();
+    stubCatalogue(() => [
+      503,
+      { success: false, error: { code: 'SERVICE_UNAVAILABLE', message: 'db down' } },
+    ]);
+    const dbFail = renderHook(() => useLiveListing(collectionContext, stateFor()), { wrapper });
+    await waitFor(() => expect(dbFail.result.current.result.status).toBe('error'));
+    expect(describeListingError(dbFail.result.current.result.error)).toMatchObject({
+      kind: 'database_unavailable',
+      title: 'Unable to load pieces.',
+    });
+    expect(describeProductError(dbFail.result.current.result.error)).toMatchObject({
+      kind: 'database_unavailable',
+      eyebrow: 'Database unavailable',
+    });
+
+    // 3. Collection not found (empty /products + 404 on /collections/:slug)
+    liveCatalogue.cache.clear();
+    stubCatalogue((url) =>
+      url.pathname.endsWith('/collections/modern-heirlooms')
+        ? [404, { success: false, error: { code: 'NOT_FOUND', message: 'missing' } }]
+        : [200, listingPayload([], { totalItems: 0 })],
+    );
+    const missing = renderHook(() => useLiveListing(collectionContext, stateFor()), { wrapper });
+    await waitFor(() => expect(missing.result.current.result.status).toBe('success'));
+    expect(missing.result.current.result.collectionStatus).toBe('not_found');
+    expect(
+      resolveListingEmptyState({
+        context: collectionContext,
+        query: '',
+        activeFilterCount: 0,
+        collectionStatus: missing.result.current.result.collectionStatus,
+      }),
+    ).toMatchObject({ title: 'Collection not found.' });
+
+    // 4. Empty collection (empty /products + 200 on /collections/:slug)
+    liveCatalogue.cache.clear();
+    stubCatalogue((url) =>
+      url.pathname.endsWith('/collections/modern-heirlooms')
+        ? [200, envelope({ collection: { slug: 'modern-heirlooms', name: 'Modern Heirlooms' } })]
+        : [200, listingPayload([], { totalItems: 0 })],
+    );
+    const emptyCollection = renderHook(() => useLiveListing(collectionContext, stateFor()), {
+      wrapper,
+    });
+    await waitFor(() => expect(emptyCollection.result.current.result.status).toBe('success'));
+    expect(emptyCollection.result.current.result.collectionStatus).toBe('found');
+    expect(
+      resolveListingEmptyState({
+        context: collectionContext,
+        query: '',
+        activeFilterCount: 0,
+        collectionStatus: emptyCollection.result.current.result.collectionStatus,
+      }),
+    ).toMatchObject({ title: 'This collection is currently empty.' });
+
+    // 5. No matching filter results (skips extra /collections lookup)
+    liveCatalogue.cache.clear();
+    const filteredCalls = stubCatalogue(() => [200, listingPayload([], { totalItems: 0 })]);
+    const filteredEmpty = renderHook(
+      () => useLiveListing(collectionContext, stateFor({ ...EMPTY_FILTERS, metals: ['gold'] })),
+      { wrapper },
+    );
+    await waitFor(() => expect(filteredEmpty.result.current.result.status).toBe('success'));
+    expect(filteredCalls.calls.some((url) => url.pathname.includes('/collections/'))).toBe(false);
+    expect(
+      resolveListingEmptyState({
+        context: collectionContext,
+        query: '',
+        activeFilterCount: filteredEmpty.result.current.result.activeFilterCount,
+        collectionStatus: filteredEmpty.result.current.result.collectionStatus,
+      }),
+    ).toMatchObject({ title: 'No pieces found.' });
+
+    // 6. Successful catalogue response (skips extra /collections lookup)
+    liveCatalogue.cache.clear();
+    const okCalls = stubCatalogue(() => [200, listingPayload(cards(1, 2), { totalItems: 2 })]);
+    const ok = renderHook(() => useLiveListing(collectionContext, stateFor()), { wrapper });
+    await waitFor(() => expect(ok.result.current.result.status).toBe('success'));
+    expect(ok.result.current.result.totalCount).toBe(2);
+    expect(okCalls.calls.some((url) => url.pathname.includes('/collections/'))).toBe(false);
+    expect(
+      describeListingError(
+        new HttpError({
+          code: HTTP_ERROR_CODES.INVALID_RESPONSE,
+          message: 'invalid json',
+          status: 502,
+        }),
+      ).kind,
+    ).toBe('api_unavailable');
   });
 });
 

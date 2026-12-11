@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 
 import { ROBOTS_PRIVATE } from '../../config/site.js';
 import PageMeta from '../seo/PageMeta.jsx';
+import { describeProductError } from '../../services/catalogue/catalogueMessages.js';
 import { CATEGORY_OPTIONS } from '../../services/catalogue/filterMeta.js';
 import { Skeleton } from '../feedback/States/States.jsx';
 import { Container } from '../layout';
@@ -36,7 +37,8 @@ export function ProductLoading() {
   );
 }
 
-export default function ProductNotFound({ error = false, onRetry }) {
+export default function ProductNotFound({ error = false, errorDetail = null, onRetry }) {
+  const errorCopy = error ? describeProductError(errorDetail) : null;
   return (
     <Container size="default" className={styles.notFound}>
       <PageMeta title={error ? 'Piece unavailable' : 'Piece not found'} robots={ROBOTS_PRIVATE} />
@@ -45,13 +47,13 @@ export default function ProductNotFound({ error = false, onRetry }) {
         className={styles.notFoundInner}
         data-testid={error ? 'product-load-error' : 'product-not-found'}
       >
-        <p className={styles.eyebrow}>{error ? 'Temporarily unavailable' : 'Product not found'}</p>
+        <p className={styles.eyebrow}>{errorCopy ? errorCopy.eyebrow : 'Product not found'}</p>
         <h1 className={styles.notFoundTitle}>
-          {error ? 'This piece could not be loaded.' : 'We could not find this piece.'}
+          {errorCopy ? errorCopy.title : 'We could not find this piece.'}
         </h1>
         <p className={styles.notFoundText}>
-          {error
-            ? 'Something interrupted the connection to our catalogue. Please try again.'
+          {errorCopy
+            ? errorCopy.description
             : 'The link may be mistyped, or the piece is no longer part of the collection.'}
         </p>
         {error && onRetry && (

@@ -65,5 +65,25 @@ export function createLiveCatalogue({
     };
   }
 
-  return Object.freeze({ listing, product, cache });
+  function collectionStatus(slug) {
+    const key = `collection:${slug}`;
+    return {
+      key,
+      peek: () => cache.get(key),
+      load: () =>
+        cache.load(key, async (signal) => {
+          try {
+            await api.getCollection(slug, { signal });
+            return 'found';
+          } catch (error) {
+            if (error instanceof HttpError && error.code === HTTP_ERROR_CODES.NOT_FOUND) {
+              return 'not_found';
+            }
+            throw error;
+          }
+        }),
+    };
+  }
+
+  return Object.freeze({ listing, product, collectionStatus, cache });
 }

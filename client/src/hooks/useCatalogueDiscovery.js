@@ -62,6 +62,7 @@ function useMockListing(context, state) {
       }),
       status: 'success',
       error: null,
+      collectionStatus: context.unknownContext ? 'not_found' : null,
       retry: () => {},
       loadingMore: false,
       loadMoreError: null,
@@ -156,10 +157,39 @@ export function useLiveListing(context, state) {
   const totalCount = latestMeta ? Math.max(latestMeta.totalItems, items.length) : 0;
   const hasMore = Boolean(latestMeta?.hasNextPage) && items.length < totalCount;
 
+  const collectionSlug =
+    context.mode === 'collection' && context.baseFilter?.collection
+      ? context.baseFilter.collection
+      : null;
+  const shouldCheckCollection = Boolean(
+    collectionSlug &&
+    head.status === 'success' &&
+    head.data.items.length === 0 &&
+    activeTokens.length === 0,
+  );
+  const collectionCheck = useCatalogueRequest(
+    shouldCheckCollection ? liveCatalogue.collectionStatus(collectionSlug) : null,
+  );
+
+  let status = head.status === 'idle' ? 'loading' : head.status;
+  let error = head.error;
+  let retry = head.retry;
+  if (shouldCheckCollection) {
+    if (collectionCheck.status === 'idle' || collectionCheck.status === 'loading') {
+      status = 'loading';
+    } else if (collectionCheck.status === 'error') {
+      status = 'error';
+      error = collectionCheck.error;
+      retry = collectionCheck.retry;
+    }
+  }
+
   const result = {
-    status: head.status === 'idle' ? 'loading' : head.status,
-    error: head.error,
-    retry: head.retry,
+    status,
+    error,
+    collectionStatus:
+      shouldCheckCollection && collectionCheck.status === 'success' ? collectionCheck.data : null,
+    retry,
     items,
     totalCount,
     visibleCount: items.length,

@@ -25,5 +25,7 @@ export function createCatalogueApi(http = defaultHttp) {
       ),
     listCollections: (options) =>
       get('/collections', new URLSearchParams({ pageSize: '48' }), options),
+    getCollection: (slug, options) =>
+      get(`/collections/${encodeURIComponent(slug)}`, null, options),
   });
 }

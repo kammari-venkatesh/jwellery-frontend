@@ -20,6 +20,10 @@ import { ROBOTS_NOINDEX_FOLLOW } from '../../config/site.js';
 import { resolveListingContext } from '../../config/listingConfigs.js';
 import { useCatalogueDiscovery } from '../../hooks/useCatalogueDiscovery.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
+import {
+  describeListingError,
+  resolveListingEmptyState,
+} from '../../services/catalogue/catalogueMessages.js';
 import { serializeCatalogueSearchParams } from '../../services/catalogue/urlState.js';
 import { findStaticSeo, listingRobots } from '../../seo/routeSeo.js';
 import { breadcrumbJsonLd, itemListJsonLd } from '../../seo/structuredData.js';
@@ -117,9 +121,35 @@ export default function ProductListingPage({ routeType = 'category' }) {
   const isError = isErrorDemo || result.status === 'error';
   const handleRetry = isErrorDemo ? handleClearErrorState : result.retry;
 
+  const errorMessage = useMemo(
+    () => (isError ? describeListingError(isErrorDemo ? null : result.error) : null),
+    [isError, isErrorDemo, result.error],
+  );
+  const emptyMessage = useMemo(
+    () =>
+      !isError && !isLoading && result.totalCount === 0
+        ? resolveListingEmptyState({
+            context,
+            query: state.query,
+            activeFilterCount: result.activeFilterCount,
+            collectionStatus: result.collectionStatus,
+          })
+        : null,
+    [
+      isError,
+      isLoading,
+      result.totalCount,
+      result.activeFilterCount,
+      result.collectionStatus,
+      context,
+      state.query,
+    ],
+  );
+
   let statusAnnouncement;
   if (isError) statusAnnouncement = 'Unable to load catalogue pieces.';
   else if (isLoading) statusAnnouncement = 'Loading pieces…';
+  else if (emptyMessage) statusAnnouncement = emptyMessage.title;
   else {
     statusAnnouncement = `${result.totalCount} ${result.totalCount === 1 ? 'piece' : 'pieces'} found`;
   }
@@ -195,24 +225,16 @@ export default function ProductListingPage({ routeType = 'category' }) {
               {isError ? (
                 <CatalogueEmptyState
                   isError
-                  title="Unable to load pieces."
-                  description="Something interrupted this catalogue view. Try again or return to the main collection."
+                  title={errorMessage.title}
+                  description={errorMessage.description}
                   onRetry={handleRetry}
                 />
               ) : isLoading ? (
                 <ListingProductGrid products={[]} loading skeletonCount={8} />
               ) : result.totalCount === 0 ? (
                 <CatalogueEmptyState
-                  title={
-                    context.mode === 'search' && state.query
-                      ? `No pieces match “${state.query}”.`
-                      : 'No pieces found.'
-                  }
-                  description={
-                    result.activeFilterCount > 0
-                      ? 'Try adjusting or clearing your filters to explore more jewellery.'
-                      : 'Try exploring all jewellery or choosing another signature collection.'
-                  }
+                  title={emptyMessage.title}
+                  description={emptyMessage.description}
                   hasActiveFilters={result.activeFilterCount > 0}
                   onClearFilters={clearFilters}
                 />

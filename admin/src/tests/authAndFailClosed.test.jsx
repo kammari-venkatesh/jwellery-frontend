@@ -56,17 +56,17 @@ describe('admin authentication & production fail-closed guardrails', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/administrator access/i);
   });
 
-  it('supports invalid credentials feedback and password reset without public signup', async () => {
+  it('shows invalid credentials and exposes only the requested sign-in controls', async () => {
     const user = userEvent.setup();
     const apiClient = {
       get: vi.fn().mockResolvedValue({ data: { customer: null } }),
-      request: vi.fn().mockRejectedValue({ message: 'Invalid credentials or missing MFA factor.' }),
+      request: vi.fn().mockRejectedValue({ message: 'Invalid credentials.' }),
     };
     const authAdapter = createAuthAdapter({ mode: 'api', isProduction: true, apiClient });
 
     renderRoute('/login', { initialSession: null, authAdapter });
 
-    await user.type(await screen.findByLabelText('Administrator Email'), 'op@ayra.test');
+    await user.type(await screen.findByLabelText('Username'), 'operator-fixture');
     await user.type(screen.getByLabelText('Password'), 'wrong-passphrase-15chars');
     await user.click(screen.getByRole('button', { name: 'Sign In to Operations' }));
 
@@ -75,10 +75,8 @@ describe('admin authentication & production fail-closed guardrails', () => {
       screen.queryByRole('link', { name: /register|create account|sign up/i }),
     ).not.toBeInTheDocument();
 
-    apiClient.request.mockResolvedValueOnce({ data: { accepted: true } });
-    await user.click(screen.getByRole('button', { name: 'Forgot password?' }));
-    await user.click(screen.getByRole('button', { name: 'Request Reset Link' }));
-    expect(await screen.findByRole('status')).toHaveTextContent(/recovery instructions/i);
+    expect(screen.queryByLabelText(/authenticator code/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Forgot password?' })).not.toBeInTheDocument();
   });
 
   it('ignores URL query params, localStorage, and sessionStorage tampering on protected routes', async () => {
@@ -118,7 +116,7 @@ describe('admin authentication & production fail-closed guardrails', () => {
           administrator: {
             id: 'admin-live-1',
             fullName: 'Live Admin',
-            email: 'admin@ayra.test',
+            username: 'admin-fixture',
           },
         },
       }),
@@ -127,9 +125,8 @@ describe('admin authentication & production fail-closed guardrails', () => {
 
     const { router } = renderRoute('/login', { initialSession: undefined, authAdapter });
 
-    await user.type(await screen.findByLabelText('Administrator Email'), 'admin@ayra.test');
+    await user.type(await screen.findByLabelText('Username'), 'admin-fixture');
     await user.type(screen.getByLabelText('Password'), 'valid-passphrase-15chars');
-    await user.type(screen.getByLabelText(/Authenticator Code/i), '123456');
     await user.click(screen.getByRole('button', { name: 'Sign In to Operations' }));
 
     await waitFor(() => {
@@ -145,9 +142,8 @@ describe('admin authentication & production fail-closed guardrails', () => {
       expect.objectContaining({
         method: 'POST',
         body: {
-          email: 'admin@ayra.test',
+          username: 'admin-fixture',
           password: 'valid-passphrase-15chars',
-          mfaCode: '123456',
         },
       }),
     );

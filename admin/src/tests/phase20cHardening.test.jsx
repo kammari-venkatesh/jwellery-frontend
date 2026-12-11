@@ -20,17 +20,16 @@ describe('Phase 20C security, performance & accessibility hardening', () => {
     expect(isSafeRenderableImageUrl('/\\evil.example/ring.webp')).toBe(false);
   });
 
-  it('enforces mandatory TOTP semantics and blocks backslash/protocol-relative return redirects', async () => {
+  it('submits username and password only and blocks backslash/protocol-relative return redirects', async () => {
     const user = userEvent.setup();
     const authAdapter = {
       mode: 'api',
       isPreviewCapable: false,
       getSession: vi.fn().mockResolvedValue({ customer: null }),
       signIn: vi.fn().mockResolvedValue({
-        administrator: { id: 'adm-1', fullName: 'Sec Ops', email: 'ops@ayra.test' },
+        administrator: { id: 'adm-1', fullName: 'Sec Ops', username: 'ops-fixture' },
       }),
       logout: vi.fn().mockResolvedValue({ signedOut: true }),
-      requestPasswordReset: vi.fn(),
     };
 
     const { router } = renderRoute(
@@ -38,17 +37,17 @@ describe('Phase 20C security, performance & accessibility hardening', () => {
       { initialSession: null, authAdapter },
     );
 
-    const mfaInput = await screen.findByLabelText(/Administrator Authenticator Code/i);
-    expect(mfaInput).toHaveAttribute('required');
-    expect(mfaInput).toHaveAttribute('aria-required', 'true');
-
-    await user.type(screen.getByLabelText('Administrator Email'), 'ops@ayra.test');
+    expect(screen.queryByLabelText(/authenticator code/i)).not.toBeInTheDocument();
+    await user.type(await screen.findByLabelText('Username'), '  OPS-FIXTURE  ');
     await user.type(screen.getByLabelText('Password'), 'passphrase-15chars-strong');
-    await user.type(mfaInput, '123456');
     await user.click(screen.getByRole('button', { name: 'Sign In to Operations' }));
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/');
+    });
+    expect(authAdapter.signIn).toHaveBeenCalledWith({
+      username: 'ops-fixture',
+      password: 'passphrase-15chars-strong',
     });
   });
 

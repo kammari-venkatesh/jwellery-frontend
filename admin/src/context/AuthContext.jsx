@@ -139,11 +139,11 @@ export function AuthProvider({ children, adapter: customAdapter, initialSession 
   }, []);
 
   const signIn = useCallback(
-    async ({ email, password, mfaCode }) => {
+    async ({ username, password }) => {
       refreshControllerRef.current?.abort();
       const requestEpoch = ++authEpochRef.current;
 
-      const data = await adapter.signIn({ email, password, mfaCode });
+      const data = await adapter.signIn({ username, password });
       if (requestEpoch !== authEpochRef.current) {
         return data;
       }
@@ -179,40 +179,6 @@ export function AuthProvider({ children, adapter: customAdapter, initialSession 
     [adapter],
   );
 
-  const requestPasswordReset = useCallback(
-    async (email) => adapter.requestPasswordReset({ email }),
-    [adapter],
-  );
-
-  const enterDevPreview = useCallback(() => {
-    refreshControllerRef.current?.abort();
-    authEpochRef.current += 1;
-    const data = adapter.enterDevPreviewSession();
-    setState({
-      status: 'authenticated',
-      administrator: data.administrator,
-      errorReason: null,
-      errorMessage: null,
-    });
-    return data;
-  }, [adapter]);
-
-  const simulateAuthReason = useCallback(
-    (reasonKey) => {
-      if (!adapter.isPreviewCapable) return;
-      refreshControllerRef.current?.abort();
-      authEpochRef.current += 1;
-      const simulated = adapter.getSimulatedReason?.(reasonKey);
-      setState({
-        status: 'unauthenticated',
-        administrator: null,
-        errorReason: reasonKey,
-        errorMessage: simulated?.message || null,
-      });
-    },
-    [adapter],
-  );
-
   const clearAuthError = useCallback(() => {
     setState((prev) => ({ ...prev, errorReason: null, errorMessage: null }));
   }, []);
@@ -224,23 +190,10 @@ export function AuthProvider({ children, adapter: customAdapter, initialSession 
       mode: adapter.mode,
       signIn,
       logout,
-      requestPasswordReset,
-      enterDevPreview,
-      simulateAuthReason,
       clearAuthError,
       refreshSession,
     }),
-    [
-      state,
-      adapter,
-      signIn,
-      logout,
-      requestPasswordReset,
-      enterDevPreview,
-      simulateAuthReason,
-      clearAuthError,
-      refreshSession,
-    ],
+    [state, adapter, signIn, logout, clearAuthError, refreshSession],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

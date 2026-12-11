@@ -226,7 +226,7 @@ export default function AdminLayout() {
 
             {administrator ? (
               <div className={styles.accountCluster}>
-                <span className={styles.accountLabel} title={administrator.email}>
+                <span className={styles.accountLabel} title={administrator.username}>
                   {administrator.fullName}
                 </span>
                 <button

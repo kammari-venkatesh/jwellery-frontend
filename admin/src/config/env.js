@@ -9,7 +9,7 @@ import { API_BASE_PATH } from '@jewellery/shared/constants';
 export function resolveAdminEnv(metaEnv = import.meta.env) {
   const isProduction = Boolean(metaEnv?.PROD);
   const isDevelopment = Boolean(metaEnv?.DEV) && !isProduction;
-  const requestedMode = metaEnv?.VITE_ADMIN_DATA_MODE === 'api' ? 'api' : 'preview';
+  const requestedMode = metaEnv?.VITE_ADMIN_DATA_MODE === 'preview' ? 'preview' : 'api';
   const dataMode = isProduction ? 'api' : requestedMode;
 
   return Object.freeze({

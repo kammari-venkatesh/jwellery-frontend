@@ -30,7 +30,6 @@ test.describe('AYRA administrator operations console', () => {
 
     await expect(page.getByRole('heading', { level: 1, name: 'AYRA' })).toBeVisible();
     await expect(page.getByText(/Operations Sign In/i)).toBeVisible();
-    await expect(page.getByText('Public signup disabled')).toBeVisible();
     await expect(page.getByRole('link', { name: /register|sign up|create account/i })).toHaveCount(
       0,
     );
@@ -39,32 +38,20 @@ test.describe('AYRA administrator operations console', () => {
     await expect(page.getByText('Jewellery Admin')).toHaveCount(0);
     await expect(page.getByText(/Phase 00 · Admin foundation/i)).toHaveCount(0);
 
-    // Recovery mode remains accessible without public account enumeration.
-    await page.getByRole('button', { name: 'Forgot password?' }).click();
-    await expect(page.getByRole('button', { name: 'Request Reset Link' })).toBeVisible();
-    await page.getByRole('button', { name: 'Back to Sign In' }).click();
-    await expect(page.getByRole('button', { name: 'Sign In to Operations' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Forgot password?' })).toHaveCount(0);
 
     expect(await hasHorizontalOverflow(page)).toBe(false);
   });
 
-  test('validates mandatory TOTP form controls, accessibility, and browser-storage/bypass restrictions', async ({
+  test('validates username, password visibility, accessibility, and browser-storage bypass restrictions', async ({
     page,
   }) => {
     await page.goto(`${ADMIN_URL}/login`);
-    const emailInput = page.getByLabel('Administrator Email');
+    const username = page.getByLabel('Username');
     const passwordInput = page.getByLabel('Password', { exact: true });
-    const mfaInput = page.getByLabel(/Administrator Authenticator Code/i);
-
-    await expect(emailInput).toBeVisible();
+    await expect(username).toBeVisible();
     await expect(passwordInput).toBeVisible();
-    await expect(mfaInput).toBeVisible();
-    await expect(mfaInput).toHaveAttribute('inputmode', 'numeric');
-    await expect(mfaInput).toHaveAttribute('maxlength', '6');
-    await expect(mfaInput).toHaveAttribute(
-      'placeholder',
-      /6-digit TOTP required for administrator sign-in/i,
-    );
+    await expect(page.locator('form input')).toHaveCount(2);
 
     // Toggle password visibility cleanly.
     await page.getByRole('button', { name: 'Show password' }).click();
@@ -72,12 +59,10 @@ test.describe('AYRA administrator operations console', () => {
     await page.getByRole('button', { name: 'Hide password' }).click();
     await expect(passwordInput).toHaveAttribute('type', 'password');
 
-    // Reject non-6-digit TOTP client-side cleanly before dispatch.
-    await emailInput.fill('operator@ayra.test');
-    await passwordInput.fill('ExamplePassphrase15');
-    await mfaInput.fill('12345');
+    await username.fill('invalid@username.example');
+    await passwordInput.fill('Browser-only fixture phrase');
     await page.getByRole('button', { name: 'Sign In to Operations' }).click();
-    await expect(page.getByRole('alert')).toContainText(/6-digit number/i);
+    await expect(page.getByRole('alert')).toContainText(/valid username/i);
 
     // Tampering browser storage or query flags must never bypass login.
     await page.evaluate(() => {
@@ -94,12 +79,6 @@ test.describe('AYRA administrator operations console', () => {
       window.localStorage.clear();
       window.sessionStorage.clear();
     });
-
-    const previewBtn = page.getByRole('button', { name: 'Enter Development Preview Workspace' });
-    if (await previewBtn.isVisible().catch(() => false)) {
-      await expect(page.getByText(/Development Preview Mode \(Non-Production\)/i)).toBeVisible();
-      await expect(page.getByText(/Disabled automatically in production builds/i)).toBeVisible();
-    }
 
     const axe = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     expect(axe.violations).toEqual([]);
@@ -118,6 +97,7 @@ test.describe('AYRA administrator operations console', () => {
 
   test('supports responsive administrator navigation, order unavailability states, and not-found route', async ({
     page,
+    browserErrors,
   }) => {
     await page.route(
       (url) => url.hostname.endsWith('.invalid'),
@@ -128,58 +108,68 @@ test.describe('AYRA administrator operations console', () => {
           body: '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"/>',
         }),
     );
-    await page.goto(`${ADMIN_URL}/login`);
-    await expect(page.getByRole('button', { name: 'Sign In to Operations' })).toBeVisible();
-    const previewBtn = page.getByRole('button', { name: 'Enter Development Preview Workspace' });
-    const hasDevPreview = (await previewBtn.count()) > 0;
-
-    if (hasDevPreview) {
-      await previewBtn.click();
-    } else {
-      // Production/API mode: isolate API session mock strictly to ADMIN_URL origin without
-      // affecting storefront origin fixtures.
-      const adminOrigin = new URL(ADMIN_URL).origin;
-      await page.route(
-        (url) => url.origin === adminOrigin && url.pathname.startsWith('/api/v1/'),
-        async (route) => {
-          const url = new URL(route.request().url());
-          if (url.pathname === '/api/v1/auth/session') {
-            return route.fulfill({
-              json: {
-                success: true,
-                data: {
-                  administrator: {
-                    id: 'adm-e2e-nav',
-                    fullName: 'E2E Navigation Operator',
-                    email: 'nav-op@ayra.test',
-                  },
-                },
-              },
-            });
-          }
-          if (url.pathname === '/api/v1/auth/logout') {
-            return route.fulfill({ json: { success: true, data: { signedOut: true } } });
-          }
-          if (url.pathname === '/api/v1/health') {
-            return route.fulfill({ json: { success: true, data: { status: 'healthy' } } });
-          }
-          if (url.pathname === '/api/v1/ready') {
-            return route.fulfill({
-              json: { success: true, data: { status: 'ready', checks: { database: 'up' } } },
-            });
-          }
+    const orderFailures = [];
+    page.on('response', (response) => {
+      const path = new URL(response.url()).pathname;
+      if (response.status() === 503 && path === '/api/v1/admin/orders') orderFailures.push(path);
+    });
+    let signedIn = false;
+    const adminOrigin = new URL(ADMIN_URL).origin;
+    await page.route(
+      (url) => url.origin === adminOrigin && url.pathname.startsWith('/api/v1/'),
+      async (route) => {
+        const request = route.request();
+        const { pathname } = new URL(request.url());
+        const reply = (data, extra = {}) =>
+          route.fulfill({ json: { success: true, data, ...extra } });
+        const administrator = {
+          id: 'adm-e2e-nav',
+          fullName: 'E2E Navigation Operator',
+          username: 'nav-operator',
+        };
+        if (pathname === '/api/v1/auth/login') {
+          expect(await request.headerValue('X-Ayra-Session')).toBe('admin');
+          expect(request.postDataJSON()).toEqual({
+            username: administrator.username,
+            password: 'Browser-only fixture phrase',
+          });
+          signedIn = true;
+          return reply({ administrator });
+        }
+        if (pathname === '/api/v1/auth/session') {
+          return reply(signedIn ? { administrator } : { customer: null });
+        }
+        if (pathname === '/api/v1/auth/logout') {
+          signedIn = false;
+          return reply({ signedOut: true });
+        }
+        if (pathname.startsWith('/api/v1/admin/orders')) {
           return route.fulfill({
-            status: 200,
+            status: 503,
             json: {
-              success: true,
-              data: { items: [], categories: [], collections: [] },
-              meta: { page: 1, pageSize: 12, totalItems: 0, totalPages: 1, hasNextPage: false },
+              success: false,
+              error: { code: 'SERVICE_UNAVAILABLE', message: 'Unavailable' },
             },
           });
-        },
-      );
-      await page.goto(ADMIN_URL);
-    }
+        }
+        if (pathname === '/api/v1/health') return reply({ status: 'healthy' });
+        if (pathname === '/api/v1/ready')
+          return reply({ status: 'ready', checks: { database: 'up' } });
+        return reply(
+          { items: [], categories: [], collections: [] },
+          {
+            meta: { page: 1, pageSize: 12, totalItems: 0, totalPages: 1, hasNextPage: false },
+          },
+        );
+      },
+    );
+    await page.goto(ADMIN_URL);
+    await expect(page).toHaveURL(/\/admin\/login$/);
+    await page.getByLabel('Username').fill('NAV-OPERATOR');
+    await page.getByLabel('Password', { exact: true }).fill('Browser-only fixture phrase');
+    await page.getByRole('button', { name: 'Sign In to Operations' }).click();
+    await expect(page).toHaveURL(/\/admin\/?$/);
+    await page.reload();
 
     await expect(
       page.getByRole('heading', { level: 1, name: 'AYRA Catalogue & Operations Overview' }),
@@ -207,24 +197,10 @@ test.describe('AYRA administrator operations console', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Orders Monitoring Queue' }),
     ).toBeVisible();
-    if (hasDevPreview) {
-      await expect(
-        page.getByText('Transactional Commerce Storage Unavailable (HTTP 503)'),
-      ).toBeVisible();
-    }
+    await expect(page.getByText(/Unavailable/i).first()).toBeVisible();
     expect(await hasHorizontalOverflow(page)).toBe(false);
 
-    // Authenticated unknown route displays branded 404 recovery and returns to Overview.
-    if (hasDevPreview) {
-      // Dev preview keeps auth strictly in JS memory (no localStorage/cookie); navigate client-side
-      // so preview session stays intact while testing the authenticated 404 route.
-      await page.evaluate(() => {
-        window.history.pushState({}, '', '/admin/no-such-page');
-        window.dispatchEvent(new PopStateEvent('popstate'));
-      });
-    } else {
-      await page.goto(`${ADMIN_URL}/no-such-page`);
-    }
+    await page.goto(`${ADMIN_URL}/no-such-page`);
     await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
     expect(await hasHorizontalOverflow(page)).toBe(false);
     await page.getByRole('link', { name: 'Return to home' }).click();
@@ -236,5 +212,17 @@ test.describe('AYRA administrator operations console', () => {
     await page.getByRole('button', { name: 'Sign out' }).click();
     await expect(page).toHaveURL(/\/admin\/login$/);
     await expect(page.getByRole('button', { name: 'Sign In to Operations' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Sign In to Operations' })).toBeVisible();
+
+    const expected =
+      'console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)';
+    expect(orderFailures.length).toBeGreaterThan(0);
+    expect(browserErrors.filter((error) => error === expected)).toHaveLength(orderFailures.length);
+    browserErrors.splice(
+      0,
+      browserErrors.length,
+      ...browserErrors.filter((error) => error !== expected),
+    );
   });
 });

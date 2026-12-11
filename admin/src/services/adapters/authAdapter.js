@@ -9,7 +9,7 @@ const PREVIEW_SIMULATED_REASONS = {
   },
   account_unavailable: {
     code: 'INVALID_CREDENTIALS',
-    message: 'This administrator account is currently disabled or unverified.',
+    message: 'This administrator account is currently disabled.',
   },
   unauthorized: {
     code: 'UNAUTHENTICATED',
@@ -63,29 +63,25 @@ export function createAuthAdapter({ mode = 'api', isProduction = true, apiClient
       return payload.data;
     },
 
-    async signIn({ email, password, mfaCode }, { signal } = {}) {
+    async signIn({ username, password }, { signal } = {}) {
       if (import.meta.env.DEV && canUsePreview) {
-        if (!email || !password) {
+        if (!username || !password) {
           throw new ApiClientError({
-            message: 'Email and password are required.',
+            message: 'Username and password are required.',
             status: 400,
             code: ERROR_CODES.VALIDATION_ERROR,
           });
         }
         throw new ApiClientError({
-          message:
-            'No live credentials exist in offline preview mode. Use "Enter Development Preview Workspace" or connect the Phase 15 backend.',
+          message: 'Offline preview does not accept credentials. Connect the backend to sign in.',
           status: 401,
           code: 'INVALID_CREDENTIALS',
         });
       }
 
-      const cleanMfa = String(mfaCode ?? '').trim();
-      const body = cleanMfa ? { email, password, mfaCode: cleanMfa } : { email, password };
-
       const payload = await apiClient.request('/auth/login', {
         method: 'POST',
-        body,
+        body: { username, password },
         signal,
       });
 
@@ -107,23 +103,6 @@ export function createAuthAdapter({ mode = 'api', isProduction = true, apiClient
       }
 
       const payload = await apiClient.request('/auth/logout', { method: 'POST', signal });
-      return payload.data;
-    },
-
-    async requestPasswordReset({ email }, { signal } = {}) {
-      if (import.meta.env.DEV && canUsePreview) {
-        return {
-          accepted: true,
-          previewNotice:
-            'Preview only: Phase 15 emits generic non-enumerating recovery instructions when an email provider is configured.',
-        };
-      }
-
-      const payload = await apiClient.request('/auth/password-reset', {
-        method: 'POST',
-        body: { email },
-        signal,
-      });
       return payload.data;
     },
 

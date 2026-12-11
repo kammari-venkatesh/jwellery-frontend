@@ -40,6 +40,7 @@ export function ProductImage({
           aria-label="Photography in preparation"
         >
           <Icon icon={ImageOff} size={24} />
+          <span className={styles.mediaPlaceholderLabel}>Photography in preparation</span>
         </span>
       )}
       {secondary && (

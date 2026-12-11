@@ -4,7 +4,11 @@ import { defineConfig, loadEnv } from 'vite';
 export default defineConfig(({ mode }) => {
   // Load all variables (not only VITE_) for dev-server settings; only VITE_ ones reach the bundle.
   const env = loadEnv(mode, process.cwd(), '');
-  const apiProxyTarget = env.API_PROXY_TARGET || 'http://localhost:5001';
+  const apiProxyTarget =
+    process.env.API_PROXY_TARGET ||
+    env.API_PROXY_TARGET ||
+    'https://jwellery-backend-murex.vercel.app';
+  const isLoopbackTarget = /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(apiProxyTarget);
 
   return {
     plugins: [react()],
@@ -12,7 +16,7 @@ export default defineConfig(({ mode }) => {
       port: 5174,
       strictPort: true,
       proxy: {
-        '/api': { target: apiProxyTarget, changeOrigin: false },
+        '/api': { target: apiProxyTarget, changeOrigin: !isLoopbackTarget },
       },
     },
     preview: {

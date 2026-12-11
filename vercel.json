@@ -4,6 +4,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/api/(.*)",
+      "destination": "https://jwellery-backend-murex.vercel.app/api/$1"
+    },
+    {
       "source": "/((?!api/|api$|assets/).*)",
       "destination": "/index"
     }

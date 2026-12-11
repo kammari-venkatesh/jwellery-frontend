@@ -10,7 +10,11 @@ export default defineConfig(({ command, mode }) => {
   const productionBuild = command === 'build' && mode === 'production';
   // A protected design-system review build still needs the illustrative fixtures.
   const keepFixtures = env.VITE_ENABLE_DESIGN_SYSTEM === 'true';
-  const apiProxyTarget = env.API_PROXY_TARGET || 'http://localhost:5001';
+  const apiProxyTarget =
+    process.env.API_PROXY_TARGET ||
+    env.API_PROXY_TARGET ||
+    'https://jwellery-backend-murex.vercel.app';
+  const isLoopbackTarget = /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(apiProxyTarget);
 
   return {
     plugins: [
@@ -22,7 +26,7 @@ export default defineConfig(({ command, mode }) => {
       port: 5173,
       strictPort: true,
       proxy: {
-        '/api': { target: apiProxyTarget, changeOrigin: false },
+        '/api': { target: apiProxyTarget, changeOrigin: !isLoopbackTarget },
       },
     },
     preview: {

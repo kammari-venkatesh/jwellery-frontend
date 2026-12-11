@@ -25,8 +25,10 @@ describe('client vercel.json', () => {
   it('serves static route HTML by clean URL and falls back to the SPA shell without .html', () => {
     expect(config.cleanUrls).toBe(true);
     expect(config.trailingSlash).toBe(false);
-    expect(config.rewrites).toHaveLength(1);
-    const [fallback] = config.rewrites;
+    expect(config.rewrites).toHaveLength(2);
+    const [apiProxy, fallback] = config.rewrites;
+    expect(apiProxy.source).toBe('/api/(.*)');
+    expect(apiProxy.destination).toBe('https://jwellery-backend-murex.vercel.app/api/$1');
     expect(fallback.destination).toBe('/index');
     const spa = pattern(fallback.source);
     for (const path of ['/', '/shop/rings', '/products/a-b', '/account/orders/x', '/apiary']) {
@@ -39,7 +41,7 @@ describe('client vercel.json', () => {
   });
 
   it('never answers API or hashed asset paths with the SPA shell', () => {
-    const spa = pattern(config.rewrites[0].source);
+    const spa = pattern(config.rewrites[1].source);
     for (const path of [
       '/api',
       '/api/',
@@ -51,9 +53,11 @@ describe('client vercel.json', () => {
     }
   });
 
-  it('invents no backend origin: the API stays same-origin and is not proxied yet', () => {
-    const serialized = JSON.stringify(config);
-    expect(serialized).not.toMatch(/"destination":\s*"https?:/);
+  it('proxies /api/* server-side to the deployed backend while keeping browser CSP connect-src self', () => {
+    expect(config.rewrites[0]).toEqual({
+      source: '/api/(.*)',
+      destination: 'https://jwellery-backend-murex.vercel.app/api/$1',
+    });
     expect(headersFor('/')['Content-Security-Policy']).toContain("connect-src 'self'");
   });
 

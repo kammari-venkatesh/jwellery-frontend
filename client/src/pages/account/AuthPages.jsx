@@ -6,7 +6,8 @@ import { ErrorSummary } from '../../components/checkout';
 import { FormField, PasswordInput, TextInput } from '../../components/forms';
 import { Container } from '../../components/layout';
 import Button from '../../components/ui/Button.jsx';
-import { pageTitle } from '../../config/brand.js';
+import { ROBOTS_PRIVATE } from '../../config/site.js';
+import PageMeta from '../../components/seo/PageMeta.jsx';
 import { useFormFields } from '../../hooks/useFormFields.js';
 import { authApi, readLinkToken, safeReturnPath } from '../../services/account';
 import {
@@ -63,7 +64,7 @@ const SERVER_FIELD_MESSAGES = {
 function AuthShell({ name, title, intro, children, footer }) {
   return (
     <div className={styles.authPage} data-testid={`auth-${name}`}>
-      <title>{pageTitle(title)}</title>
+      <PageMeta title={title} robots={ROBOTS_PRIVATE} />
       <meta name="robots" content="noindex" />
       <meta name="referrer" content="no-referrer" />
       <Container size="narrow">

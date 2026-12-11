@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router';
+import { useLocation, useParams, useSearchParams } from 'react-router';
 
 import {
   ActiveFilters,
@@ -15,11 +15,14 @@ import {
 import styles from '../../components/catalogue/catalogue.module.css';
 import { ProductQuickView } from '../../components/commerce';
 import { Container } from '../../components/layout';
-import { pageTitle } from '../../config/brand.js';
+import PageMeta from '../../components/seo/PageMeta.jsx';
+import { ROBOTS_NOINDEX_FOLLOW } from '../../config/site.js';
 import { resolveListingContext } from '../../config/listingConfigs.js';
 import { useCatalogueDiscovery } from '../../hooks/useCatalogueDiscovery.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { serializeCatalogueSearchParams } from '../../services/catalogue/urlState.js';
+import { findStaticSeo, listingRobots } from '../../seo/routeSeo.js';
+import { breadcrumbJsonLd, itemListJsonLd } from '../../seo/structuredData.js';
 import { useWishlist } from '../../state/wishlistStore.js';
 
 /**
@@ -31,6 +34,7 @@ import { useWishlist } from '../../state/wishlistStore.js';
  */
 export default function ProductListingPage({ routeType = 'category' }) {
   const { category, subcategory, slug } = useParams();
+  const { pathname } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const rawQuery = searchParams.get('q') ?? '';
   const demoState = searchParams.get('state');
@@ -97,6 +101,15 @@ export default function ProductListingPage({ routeType = 'category' }) {
       ? `Search: ${state.query}`
       : context.heading.replace(/\.$/, '');
 
+  // Search results, unknown slugs (soft 404 in a single-page app) and any filtered, sorted or
+  // paged view are noindex; the canonical is always the clean listing path.
+  const canonicalPath = pathname.replace(/\/+$/, '') || '/';
+  const staticSeo = findStaticSeo(canonicalPath);
+  const robots =
+    context.mode === 'search' || context.unknownContext || !staticSeo
+      ? ROBOTS_NOINDEX_FOLLOW
+      : listingRobots(searchParams);
+
   // `?state=` previews the loading and error designs in development only.
   const isLoadingDemo = import.meta.env.DEV && demoState === 'loading';
   const isErrorDemo = import.meta.env.DEV && demoState === 'error';
@@ -113,7 +126,20 @@ export default function ProductListingPage({ routeType = 'category' }) {
 
   return (
     <div className={styles.page} data-testid="product-listing-page">
-      <title>{pageTitle(titleLabel)}</title>
+      <PageMeta
+        title={titleLabel}
+        description={staticSeo?.description ?? context.description}
+        path={context.mode === 'search' ? null : canonicalPath}
+        robots={robots}
+        jsonLd={
+          context.mode === 'search' || context.unknownContext
+            ? null
+            : [
+                breadcrumbJsonLd(context.breadcrumbs, canonicalPath),
+                result.status === 'success' ? itemListJsonLd(result.items) : null,
+              ]
+        }
+      />
 
       <CategoryIntroduction
         context={context}

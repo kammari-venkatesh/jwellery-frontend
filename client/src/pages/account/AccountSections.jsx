@@ -4,7 +4,8 @@ import { Link } from 'react-router';
 import FormMessage from '../../components/account/FormMessage.jsx';
 import { ErrorSummary, FormFields } from '../../components/checkout';
 import Button from '../../components/ui/Button.jsx';
-import { pageTitle } from '../../config/brand.js';
+import { ROBOTS_PRIVATE } from '../../config/site.js';
+import PageMeta from '../../components/seo/PageMeta.jsx';
 import { useFormFields } from '../../hooks/useFormFields.js';
 import { authApi } from '../../services/account';
 import {
@@ -34,7 +35,7 @@ export function AccountOverview() {
   const name = firstName(customer);
   return (
     <>
-      <title>{pageTitle('Your Account')}</title>
+      <PageMeta title={'Your Account'} robots={ROBOTS_PRIVATE} />
       <SectionHeader eyebrow="Your account" title="Your Account.">
         {name ? `Welcome, ${name}. ` : ''}Signed in as {customer.email}.
       </SectionHeader>
@@ -150,7 +151,7 @@ export function ProfileSection() {
 
   return (
     <>
-      <title>{pageTitle('Profile')}</title>
+      <PageMeta title={'Profile'} robots={ROBOTS_PRIVATE} />
       <SectionHeader title="Profile">Your name and mobile number.</SectionHeader>
       <form
         noValidate

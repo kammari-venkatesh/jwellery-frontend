@@ -13,7 +13,8 @@ import CatalogueBreadcrumbs from '../../components/catalogue/CatalogueBreadcrumb
 import { Container } from '../../components/layout';
 import Button from '../../components/ui/Button.jsx';
 import Icon from '../../components/ui/Icon.jsx';
-import { pageTitle } from '../../config/brand.js';
+import { ROBOTS_PRIVATE } from '../../config/site.js';
+import PageMeta from '../../components/seo/PageMeta.jsx';
 
 import styles from './BagPage.module.css';
 
@@ -41,7 +42,7 @@ export default function BagPage() {
 
   return (
     <div className={styles.page} data-testid="bag-page">
-      <title>{pageTitle('Shopping Bag')}</title>
+      <PageMeta title={'Shopping Bag'} robots={ROBOTS_PRIVATE} />
       <meta name="robots" content="noindex" />
       <Container size="wide">
         <CatalogueBreadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Shopping Bag' }]} />

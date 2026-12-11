@@ -12,12 +12,13 @@ import {
 import { Container } from '../../components/layout';
 import Button from '../../components/ui/Button.jsx';
 import Icon from '../../components/ui/Icon.jsx';
-import { pageTitle } from '../../config/brand.js';
+import { ROBOTS_PRIVATE } from '../../config/site.js';
+import PageMeta from '../../components/seo/PageMeta.jsx';
 import { useFormFields } from '../../hooks/useFormFields.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { useProductLookup } from '../../hooks/useCatalogueProducts.js';
 import { useCheckoutQuote } from '../../hooks/useCheckoutQuote.js';
-import { resolveAccountBag, resolveBag } from '../../services/bag';
+import { accountLookupIds, resolveAccountBag, resolveBag } from '../../services/bag';
 import {
   ADDRESS_FIELDS,
   buildQuoteRequest,
@@ -63,7 +64,10 @@ export default function CheckoutPage() {
   const { lines } = bag;
   const isAccount = bag.mode === 'account';
   const auth = useOptionalAuth();
-  const productIds = useMemo(() => lines.map((line) => line.productId), [lines]);
+  const productIds = useMemo(
+    () => (isAccount ? accountLookupIds(bag.serverCart) : lines.map((line) => line.productId)),
+    [isAccount, bag.serverCart, lines],
+  );
   const catalogue = useProductLookup(productIds);
   const resolved = isAccount
     ? resolveAccountBag(bag.serverCart, catalogue.lookup)
@@ -343,7 +347,7 @@ export default function CheckoutPage() {
 function CheckoutFrame({ children }) {
   return (
     <div className={styles.page} data-testid="checkout-page">
-      <title>{pageTitle('Checkout')}</title>
+      <PageMeta title={'Checkout'} robots={ROBOTS_PRIVATE} />
       <meta name="robots" content="noindex" />
       <Container size="wide">
         <CatalogueBreadcrumbs
@@ -377,7 +381,7 @@ function Review({ resolved, values, quote, onEdit, onBack }) {
             <li key={item.key}>
               <span className={styles.reviewName}>{item.name}</span>
               <span className={styles.reviewMeta}>
-                {item.summary} · Quantity {item.line.quantity}
+                {item.summary ? `${item.summary} · ` : ''}Quantity {item.line.quantity}
               </span>
               <span className={styles.reviewPrice}>{formatPrice(item.lineTotal)}</span>
             </li>

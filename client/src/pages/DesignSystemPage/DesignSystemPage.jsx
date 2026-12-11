@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { ChevronDown, RotateCcw } from 'lucide-react';
 
 import ToastProvider from '../../components/feedback/Toast/ToastProvider.jsx';
+import PageMeta from '../../components/seo/PageMeta.jsx';
+import { ROBOTS_PRIVATE } from '../../config/site.js';
 import { Container } from '../../components/layout';
 import { MotionProvider, useMotionPreference } from '../../components/motion';
 import { Button, Icon } from '../../components/ui';
@@ -233,6 +235,7 @@ function DesignSystemContent() {
 export default function DesignSystemPage() {
   return (
     <MotionProvider>
+      <PageMeta title="Design system" robots={ROBOTS_PRIVATE} />
       <ToastProvider>
         <DesignSystemContent />
       </ToastProvider>

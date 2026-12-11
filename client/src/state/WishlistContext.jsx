@@ -2,7 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useAccountResource } from '../hooks/useAccountResource.js';
 import { rememberProductRefs } from '../services/catalogue/productRefs.js';
-import { commerceApi as defaultCommerceApi } from '../services/commerce/commerceApi.js';
+import {
+  carryWishlistDisplay,
+  commerceApi as defaultCommerceApi,
+} from '../services/commerce/commerceApi.js';
 import {
   applyWishlistAcknowledgements,
   describeMerge,
@@ -114,7 +117,7 @@ export function WishlistProvider({ children, commerceApi = defaultCommerceApi })
     },
     [call, commerceApi],
   );
-  const account = useAccountResource(customerId, loadWishlist);
+  const account = useAccountResource(customerId, loadWishlist, carryWishlistDisplay);
   const accountRef = useRef(account);
   useEffect(() => {
     accountRef.current = account;

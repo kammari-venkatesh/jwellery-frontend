@@ -322,15 +322,20 @@ export function ProductCard({
           </CardLink>
         </H>
         {product.material && <p className={styles.cardMeta}>{product.material}</p>}
-        <div className={styles.cardPriceRow}>
-          <ProductPrice
-            amount={product.price}
-            compareAt={showCompareAt ? product.compareAtPrice : null}
-            from={Number.isInteger(product.priceTo) && product.priceTo > product.price}
-            size="sm"
-          />
-          {product.variantNote && <span className={styles.cardVariant}>{product.variantNote}</span>}
-        </div>
+        {/* A card named from saved-item metadata has no price yet: none is shown or guessed. */}
+        {Number.isInteger(product.price) && (
+          <div className={styles.cardPriceRow}>
+            <ProductPrice
+              amount={product.price}
+              compareAt={showCompareAt ? product.compareAtPrice : null}
+              from={Number.isInteger(product.priceTo) && product.priceTo > product.price}
+              size="sm"
+            />
+            {product.variantNote && (
+              <span className={styles.cardVariant}>{product.variantNote}</span>
+            )}
+          </div>
+        )}
         {unavailable && <span className={styles.unavailableNote}>Currently unavailable</span>}
       </div>
     </article>

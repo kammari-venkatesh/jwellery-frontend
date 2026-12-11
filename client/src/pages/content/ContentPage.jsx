@@ -3,8 +3,11 @@ import { NavLink, useLocation } from 'react-router';
 import CatalogueBreadcrumbs from '../../components/catalogue/CatalogueBreadcrumbs/CatalogueBreadcrumbs.jsx';
 import { Container } from '../../components/layout';
 import Button from '../../components/ui/Button.jsx';
-import { pageTitle } from '../../config/brand.js';
+import PageMeta from '../../components/seo/PageMeta.jsx';
+import { ROBOTS_NOINDEX_FOLLOW } from '../../config/site.js';
 import { CLIENT_CARE_LINKS, POLICY_LINKS, supportingPages } from '../../config/supportingPages.js';
+import { SUPPORTING_SEO } from '../../seo/routeSeo.js';
+import { breadcrumbJsonLd } from '../../seo/structuredData.js';
 import NotFoundPage from '../NotFoundPage';
 
 import {
@@ -39,6 +42,7 @@ export default function ContentPage() {
   const path = pathname.replace(/\/+$/, '') || '/';
   const page = supportingPages[path];
   if (!page) return <NotFoundPage />;
+  const seo = SUPPORTING_SEO[path];
   const Body = page.body ? BODIES[page.body] : null;
   const Layout = { editorial: EditorialLayout, support: SupportLayout, policy: PolicyLayout }[
     page.kind
@@ -46,8 +50,16 @@ export default function ContentPage() {
 
   return (
     <div className={styles.page} data-kind={page.kind} data-testid="content-page">
-      <title>{pageTitle(page.title)}</title>
-      <meta name="description" content={page.intro} />
+      <PageMeta
+        title={page.title}
+        description={seo?.description ?? page.intro}
+        path={path}
+        robots={seo?.robots ?? ROBOTS_NOINDEX_FOLLOW}
+        jsonLd={breadcrumbJsonLd(
+          [{ label: 'Home', to: '/' }, { label: page.breadcrumb ?? page.title }],
+          path,
+        )}
+      />
       <Container size="wide">
         <CatalogueBreadcrumbs
           items={[

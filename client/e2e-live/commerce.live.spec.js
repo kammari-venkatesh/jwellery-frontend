@@ -199,6 +199,8 @@ test.describe('LIVE: account bag', () => {
     await addFromProductPage(page, E8);
     await page.goto('/bag');
     await page.getByRole('button', { name: /Increase quantity/ }).click();
+    // Phase 20B: wait for the server to confirm each step; a click during an update is ignored.
+    await expect(page.getByTestId('bag-subtotal')).toHaveText('₹2,600');
     await page.getByRole('button', { name: /Increase quantity/ }).click();
     await expect(page.getByTestId('bag-subtotal')).toHaveText('₹3,900');
 

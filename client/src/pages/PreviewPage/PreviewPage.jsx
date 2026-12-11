@@ -2,7 +2,8 @@ import { ArrowLeft } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 
 import Icon from '../../components/ui/Icon.jsx';
-import { pageTitle } from '../../config/brand.js';
+import { ROBOTS_PRIVATE } from '../../config/site.js';
+import PageMeta from '../../components/seo/PageMeta.jsx';
 import { findDestination, findUtility } from '../../config/navigation.js';
 
 import styles from './PreviewPage.module.css';
@@ -43,7 +44,7 @@ export default function PreviewPage() {
 
   return (
     <section className={styles.root} aria-labelledby="preview-title" data-testid="preview-page">
-      <title>{pageTitle(label)}</title>
+      <PageMeta title={label} robots={ROBOTS_PRIVATE} />
       <p className={styles.eyebrow}>Coming soon</p>
       <h1 id="preview-title" className={styles.title}>
         {label}

@@ -15,7 +15,9 @@ import {
   ShopByOccasion,
 } from '../../components/homepage';
 import { OpeningExperience } from '../../components/intro';
-import { pageTitle } from '../../config/brand.js';
+import PageMeta from '../../components/seo/PageMeta.jsx';
+import { findStaticSeo } from '../../seo/routeSeo.js';
+import { organizationJsonLd, websiteJsonLd } from '../../seo/structuredData.js';
 import { useWishlist } from '../../state/wishlistStore.js';
 
 /**
@@ -35,13 +37,20 @@ import { useWishlist } from '../../state/wishlistStore.js';
  * The first homepage load of a session opens with the full-screen OpeningExperience overlay; the
  * hero waits beneath it and takes over at the handover.
  */
+const HOME_SEO = findStaticSeo('/');
+
 export default function HomePage() {
   const { isWishlisted, setWishlisted } = useWishlist();
   const [quickViewProduct, setQuickViewProduct] = useState(null);
 
   return (
     <OpeningExperience>
-      <title>{pageTitle()}</title>
+      <PageMeta
+        description={HOME_SEO.description}
+        path="/"
+        robots={HOME_SEO.robots}
+        jsonLd={[organizationJsonLd(), websiteJsonLd()]}
+      />
       <CinematicHero />
       <ShopByCategory />
       <NewArrivals

@@ -19,7 +19,8 @@ import {
   RelatedProducts,
 } from '../../components/product';
 import styles from '../../components/product/product.module.css';
-import { pageTitle } from '../../config/brand.js';
+import PageMeta from '../../components/seo/PageMeta.jsx';
+import { breadcrumbJsonLd, productJsonLd } from '../../seo/structuredData.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { useProductDetail, useProductLookup } from '../../hooks/useCatalogueProducts.js';
 import { useCatalogueRequest } from '../../hooks/useCatalogueRequest.js';
@@ -220,17 +221,29 @@ function ProductDetailView({ detail }) {
     });
   };
 
-  const canonical =
-    typeof window !== 'undefined' ? `${window.location.origin}/products/${product.slug}` : null;
+  const productPath = `/products/${product.slug}`;
+  const crumbs = [
+    { label: 'Home', to: '/' },
+    ...(product.categorySlug
+      ? [{ label: product.category, to: `/shop/${product.categorySlug}` }]
+      : []),
+    { label: product.name },
+  ];
 
   return (
     <div className={styles.page} data-testid="product-detail-page">
-      <title>{pageTitle(product.name)}</title>
-      <meta
-        name="description"
-        content={[product.description, product.material].filter(Boolean).join(' ')}
+      <PageMeta
+        title={product.name}
+        description={[product.description, product.material].filter(Boolean).join(' ')}
+        path={productPath}
+        type="product"
+        image={product.images?.[0]}
+        jsonLd={
+          detail.source === 'live'
+            ? [productJsonLd(detail), breadcrumbJsonLd(crumbs, productPath)]
+            : null
+        }
       />
-      {canonical && <link rel="canonical" href={canonical} />}
 
       <Container size="wide">
         <div className={styles.breadcrumbRow}>

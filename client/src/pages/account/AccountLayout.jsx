@@ -6,7 +6,8 @@ import CatalogueBreadcrumbs from '../../components/catalogue/CatalogueBreadcrumb
 import InlineLoader from '../../components/feedback/InlineLoader';
 import { Container } from '../../components/layout';
 import Button from '../../components/ui/Button.jsx';
-import { pageTitle } from '../../config/brand.js';
+import { ROBOTS_PRIVATE } from '../../config/site.js';
+import PageMeta from '../../components/seo/PageMeta.jsx';
 import { signInPath } from '../../services/account';
 import { describeHttpError } from '../../services/http';
 import { AUTH_STATUS, useAuth } from '../../state/authStore.js';
@@ -52,7 +53,7 @@ export default function AccountLayout() {
   if (auth.status === AUTH_STATUS.UNKNOWN) {
     return (
       <AccountFrame testId="account-restoring">
-        <title>{pageTitle('Your Account')}</title>
+        <PageMeta title={'Your Account'} robots={ROBOTS_PRIVATE} />
         <div className={styles.restoring}>
           <InlineLoader label="Checking your sign-in" showLabel />
         </div>
@@ -64,7 +65,7 @@ export default function AccountLayout() {
     const { message } = describeHttpError(auth.error);
     return (
       <AccountFrame testId="account-unavailable">
-        <title>{pageTitle('Your Account')}</title>
+        <PageMeta title={'Your Account'} robots={ROBOTS_PRIVATE} />
         <div className={styles.restoring}>
           <FormMessage tone="error" title="We could not check your sign-in">
             <p>{message}</p>

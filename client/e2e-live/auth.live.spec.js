@@ -230,7 +230,9 @@ test.describe('LIVE: sessions', () => {
 
 test.describe('LIVE: guest storefront', () => {
   test('guest checkout and bag work without signing in', async ({ page }) => {
-    await page.goto('/products/demo-ring-01');
+    // Phase 20B: a seeded piece (an unseeded slug correctly answers 404, which raced this check).
+    await page.goto('/products/synthetic-earrings-01');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.goto('/checkout');
     await expect(page).toHaveURL(/\/checkout$/);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

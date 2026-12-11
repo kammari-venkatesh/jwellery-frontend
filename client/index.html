@@ -4,8 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#FAF8F3" />
-    <!-- Pre-launch: keep out of search indexes until the storefront goes live. -->
-    <meta name="robots" content="noindex" />
+    <!-- seo:start -->
+    <!-- Development default. Production builds replace this block per route
+         (build/storefrontBuild.mjs); only an approved indexable build drops noindex. -->
+    <title>Ayra Artificial Jewellery</title>
+    <meta name="robots" content="noindex, nofollow" data-static-seo />
+    <!-- seo:end -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>

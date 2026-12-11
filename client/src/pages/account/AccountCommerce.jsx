@@ -4,7 +4,8 @@ import { Link, useParams, useSearchParams } from 'react-router';
 import FormMessage from '../../components/account/FormMessage.jsx';
 import { ErrorSummary, FormFields } from '../../components/checkout';
 import Button from '../../components/ui/Button.jsx';
-import { pageTitle } from '../../config/brand.js';
+import { ROBOTS_PRIVATE } from '../../config/site.js';
+import PageMeta from '../../components/seo/PageMeta.jsx';
 import { useFormFields } from '../../hooks/useFormFields.js';
 import { COUNTRY, emptyValues, hasErrors, schemaFor } from '../../services/checkout';
 import {
@@ -175,7 +176,7 @@ export function AddressesSection() {
 
   return (
     <>
-      <title>{pageTitle('Addresses')}</title>
+      <PageMeta title={'Addresses'} robots={ROBOTS_PRIVATE} />
       <header className={styles.sectionHeader}>
         <h1 ref={headingRef} tabIndex={-1} className={styles.title}>
           Addresses
@@ -373,7 +374,7 @@ export function OrdersSection() {
 
   return (
     <>
-      <title>{pageTitle('Orders')}</title>
+      <PageMeta title={'Orders'} robots={ROBOTS_PRIVATE} />
       <header className={styles.sectionHeader}>
         <h1 className={styles.title}>Orders</h1>
       </header>
@@ -467,7 +468,7 @@ export function OrderDetailSection() {
 
   return (
     <>
-      <title>{pageTitle('Order')}</title>
+      <PageMeta title={'Order'} robots={ROBOTS_PRIVATE} />
       <p>
         <Link to="/account/orders" className={commerce.orderLink}>
           Back to orders

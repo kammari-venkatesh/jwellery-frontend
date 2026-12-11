@@ -56,3 +56,12 @@ export function resolveRecentlyViewed(ids, { excludeId, getProduct, limit = 4 })
     .filter(Boolean)
     .slice(0, limit);
 }
+
+/** Forgets the history (Phase 20B: a signed-in customer's browsing must not reach the next person). */
+export function clearRecentlyViewed() {
+  try {
+    storage()?.removeItem(RECENTLY_VIEWED_KEY);
+  } catch {
+    // Storage blocked: nothing was kept.
+  }
+}

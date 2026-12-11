@@ -208,6 +208,7 @@ const authService = createAuthService({
 // Commerce storage gate. `commerceOutage` simulates an unavailable commerce backend (503) for the
 // outage scenarios; no sandbox policy is ever passed (placement stays blocked).
 let commerceOutage = false;
+const removedProducts = new Map();
 const app = createApp({
   config,
   logger: silentLogger,
@@ -321,6 +322,41 @@ const control = createServer((req, res) => {
           { $set: set },
         )
         .then((result) => [result.matchedCount ? 200 : 404, { ok: result.matchedCount > 0 }]),
+    );
+  }
+  // Final commerce integration: a synthetic product's publication timestamp (an archived piece
+  // that was published before may keep a name-only label), and removing / restoring a synthetic
+  // product record (a saved piece whose product no longer exists). Synthetic records only.
+  const syntheticProduct = { publicId: { $regex: /^synthetic-/ } };
+  if (url.pathname === '/catalogue/published' && req.method === 'POST') {
+    const slug = url.searchParams.get('slug');
+    const update =
+      url.searchParams.get('at') === 'now'
+        ? { $set: { publishedAt: new Date(Date.now() - 86_400_000) } }
+        : { $unset: { publishedAt: '' } };
+    return run(
+      Product.collection
+        .updateOne({ ...syntheticProduct, slug }, update)
+        .then((result) => [result.matchedCount ? 200 : 404, { ok: result.matchedCount > 0 }]),
+    );
+  }
+  if (url.pathname === '/catalogue/remove' && req.method === 'POST') {
+    const slug = url.searchParams.get('slug');
+    return run(
+      Product.collection.findOne({ ...syntheticProduct, slug }).then(async (record) => {
+        if (!record) return [404, { ok: false }];
+        removedProducts.set(slug, record);
+        await Product.collection.deleteOne({ _id: record._id });
+        return [200, { ok: true }];
+      }),
+    );
+  }
+  if (url.pathname === '/catalogue/restore' && req.method === 'POST') {
+    const record = removedProducts.get(url.searchParams.get('slug'));
+    if (!record) return send(200, { ok: true, restored: false });
+    removedProducts.delete(record.slug);
+    return run(
+      Product.collection.insertOne(record).then(() => [200, { ok: true, restored: true }]),
     );
   }
   if (url.pathname === '/commerce/outage' && req.method === 'POST') {

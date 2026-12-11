@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { authApi as defaultAuthApi } from '../services/account/authService.js';
 import { HTTP_ERROR_CODES, HttpError } from '../services/http/httpClient.js';
+import { clearRecentlyViewed } from '../services/product/recentlyViewed.js';
 
 import { AUTH_CHANNEL, AUTH_STATUS, AuthContext } from './authStore.js';
 
@@ -46,6 +47,17 @@ export function AuthProvider({ children, api = defaultAuthApi }) {
   const checkedAtRef = useRef(0);
   const channelRef = useRef(null);
   const statusRef = useRef(state.status);
+  // Phase 20B: a signed-in customer's recently viewed pieces never carry over to whoever uses
+  // the tab next (sign-out, expiry or a switch to another account).
+  const signedInCustomerRef = useRef(null);
+  const customerKey = state.status === AUTH_STATUS.SIGNED_IN ? (state.customer?.id ?? '') : null;
+  useEffect(() => {
+    if (state.status === AUTH_STATUS.UNKNOWN || state.status === AUTH_STATUS.UNAVAILABLE) return;
+    const previous = signedInCustomerRef.current;
+    if (previous !== null && previous !== customerKey) clearRecentlyViewed();
+    signedInCustomerRef.current = customerKey;
+  }, [state.status, customerKey]);
+
   useEffect(() => {
     statusRef.current = state.status;
   }, [state.status]);

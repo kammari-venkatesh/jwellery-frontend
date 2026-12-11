@@ -41,10 +41,12 @@ export function compareQuote(quote, items) {
   return quote.lines.map((line) => {
     const item = shown.get(line.variantId);
     const shownPrice = item?.unitPrice ?? null;
+    // The quote's own display metadata names a line the bag could not (for example a guest
+    // line the catalogue has not answered for). It is presentation only.
     return {
       key: line.variantId,
-      name: item?.name ?? 'Piece',
-      summary: item?.summary ?? '',
+      name: line.display?.name ?? item?.name ?? 'Piece',
+      summary: line.display ? (line.variantDescription ?? '') : (item?.summary ?? ''),
       quantity: line.quantity,
       status: line.status,
       availableQuantity: line.availableQuantity,

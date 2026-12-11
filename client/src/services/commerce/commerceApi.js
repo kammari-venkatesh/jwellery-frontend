@@ -15,6 +15,66 @@ const isId = (value) => typeof value === 'string' && value.length <= 160 && ID.t
 const paise = (value) => (Number.isSafeInteger(value) && value >= 0 ? value : null);
 const count = (value) => (Number.isSafeInteger(value) && value >= 0 ? value : 0);
 const enc = encodeURIComponent;
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const CONTROL = /\p{Cc}/u;
+const safeText = (value, max) =>
+  typeof value === 'string' && value.length <= max && !CONTROL.test(value)
+    ? value.trim() || null
+    : null;
+
+/** Only a plain HTTPS reference (no credentials, query or fragment) may become an <img src>. */
+function safeImage(image) {
+  if (!image || typeof image.url !== 'string' || image.url.length > 2048) return null;
+  let url;
+  try {
+    url = new URL(image.url);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
+    return null;
+  }
+  return { url: image.url, alt: safeText(image.alt, 250) };
+}
+
+/**
+ * Additive display metadata (Phase 17 contract, "Additive display metadata for Phase 20B").
+ * Returns `undefined` when the field is absent (a legacy or mutation response: identity must be
+ * kept from earlier data or resolved elsewhere) and `null` when the server says no display data
+ * is available (draft, demonstration, missing or private). Presentation only: it never carries
+ * or implies price, stock or purchasability.
+ */
+export function normalizeDisplay(display) {
+  if (display === undefined) return undefined;
+  if (!display || typeof display !== 'object') return null;
+  const name = safeText(display.name, 180);
+  if (!name) return null;
+  return {
+    name,
+    slug:
+      typeof display.slug === 'string' && display.slug.length <= 160 && SLUG.test(display.slug)
+        ? display.slug
+        : null,
+    image: safeImage(display.image),
+  };
+}
+
+function normalizeVariantDescription(value) {
+  if (value === undefined) return undefined;
+  return safeText(value, 400);
+}
+
+/** Copies the additive fields only when the response carried them (legacy shape otherwise). */
+function displayFields(entry, withVariant) {
+  const fields = {};
+  const display = normalizeDisplay(entry.display);
+  if (display !== undefined) fields.display = display;
+  if (withVariant) {
+    const description = normalizeVariantDescription(entry.variantDescription);
+    if (description !== undefined) fields.variantDescription = description;
+  }
+  return fields;
+}
 
 export function normalizeCartLine(line) {
   if (!line || !isId(line.productId) || !isId(line.variantId)) return null;
@@ -27,6 +87,7 @@ export function normalizeCartLine(line) {
     status,
     unitPricePaise: paise(line.unitPricePaise),
     availableQuantity: count(line.availableQuantity),
+    ...displayFields(line, true),
   };
 }
 
@@ -62,8 +123,51 @@ export function normalizeWishlist(wishlist) {
         item.product && isId(item.product.slug) && typeof item.product.name === 'string'
           ? { id: item.productId, slug: item.product.slug, name: item.product.name }
           : null,
+      ...displayFields(item, false),
     }));
   return { revision: count(wishlist.revision), items, limit: count(wishlist.limit) || 200 };
+}
+
+/**
+ * Mutation responses and merge receipts keep their original (display-less) payload. When one
+ * replaces the shown bag or wishlist, the display metadata of unchanged identities is carried
+ * over from the previous read (same product, and on a bag line the same variant). A new
+ * identity stays without `display` until the next read; nothing is ever invented.
+ */
+function carry(previousEntries, nextEntries, keyOf, fields) {
+  if (!Array.isArray(previousEntries) || !Array.isArray(nextEntries)) return nextEntries;
+  const known = new Map(
+    previousEntries.filter((entry) => entry.display !== undefined).map((e) => [keyOf(e), e]),
+  );
+  if (known.size === 0) return nextEntries;
+  let changed = false;
+  const merged = nextEntries.map((entry) => {
+    if (entry.display !== undefined) return entry;
+    const earlier = known.get(keyOf(entry));
+    if (!earlier) return entry;
+    changed = true;
+    const copy = { ...entry };
+    for (const field of fields) if (earlier[field] !== undefined) copy[field] = earlier[field];
+    return copy;
+  });
+  return changed ? merged : nextEntries;
+}
+
+export function carryCartDisplay(previous, next) {
+  if (!previous || !next) return next;
+  const lines = carry(
+    previous.lines,
+    next.lines,
+    (line) => `${line.productId}\u0000${line.variantId}`,
+    ['display', 'variantDescription'],
+  );
+  return lines === next.lines ? next : { ...next, lines };
+}
+
+export function carryWishlistDisplay(previous, next) {
+  if (!previous || !next) return next;
+  const items = carry(previous.items, next.items, (item) => item.productId, ['display']);
+  return items === next.items ? next : { ...next, items };
 }
 
 const ADDRESS_FIELDS = ['fullName', 'mobile', 'line1', 'line2', 'city', 'state', 'pinCode'];

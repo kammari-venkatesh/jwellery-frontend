@@ -10,17 +10,21 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  * - A response is applied only while its owner is still current and only if its `revision` is
  *   not older than what is shown, so a slow response can never overwrite newer state.
  * - A failed read is an `error` (never an empty list); `retry()` reads again.
+ * - `reconcile(previous, next)` (optional, pure) may carry presentation-only fields of the
+ *   previous data into a mutation response that omits them (display metadata).
  */
-export function useAccountResource(owner, load) {
+export function useAccountResource(owner, load, reconcile) {
   const [attempt, setAttempt] = useState(0);
   const [settled, setSettled] = useState({ owner: null, attempt: -1, data: null, error: null });
   const ownerRef = useRef(owner);
   const queueRef = useRef(Promise.resolve());
   const loadRef = useRef(load);
+  const reconcileRef = useRef(reconcile);
 
   useEffect(() => {
     ownerRef.current = owner;
     loadRef.current = load;
+    reconcileRef.current = reconcile;
   });
 
   useEffect(() => {
@@ -45,7 +49,8 @@ export function useAccountResource(owner, load) {
     setSettled((previous) => {
       if (previous.owner !== forOwner) return { owner: forOwner, attempt: -2, data, error: null };
       if (previous.data && data.revision < previous.data.revision) return previous;
-      return { ...previous, data, error: null };
+      const merged = reconcileRef.current ? reconcileRef.current(previous.data, data) : data;
+      return { ...previous, data: merged, error: null };
     });
     return true;
   }, []);

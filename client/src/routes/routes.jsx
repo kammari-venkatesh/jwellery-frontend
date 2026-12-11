@@ -3,9 +3,9 @@ import RouteErrorPage from '../components/feedback/RouteErrorPage';
 import RootLayout from '../layouts/RootLayout';
 import StorefrontLayout from '../layouts/StorefrontLayout';
 import HomePage from '../pages/HomePage';
+import ProductListingPage from '../pages/ProductListingPage';
 import NotFoundPage from '../pages/NotFoundPage';
 import ProductDetailSkeleton from '../pages/ProductDetailPage/ProductDetailSkeleton.jsx';
-import ProductListingPage from '../pages/ProductListingPage';
 
 /**
  * Internal design-system reference. Included in development, and in a build only when

@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 
 import { useProductLookup } from '../../hooks/useCatalogueProducts.js';
-import { resolveAccountBag, resolveBag } from '../../services/bag';
+import { accountLookupIds, resolveAccountBag, resolveBag } from '../../services/bag';
 import { describeCommerceError } from '../../services/commerce/messages.js';
 import { useBag } from '../../state/bagStore.js';
 import { useWishlist } from '../../state/wishlistStore.js';
@@ -16,9 +16,14 @@ export function useBagActions() {
   const wishlist = useWishlist();
   const [message, setMessage] = useState({ text: '', id: 0 });
   const focusTargetRef = useRef(null);
-  const productIds = useMemo(() => bag.lines.map((line) => line.productId), [bag.lines]);
-  const catalogue = useProductLookup(productIds);
   const isAccount = bag.mode === 'account';
+  // Account lines carrying server display metadata need no catalogue request (no N+1); only
+  // legacy or newly added lines without it are looked up (normally already cached by the PDP).
+  const productIds = useMemo(
+    () => (isAccount ? accountLookupIds(bag.serverCart) : bag.lines.map((line) => line.productId)),
+    [isAccount, bag.serverCart, bag.lines],
+  );
+  const catalogue = useProductLookup(productIds);
   // Signed in: the server cart decides status, prices and totals; the catalogue only names.
   const resolved = useMemo(() => {
     const base = isAccount

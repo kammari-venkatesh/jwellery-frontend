@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 
-import { pageTitle } from '../../config/brand.js';
+import { ROBOTS_PRIVATE } from '../../config/site.js';
+import PageMeta from '../seo/PageMeta.jsx';
 import { CATEGORY_OPTIONS } from '../../services/catalogue/filterMeta.js';
 import { Skeleton } from '../feedback/States/States.jsx';
 import { Container } from '../layout';
@@ -38,7 +39,7 @@ export function ProductLoading() {
 export default function ProductNotFound({ error = false, onRetry }) {
   return (
     <Container size="default" className={styles.notFound}>
-      <title>{pageTitle(error ? 'Piece unavailable' : 'Piece not found')}</title>
+      <PageMeta title={error ? 'Piece unavailable' : 'Piece not found'} robots={ROBOTS_PRIVATE} />
       <meta name="robots" content="noindex" />
       <div
         className={styles.notFoundInner}

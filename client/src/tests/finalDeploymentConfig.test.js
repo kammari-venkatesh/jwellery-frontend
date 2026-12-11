@@ -1,0 +1,85 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import process from 'node:process';
+
+import { describe, expect, it } from 'vitest';
+
+import { PRIVATE_PATH_PREFIXES, staticSeoRoutes } from '../seo/routeSeo.js';
+
+/**
+ * Storefront deployment configuration (`client/vercel.json`), reconciled in the final commerce
+ * integration. Vercel serves an existing file before applying rewrites, and with `cleanUrls`
+ * the rewrite destination must not carry `.html` (Vercel `vercel.json` documentation). Source
+ * patterns here are plain anchored regular expressions, so they are checked as such.
+ */
+const config = JSON.parse(readFileSync(resolve(process.cwd(), 'vercel.json'), 'utf8'));
+const pattern = (source) => new RegExp(`^${source}$`);
+const headersFor = (path) =>
+  Object.fromEntries(
+    config.headers
+      .filter(({ source }) => pattern(source).test(path))
+      .flatMap(({ headers }) => headers.map(({ key, value }) => [key, value])),
+  );
+
+describe('client vercel.json', () => {
+  it('serves static route HTML by clean URL and falls back to the SPA shell without .html', () => {
+    expect(config.cleanUrls).toBe(true);
+    expect(config.trailingSlash).toBe(false);
+    expect(config.rewrites).toHaveLength(1);
+    const [fallback] = config.rewrites;
+    expect(fallback.destination).toBe('/index');
+    const spa = pattern(fallback.source);
+    for (const path of ['/', '/shop/rings', '/products/a-b', '/account/orders/x', '/apiary']) {
+      expect(spa.test(path), path).toBe(true);
+    }
+    // Static route documents exist as files (`<route>.html`) and win over the rewrite.
+    for (const route of staticSeoRoutes().filter((entry) => entry.path !== '/')) {
+      expect(route.path).toMatch(/^\/[a-z0-9-/]+$/);
+    }
+  });
+
+  it('never answers API or hashed asset paths with the SPA shell', () => {
+    const spa = pattern(config.rewrites[0].source);
+    for (const path of [
+      '/api',
+      '/api/',
+      '/api/v1/me/cart',
+      '/api/v1/auth/session',
+      '/assets/x.js',
+    ]) {
+      expect(spa.test(path), path).toBe(false);
+    }
+  });
+
+  it('invents no backend origin: the API stays same-origin and is not proxied yet', () => {
+    const serialized = JSON.stringify(config);
+    expect(serialized).not.toMatch(/"destination":\s*"https?:/);
+    expect(headersFor('/')['Content-Security-Policy']).toContain("connect-src 'self'");
+  });
+
+  it('sends the security headers on every path', () => {
+    for (const path of ['/', '/shop', '/bag', '/assets/x.js']) {
+      const headers = headersFor(path);
+      expect(headers['Content-Security-Policy']).toContain("frame-ancestors 'none'");
+      expect(headers['X-Content-Type-Options']).toBe('nosniff');
+      expect(headers['X-Frame-Options']).toBe('DENY');
+      expect(headers['Referrer-Policy']).toBe('strict-origin-when-cross-origin');
+      expect(headers['Cross-Origin-Opener-Policy']).toBe('same-origin');
+    }
+    expect(headersFor('/assets/index-abc.js')['Cache-Control']).toContain('immutable');
+  });
+
+  it('marks private commerce and account routes no-store and noindex, and only those', () => {
+    for (const path of ['/account', '/account/orders/1', '/bag', '/wishlist', '/checkout']) {
+      expect(headersFor(path)['Cache-Control'], path).toBe('no-store');
+      expect(headersFor(path)['X-Robots-Tag'], path).toBe('noindex, nofollow');
+    }
+    for (const prefix of PRIVATE_PATH_PREFIXES) {
+      expect(headersFor(prefix)['X-Robots-Tag'], prefix).toBe('noindex, nofollow');
+    }
+    for (const path of ['/', '/shop', '/bagels', '/accounting', '/products/bag-charm']) {
+      expect(headersFor(path)['Cache-Control'], path).toBeUndefined();
+      expect(headersFor(path)['X-Robots-Tag'], path).toBeUndefined();
+    }
+  });
+});

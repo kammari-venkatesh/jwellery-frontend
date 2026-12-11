@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useAccountResource } from '../hooks/useAccountResource.js';
-import { commerceApi as defaultCommerceApi } from '../services/commerce/commerceApi.js';
+import {
+  carryCartDisplay,
+  commerceApi as defaultCommerceApi,
+} from '../services/commerce/commerceApi.js';
 import {
   applyBagAcknowledgements,
   bagMergePayload,
@@ -125,7 +128,7 @@ export function BagProvider({ children, commerceApi = defaultCommerceApi }) {
     (options) => call(() => commerceApi.getCart(options)),
     [call, commerceApi],
   );
-  const account = useAccountResource(customerId, loadCart);
+  const account = useAccountResource(customerId, loadCart, carryCartDisplay);
   const [busy, setBusy] = useState(() => new Set());
   const accountRef = useRef(account);
   useEffect(() => {

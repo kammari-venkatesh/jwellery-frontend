@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
-import { buildFacetGroups, EMPTY_FILTERS } from '../../../services/catalogue/catalogueFilters.js';
+import { useFilterPreview } from '../../../hooks/useCatalogueDiscovery.js';
+import { EMPTY_FILTERS } from '../../../services/catalogue/catalogueFilters.js';
 import { Accordion, Drawer } from '../../overlays';
 import Button from '../../ui/Button.jsx';
 import FilterGroup from '../FilterGroup/FilterGroup.jsx';
@@ -16,9 +17,8 @@ export default function MobileFilterDrawer({
   open,
   onClose,
   committedFilters,
-  contextProducts,
-  locked,
-  previewCount,
+  context,
+  query = '',
   onApply,
 }) {
   const [wasOpen, setWasOpen] = useState(open);
@@ -29,15 +29,14 @@ export default function MobileFilterDrawer({
     if (open) setDraftFilters(committedFilters);
   }
 
-  const draftFacets = useMemo(
-    () => buildFacetGroups(contextProducts, draftFilters, locked),
-    [contextProducts, draftFilters, locked],
-  );
-
-  const matchCount = useMemo(
-    () => (open ? previewCount(draftFilters) : 0),
-    [open, previewCount, draftFilters],
-  );
+  // Draft facets and the exact match count for the draft (live: debounced, cancellable).
+  const preview = useFilterPreview({ context, query, filters: draftFilters, open });
+  const draftFacets = preview.facetGroups;
+  const matchCount = preview.count;
+  let applyLabel;
+  if (preview.status === 'error') applyLabel = 'Show pieces';
+  else if (matchCount === null) applyLabel = 'Counting pieces…';
+  else applyLabel = `Show ${matchCount} ${matchCount === 1 ? 'piece' : 'pieces'}`;
 
   const handleToggleOption = (groupKey, value) => {
     setDraftFilters((prev) => {
@@ -80,7 +79,7 @@ export default function MobileFilterDrawer({
             Clear all
           </Button>
           <Button variant="primary" size="md" fullWidth onClick={handleConfirm}>
-            {`Show ${matchCount} ${matchCount === 1 ? 'piece' : 'pieces'}`}
+            {applyLabel}
           </Button>
         </div>
       }

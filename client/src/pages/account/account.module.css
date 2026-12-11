@@ -1,0 +1,247 @@
+.page,
+.authPage {
+  padding-block: var(--space-6) var(--section-space-compact);
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-block: var(--space-6) var(--space-8);
+}
+
+.previewActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: var(--space-12);
+    align-items: start;
+  }
+}
+
+.nav ul {
+  display: flex;
+  gap: var(--space-1) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+}
+
+@media (min-width: 1024px) {
+  .nav ul {
+    flex-direction: column;
+    border-block-end: 0;
+    border-inline-start: var(--border-width-hairline) solid var(--color-border-subtle);
+  }
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--touch-target);
+  padding-block-end: var(--space-1);
+  border-block-end: var(--border-width-thick) solid transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navLink:hover {
+  color: var(--color-text-primary);
+}
+
+.navLink[aria-current='page'] {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+  border-block-end-color: var(--color-text-primary);
+}
+
+@media (min-width: 1024px) {
+  .navLink {
+    padding: 0 0 0 var(--space-4);
+    margin-inline-start: calc(-1 * var(--border-width-hairline));
+    border-block-end: 0;
+    border-inline-start: var(--border-width-thick) solid transparent;
+  }
+
+  .navLink[aria-current='page'] {
+    border-inline-start-color: var(--color-text-primary);
+  }
+}
+
+.content {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.sectionHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: var(--font-size-eyebrow);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-champagne-text);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  font-size: clamp(2rem, 1.5rem + 1.8vw, 3.25rem);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-heading);
+}
+
+.lede {
+  margin: 0;
+  max-inline-size: var(--measure);
+  color: var(--color-text-secondary);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  block-size: 100%;
+  padding: var(--space-5);
+  border: var(--border-width-hairline) solid var(--color-border-subtle);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  transition: border-color var(--duration-hover) ease;
+}
+
+.card:hover {
+  border-color: var(--color-text-primary);
+}
+
+.cardTitle {
+  font-family: var(--font-display);
+  font-size: var(--font-size-h4);
+}
+
+.cardText {
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-inline-size: 48rem;
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-6);
+  border: var(--border-width-hairline) dashed var(--color-border-subtle);
+}
+
+.emptyTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-h4);
+}
+
+.authCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-inline-size: 30rem;
+  margin-inline: auto;
+  padding-block: var(--space-10);
+}
+
+.authCard .form {
+  max-inline-size: none;
+}
+
+.authFooter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+.authFooter a {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Phase 19A: signed-in account body, restoration/unavailable states and Sign Out. */
+.accountBody {
+  margin-block-start: var(--space-6);
+}
+
+.restoring {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-block-size: 40svh;
+  margin-block: var(--space-6) var(--space-8);
+}
+
+.signOut {
+  margin-block-start: var(--space-3);
+}
+
+@media (min-width: 1024px) {
+  .signOut {
+    padding-inline-start: var(--space-4);
+  }
+}
+
+.readonlyNote {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+/* One column: fields with and without helper text never sit side by side. */
+.profileForm {
+  max-inline-size: 36rem;
+}

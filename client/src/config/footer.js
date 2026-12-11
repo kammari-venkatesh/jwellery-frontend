@@ -1,14 +1,14 @@
 /**
  * Storefront Phase 08 editorial luxury footer configuration.
  *
- * Uses existing routes and honest PREVIEW_PATHS only. Omits unverified store addresses,
+ * Uses existing routes only (Phase 13 supporting pages). Omits unverified store addresses,
  * telephone numbers, support emails, or unverified social accounts (PROJECT_REQUIREMENTS B1, B10).
  */
 export const footerConfig = Object.freeze({
   id: 'site-footer',
-  tagline: 'Fine jewellery composed with warmth, proportion and enduring restraint.',
+  tagline: 'Artificial jewellery composed with warmth, proportion and quiet restraint.',
   backToTopLabel: 'Back to top',
-  copyrightNotice: 'Preview storefront — temporary brand name and illustrative catalogue.',
+  copyrightNotice: 'Preview storefront — illustrative catalogue.',
   columns: Object.freeze([
     {
       id: 'collections',

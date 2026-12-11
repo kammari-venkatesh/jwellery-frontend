@@ -1,0 +1,979 @@
+import { ERROR_CODES } from '@jewellery/shared/constants';
+import { ApiClientError } from '@jewellery/shared/api';
+
+import { deriveStockStatus, deriveVariantOptionKey } from '../../utils/formatters.js';
+
+const SORT_TO_PUBLIC_PARAM = {
+  featured: 'featured',
+  newest: 'newest',
+  priceAsc: 'price-asc',
+  priceDesc: 'price-desc',
+  'price-asc': 'price-asc',
+  'price-desc': 'price-desc',
+  bestselling: 'bestselling',
+  relevance: 'relevance',
+};
+
+function normalizeTaxonomyRow(row, parentSlug = null) {
+  return {
+    ...row,
+    id: row.slug,
+    slug: row.slug,
+    parentId: parentSlug || null,
+    parentSlug: parentSlug || null,
+  };
+}
+
+function normalizeProductRow(row) {
+  const id = row.id || row.publicId || '';
+  const categorySlug =
+    typeof row.category === 'string' ? row.category : row.category?.slug || row.categoryId || '';
+  const categoryName =
+    typeof row.category === 'string' ? row.category : row.category?.name || row.categoryName || '';
+  const subcategorySlug =
+    typeof row.subcategory === 'string'
+      ? row.subcategory
+      : row.subcategory?.slug || row.subcategoryId || '';
+  const subcategoryName =
+    typeof row.subcategory === 'string'
+      ? row.subcategory
+      : row.subcategory?.name || row.subcategoryName || '';
+  const collections = Array.isArray(row.collections)
+    ? row.collections.map((c) => (typeof c === 'string' ? c : c.slug)).filter(Boolean)
+    : Array.isArray(row.collectionIds)
+      ? row.collectionIds
+      : [];
+  const images = Array.isArray(row.images)
+    ? row.images
+    : row.primaryImage
+      ? [row.primaryImage]
+      : [];
+
+  return {
+    ...row,
+    id,
+    publicId: id,
+    category: categorySlug,
+    categoryId: categorySlug,
+    categoryName,
+    subcategory: subcategorySlug || null,
+    subcategoryId: subcategorySlug || '',
+    subcategoryName,
+    collections,
+    collectionIds: collections,
+    specificationsVerified: Boolean(row.specificationsVerified ?? row.verifiedSpec),
+    verifiedSpec: Boolean(row.specificationsVerified ?? row.verifiedSpec),
+    priceFromPaise: row.minPricePaise ?? row.priceFromPaise ?? row.pricePaise ?? null,
+    priceMaxPaise: row.maxPricePaise ?? row.priceMaxPaise ?? row.pricePaise ?? null,
+    images,
+  };
+}
+
+function normalizeVariantRow(row) {
+  const id = row.id || row.publicId || '';
+  return {
+    ...row,
+    id,
+    publicId: id,
+    optionKey: row.optionKey || deriveVariantOptionKey(row.options || {}),
+  };
+}
+
+function normalizeInventoryRow(row) {
+  const initialized = row?.initialized !== false && Number.isSafeInteger(row?.availableStock);
+  return {
+    variantId: row.variantId,
+    productId: row.productId,
+    initialized,
+    availableStock: initialized ? row.availableStock : 0,
+    reservedStock: initialized && Number.isSafeInteger(row.reservedStock) ? row.reservedStock : 0,
+    totalStock:
+      initialized && Number.isSafeInteger(row.totalStock)
+        ? row.totalStock
+        : initialized
+          ? row.availableStock + (row.reservedStock || 0)
+          : 0,
+    stockStatus: initialized ? row.stockStatus || deriveStockStatus(row) : 'missing',
+    updatedAt: row.updatedAt || null,
+    lastAdjustment: row.lastAdjustment || null,
+  };
+}
+
+function sanitizeImages(images = []) {
+  return images
+    .filter((img) => img && String(img.url || '').trim() && String(img.alt || '').trim())
+    .slice(0, 24)
+    .map((img) => ({
+      url: String(img.url).trim(),
+      alt: String(img.alt).trim(),
+      ...(img.role ? { role: img.role } : {}),
+    }));
+}
+
+function sanitizeVariantOptions(options = {}) {
+  const clean = {};
+  const finish = String(options.finish ?? '').trim();
+  const size = String(options.size ?? '').trim();
+  const rawLength =
+    options.lengthMm !== undefined && options.lengthMm !== null && options.lengthMm !== ''
+      ? Number(options.lengthMm)
+      : undefined;
+  if (finish) clean.finish = finish;
+  if (size) clean.size = size;
+  if (Number.isSafeInteger(rawLength) && rawLength >= 1) clean.lengthMm = rawLength;
+  if (Array.isArray(options.other) && options.other.length > 0) {
+    const other = options.other
+      .filter((entry) => String(entry?.name || '').trim() && String(entry?.value || '').trim())
+      .map((entry) => ({
+        name: String(entry.name).trim().toLowerCase(),
+        value: String(entry.value).trim(),
+      }));
+    if (other.length > 0) clean.other = other;
+  }
+  return clean;
+}
+
+function cleanOptionalText(nextVal, prevVal, isNew) {
+  const trimmed = String(nextVal ?? '').trim();
+  if (trimmed) return trimmed;
+  if (!isNew && prevVal) return null;
+  return undefined;
+}
+
+function sanitizeProductBody(input, { isNew, existingProduct } = {}) {
+  const body = {
+    name: String(input.name || '').trim(),
+    description: String(input.description || '').trim(),
+    category: String(input.category || input.categoryId || '').trim(),
+  };
+
+  if (
+    isNew ||
+    existingProduct?.status !== 'active' ||
+    existingProduct.slug !== input.slug?.trim()
+  ) {
+    body.slug = String(input.slug || '').trim();
+  }
+  if (isNew && String(input.publicId || input.id || '').trim()) {
+    body.id = String(input.publicId || input.id).trim();
+  }
+
+  const sub = String(input.subcategory || input.subcategoryId || '').trim();
+  if (sub) {
+    body.subcategory = sub;
+  } else if (!isNew) {
+    body.subcategory = null;
+  }
+
+  if (Array.isArray(input.collections || input.collectionIds)) {
+    body.collections = [
+      ...new Set((input.collections || input.collectionIds).filter(Boolean)),
+    ].slice(0, 24);
+  }
+  if (Array.isArray(input.tags)) {
+    body.tags = input.tags
+      .map((t) => String(t).trim())
+      .filter(Boolean)
+      .slice(0, 40);
+  }
+  if (Array.isArray(input.occasions)) {
+    body.occasions = [...new Set(input.occasions.filter(Boolean))].slice(0, 16);
+  }
+  if (Array.isArray(input.gifting)) {
+    body.gifting = [...new Set(input.gifting.filter(Boolean))].slice(0, 16);
+  }
+
+  const baseMaterial = cleanOptionalText(input.baseMaterial, existingProduct?.baseMaterial, isNew);
+  if (baseMaterial !== undefined) body.baseMaterial = baseMaterial;
+
+  const finish = cleanOptionalText(input.finish, existingProduct?.finish, isNew);
+  if (finish !== undefined) body.finish = finish;
+
+  const plating = cleanOptionalText(input.plating, existingProduct?.plating, isNew);
+  if (plating !== undefined) body.plating = plating;
+
+  if (Array.isArray(input.decorativeStones)) {
+    body.decorativeStones = input.decorativeStones
+      .filter((stone) => String(stone?.label || '').trim())
+      .slice(0, 16)
+      .map((stone) => {
+        const entry = { label: String(stone.label).trim() };
+        if (String(stone.color || '').trim()) entry.color = String(stone.color).trim();
+        if (String(stone.shape || '').trim()) entry.shape = String(stone.shape).trim();
+        if (String(stone.setting || '').trim()) entry.setting = String(stone.setting).trim();
+        return entry;
+      });
+  }
+
+  if (Array.isArray(input.images)) {
+    body.images = sanitizeImages(input.images);
+  }
+
+  if (typeof input.featured === 'boolean') body.featured = input.featured;
+  if (typeof input.newArrival === 'boolean') body.newArrival = input.newArrival;
+  if (Object.hasOwn(input, 'bestsellerRank') && input.bestsellerRank !== undefined) {
+    if (input.bestsellerRank === null) {
+      body.bestsellerRank = null;
+    } else if (input.bestsellerRank === '') {
+      if (!isNew && Number.isSafeInteger(existingProduct?.bestsellerRank)) {
+        body.bestsellerRank = null;
+      }
+    } else {
+      body.bestsellerRank = Number(input.bestsellerRank);
+    }
+  }
+
+  const verified = Boolean(input.specificationsVerified ?? input.verifiedSpec);
+  if (verified || (!isNew && existingProduct?.specificationsVerified && verified === false)) {
+    body.specificationsVerified = verified;
+  }
+
+  if (!isNew && (input.status === 'active' || input.status === 'archived')) {
+    body.status = input.status;
+  }
+
+  return body;
+}
+
+async function fetchAllAdminPages(apiClient, basePath, { signal, status, maxPages = 6 } = {}) {
+  const items = [];
+  let page = 1;
+  let lastMeta = { page: 1, pageSize: 48, totalItems: 0, totalPages: 1, hasNextPage: false };
+
+  while (page <= maxPages) {
+    const sp = new URLSearchParams({ page: String(page), pageSize: '48' });
+    if (status) sp.set('status', status);
+    const res = await apiClient.get(`${basePath}?${sp.toString()}`, { signal });
+    const pageItems = res?.data?.items || [];
+    items.push(...pageItems);
+    lastMeta = res?.meta || lastMeta;
+    if (!lastMeta.hasNextPage) break;
+    page += 1;
+  }
+
+  return { items, meta: lastMeta };
+}
+
+/**
+ * Live Phase 16 Administration Repository Adapter.
+ *
+ * Connects exclusively to verified `/api/v1/admin/*` and public `/api/v1/*` Phase 16
+ * endpoints, contains zero mock fixture imports, and preserves fail-closed behaviour.
+ */
+export function createApiCatalogueAdapter(apiClient) {
+  if (!apiClient) {
+    throw new Error('createApiCatalogueAdapter requires an initialized apiClient');
+  }
+
+  return {
+    mode: 'api',
+    isPreview: false,
+
+    async getDashboardSummary({ signal } = {}) {
+      const [allProdsRes, activeRes, draftRes, archivedRes, catsRes, colsRes, invRes] =
+        await Promise.all([
+          apiClient.get('/admin/products?page=1&pageSize=8', { signal }),
+          apiClient.get('/admin/products?page=1&pageSize=1&status=active', { signal }),
+          apiClient.get('/admin/products?page=1&pageSize=1&status=draft', { signal }),
+          apiClient.get('/admin/products?page=1&pageSize=1&status=archived', { signal }),
+          apiClient.get('/admin/categories?page=1&pageSize=48', { signal }),
+          apiClient.get('/admin/collections?page=1&pageSize=48', { signal }),
+          apiClient.get('/admin/inventory?page=1&pageSize=48', { signal }),
+        ]);
+
+      const firstPageProducts = (allProdsRes?.data?.items || []).map(normalizeProductRow);
+      const firstPageInventory = (invRes?.data?.items || []).map(normalizeInventoryRow);
+      const invComplete = !invRes?.meta?.hasNextPage;
+
+      const draftAttention = firstPageProducts
+        .filter((p) => p.status === 'draft' || !p.images?.length)
+        .slice(0, 5)
+        .map((p) => ({
+          ...p,
+          complianceNote: !p.images?.length
+            ? 'Missing primary image reference'
+            : 'Draft — review variants & publish when ready',
+        }));
+
+      const recentActivity = firstPageInventory
+        .filter((row) => row.lastAdjustment)
+        .sort(
+          (a, b) =>
+            new Date(b.lastAdjustment.at || 0).getTime() -
+            new Date(a.lastAdjustment.at || 0).getTime(),
+        )
+        .slice(0, 5)
+        .map((row) => ({
+          id: `${row.variantId}-${row.lastAdjustment.at || 'last'}`,
+          sku: row.variantId,
+          delta:
+            row.lastAdjustment.delta > 0
+              ? `+${row.lastAdjustment.delta}`
+              : String(row.lastAdjustment.delta),
+          reason: row.lastAdjustment.reason,
+          timestamp: row.lastAdjustment.at || row.updatedAt || 'Recorded',
+        }));
+
+      const firstMediaCount = firstPageProducts.reduce(
+        (acc, p) => acc + (Array.isArray(p.images) ? p.images.length : 0),
+        0,
+      );
+
+      return {
+        isPreview: false,
+        totalProducts: allProdsRes?.meta?.totalItems ?? firstPageProducts.length,
+        activeProducts: activeRes?.meta?.totalItems ?? 0,
+        draftProducts: draftRes?.meta?.totalItems ?? 0,
+        archivedProducts: archivedRes?.meta?.totalItems ?? 0,
+        verifiedSpecsCount: null,
+        totalVariants: invRes?.meta?.totalItems ?? firstPageInventory.length,
+        lowStockVariantsCount: invComplete
+          ? firstPageInventory.filter(
+              (row) => row.initialized && row.availableStock > 0 && row.availableStock <= 3,
+            ).length
+          : null,
+        outOfStockOrMissingCount: invComplete
+          ? firstPageInventory.filter((row) => !row.initialized || row.availableStock === 0).length
+          : null,
+        mediaCount: !allProdsRes?.meta?.hasNextPage ? firstMediaCount : null,
+        zoomReadyCount: null,
+        categoriesCount: catsRes?.meta?.totalItems ?? catsRes?.data?.items?.length ?? 0,
+        collectionsCount: colsRes?.meta?.totalItems ?? colsRes?.data?.items?.length ?? 0,
+        attentionProducts: draftAttention,
+        recentActivity,
+      };
+    },
+
+    async listProducts(params = {}, { signal } = {}) {
+      const {
+        q = '',
+        categoryId = '',
+        subcategoryId = '',
+        collectionId = '',
+        status = '',
+        sort = 'featured',
+        page = 1,
+        pageSize = 12,
+      } = params;
+
+      const trimmedQ = String(q).trim();
+      const hasTaxonomyFilter = Boolean(categoryId || subcategoryId || collectionId);
+      const isPublicSort = sort && sort !== 'featured';
+
+      // Default Admin Directory or explicit status-scoped browse -> GET /admin/products
+      if (!trimmedQ && !hasTaxonomyFilter && !isPublicSort) {
+        const sp = new URLSearchParams({
+          page: String(page),
+          pageSize: String(pageSize),
+        });
+        if (status) sp.set('status', status);
+        const res = await apiClient.get(`/admin/products?${sp.toString()}`, { signal });
+        return {
+          items: (res?.data?.items || []).map(normalizeProductRow),
+          meta: res?.meta || {
+            page: 1,
+            pageSize,
+            totalItems: 0,
+            totalPages: 1,
+            hasNextPage: false,
+          },
+          queryScope: 'admin',
+        };
+      }
+
+      // If filtering within explicitly non-active records (draft/archived), apply client match over admin page
+      if (status === 'draft' || status === 'archived') {
+        const sp = new URLSearchParams({
+          page: '1',
+          pageSize: '48',
+          status,
+        });
+        const res = await apiClient.get(`/admin/products?${sp.toString()}`, { signal });
+        const allItems = (res?.data?.items || []).map(normalizeProductRow);
+        const ql = trimmedQ.toLowerCase();
+        const filtered = allItems.filter(
+          (item) =>
+            !ql ||
+            item.name.toLowerCase().includes(ql) ||
+            item.slug.toLowerCase().includes(ql) ||
+            item.publicId.toLowerCase().includes(ql),
+        );
+        return {
+          items: filtered,
+          meta: {
+            page: 1,
+            pageSize: filtered.length || pageSize,
+            totalItems: filtered.length,
+            totalPages: 1,
+            hasNextPage: false,
+          },
+          queryScope: 'admin-filtered',
+        };
+      }
+
+      // Search / taxonomy / price sorting -> live Phase 16 Storefront Catalogue endpoints
+      const sp = new URLSearchParams({
+        page: String(page),
+        pageSize: String(pageSize),
+      });
+      const mappedSort = SORT_TO_PUBLIC_PARAM[sort] || 'featured';
+      if (trimmedQ) sp.set('q', trimmedQ);
+      if (categoryId) sp.set('category', categoryId);
+      if (subcategoryId) sp.set('subcategory', subcategoryId);
+      if (collectionId) sp.set('collection', collectionId);
+      if (mappedSort) sp.set('sort', trimmedQ && sort === 'featured' ? 'relevance' : mappedSort);
+
+      const endpoint = trimmedQ ? '/search' : '/products';
+      const res = await apiClient.get(`${endpoint}?${sp.toString()}`, { signal });
+      return {
+        items: (res?.data?.items || []).map((row) =>
+          normalizeProductRow({ ...row, status: row.status || 'active' }),
+        ),
+        facets: res?.data?.facets || null,
+        meta: res?.meta || { page: 1, pageSize, totalItems: 0, totalPages: 1, hasNextPage: false },
+        queryScope: 'public-search',
+      };
+    },
+
+    async getProduct(idOrSlug, { signal } = {}) {
+      const encoded = encodeURIComponent(idOrSlug);
+      const [prodRes, varsRes, invRes] = await Promise.all([
+        apiClient.get(`/admin/products/${encoded}`, { signal }),
+        apiClient.get(`/admin/products/${encoded}/variants?page=1&pageSize=48`, { signal }),
+        apiClient.get('/admin/inventory?page=1&pageSize=48', { signal }).catch((err) => {
+          if (err?.name === 'AbortError') throw err;
+          return { data: { items: [] }, meta: { hasNextPage: false } };
+        }),
+      ]);
+
+      const invMap = new Map(
+        (invRes?.data?.items || []).map((row) => [row.variantId, normalizeInventoryRow(row)]),
+      );
+      const variants = (varsRes?.data?.items || []).map(normalizeVariantRow);
+
+      // Fill any missing inventory lookups cleanly when catalogue exceeds 48 variants
+      if (invRes?.meta?.hasNextPage) {
+        const missing = variants.filter((v) => !invMap.has(v.publicId));
+        if (missing.length > 0 && missing.length <= 24) {
+          const singleRows = await Promise.all(
+            missing.map((v) =>
+              apiClient
+                .get(`/admin/inventory/${encodeURIComponent(v.publicId)}`, { signal })
+                .then((r) => normalizeInventoryRow(r.data.inventory))
+                .catch((err) => {
+                  if (err?.name === 'AbortError') throw err;
+                  return null;
+                }),
+            ),
+          );
+          for (const entry of singleRows) {
+            if (entry) invMap.set(entry.variantId, entry);
+          }
+        }
+      }
+
+      const mergedVariants = variants.map((v) => ({
+        ...v,
+        inventory: invMap.get(v.publicId) || null,
+      }));
+
+      return {
+        product: normalizeProductRow(prodRes?.data?.product || {}),
+        variants: mergedVariants,
+      };
+    },
+
+    async verifyPublicProduct(slug, { signal } = {}) {
+      try {
+        const res = await apiClient.get(`/products/${encodeURIComponent(slug)}`, { signal });
+        return res?.data || null;
+      } catch (err) {
+        if (err?.status === 404) return null;
+        throw err;
+      }
+    },
+
+    async saveProduct(input, { isNew = false, existingProduct = null } = {}) {
+      const body = sanitizeProductBody(input, { isNew, existingProduct });
+      if (isNew) {
+        const created = await apiClient.post('/admin/products', body);
+        let saved = normalizeProductRow(created?.data?.product || {});
+        if (input.status === 'active' && saved.status === 'draft') {
+          const patched = await apiClient.patch(`/admin/products/${encodeURIComponent(saved.id)}`, {
+            status: 'active',
+          });
+          saved = normalizeProductRow(patched?.data?.product || saved);
+        }
+        return { product: saved, isPreviewMutation: false };
+      }
+
+      const targetId = input.id || input.publicId || existingProduct?.id;
+      const patched = await apiClient.patch(
+        `/admin/products/${encodeURIComponent(targetId)}`,
+        body,
+      );
+      return {
+        product: normalizeProductRow(patched?.data?.product || {}),
+        isPreviewMutation: false,
+      };
+    },
+
+    async archiveProduct(publicId) {
+      const res = await apiClient.patch(`/admin/products/${encodeURIComponent(publicId)}`, {
+        status: 'archived',
+      });
+      return {
+        product: normalizeProductRow(res?.data?.product || {}),
+        isPreviewMutation: false,
+      };
+    },
+
+    async listVariants(productId, _query = {}, { signal } = {}) {
+      const detail = await this.getProduct(productId, { signal });
+      return detail.variants.map((v) => ({
+        ...v,
+        productName: detail.product.name,
+        productStatus: detail.product.status,
+      }));
+    },
+
+    async saveVariant(input, { isNew = false } = {}) {
+      const productId = input.productId;
+      const cleanOptions = sanitizeVariantOptions(input.options);
+      const trimmedSku = input.sku ? String(input.sku).trim().toUpperCase() : '';
+      const baseBody = {
+        ...(trimmedSku ? { sku: trimmedSku } : isNew ? {} : { sku: null }),
+        options: cleanOptions,
+        pricePaise: Number(input.pricePaise),
+        currency: 'INR',
+        ...(Array.isArray(input.images) ? { images: sanitizeImages(input.images) } : {}),
+      };
+
+      if (isNew) {
+        const createBody = {
+          ...(String(input.publicId || input.id || '').trim()
+            ? { id: String(input.publicId || input.id).trim() }
+            : {}),
+          ...baseBody,
+        };
+        const createdRes = await apiClient.post(
+          `/admin/products/${encodeURIComponent(productId)}/variants`,
+          createBody,
+        );
+        let variant = normalizeVariantRow(createdRes?.data?.variant || {});
+
+        const desiredStatus =
+          input.status === 'active' || input.status === 'archived' ? input.status : undefined;
+        const desiredSale = typeof input.saleEnabled === 'boolean' ? input.saleEnabled : false;
+        if (desiredStatus || desiredSale) {
+          const followUp = {};
+          if (desiredStatus) followUp.status = desiredStatus;
+          if (desiredSale) followUp.saleEnabled = true;
+          const patched = await apiClient.patch(
+            `/admin/products/${encodeURIComponent(productId)}/variants/${encodeURIComponent(variant.id)}`,
+            followUp,
+          );
+          variant = normalizeVariantRow(patched?.data?.variant || variant);
+        }
+        return { variant, isPreviewMutation: false };
+      }
+
+      const variantId = input.id || input.publicId;
+      const patchBody = {
+        ...baseBody,
+        ...(typeof input.saleEnabled === 'boolean' ? { saleEnabled: input.saleEnabled } : {}),
+        ...(input.status === 'active' || input.status === 'archived'
+          ? { status: input.status }
+          : {}),
+      };
+      const patched = await apiClient.patch(
+        `/admin/products/${encodeURIComponent(productId)}/variants/${encodeURIComponent(variantId)}`,
+        patchBody,
+      );
+      return {
+        variant: normalizeVariantRow(patched?.data?.variant || {}),
+        isPreviewMutation: false,
+      };
+    },
+
+    async listInventory(
+      { q = '', availability = '', page = 1, pageSize = 48 } = {},
+      { signal } = {},
+    ) {
+      const sp = new URLSearchParams({
+        page: String(page),
+        pageSize: String(pageSize),
+      });
+      const res = await apiClient.get(`/admin/inventory?${sp.toString()}`, { signal });
+      const rows = (res?.data?.items || []).map(normalizeInventoryRow);
+
+      const query = String(q).trim().toLowerCase();
+      const filtered = rows.filter((row) => {
+        if (availability && row.stockStatus !== availability) return false;
+        if (query) {
+          const hay =
+            `${row.variantId} ${row.productId} ${row.lastAdjustment?.reason || ''}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      const history = rows
+        .filter((row) => row.lastAdjustment)
+        .sort(
+          (a, b) =>
+            new Date(b.lastAdjustment.at || 0).getTime() -
+            new Date(a.lastAdjustment.at || 0).getTime(),
+        )
+        .map((row) => ({
+          id: `${row.variantId}-${row.lastAdjustment.at || 'last'}`,
+          sku: row.variantId,
+          delta:
+            row.lastAdjustment.delta > 0
+              ? `+${row.lastAdjustment.delta}`
+              : String(row.lastAdjustment.delta),
+          reason: row.lastAdjustment.reason,
+          previousAvailable: '—',
+          nextAvailable: row.availableStock,
+          timestamp: row.lastAdjustment.at || row.updatedAt || 'Recorded',
+        }));
+
+      return {
+        items: filtered,
+        meta: res?.meta || {
+          page,
+          pageSize,
+          totalItems: filtered.length,
+          totalPages: 1,
+          hasNextPage: false,
+        },
+        history,
+        isPreview: false,
+      };
+    },
+
+    async getInventoryItem(variantId, { signal } = {}) {
+      const res = await apiClient.get(`/admin/inventory/${encodeURIComponent(variantId)}`, {
+        signal,
+      });
+      return normalizeInventoryRow(res?.data?.inventory || {});
+    },
+
+    async adjustInventory({
+      variantId,
+      delta,
+      nextAvailableStock,
+      currentAvailableStock = 0,
+      reason,
+      idempotencyKey,
+    }) {
+      const computedDelta = Number.isSafeInteger(delta)
+        ? delta
+        : Number.isSafeInteger(nextAvailableStock)
+          ? nextAvailableStock - currentAvailableStock
+          : 0;
+
+      if (!Number.isSafeInteger(computedDelta) || computedDelta === 0) {
+        throw new ApiClientError({
+          message: 'Enter a nonzero integer adjustment delta.',
+          status: 400,
+          code: ERROR_CODES.VALIDATION_ERROR,
+        });
+      }
+      const trimmedReason = String(reason ?? '').trim();
+      if (!trimmedReason || trimmedReason.length > 300) {
+        throw new ApiClientError({
+          message: 'An adjustment reason (1–300 chars) is required.',
+          status: 400,
+          code: ERROR_CODES.VALIDATION_ERROR,
+        });
+      }
+      const key = String(idempotencyKey || '').trim();
+      if (!/^[A-Za-z0-9._:-]{8,128}$/.test(key)) {
+        throw new ApiClientError({
+          message: 'A valid Idempotency-Key header is required.',
+          status: 400,
+          code: ERROR_CODES.VALIDATION_ERROR,
+        });
+      }
+
+      const res = await apiClient.post(
+        `/admin/inventory/${encodeURIComponent(variantId)}/adjustments`,
+        { delta: computedDelta, reason: trimmedReason },
+        { headers: { 'Idempotency-Key': key } },
+      );
+
+      return {
+        inventory: normalizeInventoryRow(res?.data?.inventory || {}),
+        isPreviewMutation: false,
+      };
+    },
+
+    async listCategories({ q = '', status = '' } = {}, { signal } = {}) {
+      const { items: rawRoots } = await fetchAllAdminPages(apiClient, '/admin/categories', {
+        signal,
+        status: status || undefined,
+      });
+      const roots = rawRoots.map((row) => normalizeTaxonomyRow(row, null));
+
+      // Fetch scoped subcategories under all root categories
+      const allRootCandidates = status
+        ? (await fetchAllAdminPages(apiClient, '/admin/categories', { signal })).items
+        : rawRoots;
+      const subBatches = await Promise.all(
+        allRootCandidates.map((root) =>
+          fetchAllAdminPages(
+            apiClient,
+            `/admin/categories/${encodeURIComponent(root.slug)}/subcategories`,
+            { signal, status: status || undefined },
+          )
+            .then((res) => res.items.map((sub) => normalizeTaxonomyRow(sub, root.slug)))
+            .catch((err) => {
+              if (err?.name === 'AbortError') throw err;
+              return [];
+            }),
+        ),
+      );
+
+      const combined = [...roots, ...subBatches.flat()];
+      const query = String(q).trim().toLowerCase();
+      return combined.filter(
+        (cat) => !query || `${cat.name} ${cat.slug}`.toLowerCase().includes(query),
+      );
+    },
+
+    async saveCategory(input, { isNew = false, existingCategory = null } = {}) {
+      const parentSlug = String(input.parentSlug || input.parentId || '').trim();
+      const targetSlug = String(existingCategory?.slug || input.slug || '').trim();
+      const desc = cleanOptionalText(input.description, existingCategory?.description, isNew);
+
+      const body = {
+        name: String(input.name || '').trim(),
+        ...(desc !== undefined ? { description: desc } : {}),
+        ...(Array.isArray(input.images) ? { images: sanitizeImages(input.images) } : {}),
+        ...(input.sortOrder !== undefined ? { sortOrder: Number(input.sortOrder) } : {}),
+      };
+
+      if (
+        isNew ||
+        existingCategory?.status !== 'active' ||
+        existingCategory.slug !== input.slug?.trim()
+      ) {
+        body.slug = String(input.slug || '').trim();
+      }
+
+      const basePath = parentSlug
+        ? `/admin/categories/${encodeURIComponent(parentSlug)}/subcategories`
+        : '/admin/categories';
+
+      if (isNew) {
+        const res = await apiClient.post(basePath, body);
+        let record = parentSlug ? res?.data?.subcategory || {} : res?.data?.category || {};
+        if (input.status === 'active' && record.status !== 'active') {
+          const patchRes = await apiClient.patch(`${basePath}/${encodeURIComponent(record.slug)}`, {
+            status: 'active',
+          });
+          record = (parentSlug ? patchRes?.data?.subcategory : patchRes?.data?.category) || record;
+        }
+        return {
+          category: normalizeTaxonomyRow(record, parentSlug || null),
+          isPreviewMutation: false,
+        };
+      }
+
+      if (input.status === 'active' || input.status === 'archived') {
+        body.status = input.status;
+      }
+      const patchRes = await apiClient.patch(`${basePath}/${encodeURIComponent(targetSlug)}`, body);
+      const record = (parentSlug ? patchRes?.data?.subcategory : patchRes?.data?.category) || {};
+      return {
+        category: normalizeTaxonomyRow(record, parentSlug || null),
+        isPreviewMutation: false,
+      };
+    },
+
+    async archiveCategory(slugOrId, { parentSlug = '' } = {}) {
+      const path = parentSlug
+        ? `/admin/categories/${encodeURIComponent(parentSlug)}/subcategories/${encodeURIComponent(slugOrId)}`
+        : `/admin/categories/${encodeURIComponent(slugOrId)}`;
+      const res = await apiClient.patch(path, { status: 'archived' });
+      const record = (parentSlug ? res?.data?.subcategory : res?.data?.category) || {};
+      return {
+        category: normalizeTaxonomyRow(record, parentSlug || null),
+        isPreviewMutation: false,
+      };
+    },
+
+    async listCollections({ q = '', status = '' } = {}, { signal } = {}) {
+      const { items } = await fetchAllAdminPages(apiClient, '/admin/collections', {
+        signal,
+        status: status || undefined,
+      });
+      const query = String(q).trim().toLowerCase();
+      return items
+        .map((row) => normalizeTaxonomyRow(row, null))
+        .filter((col) => !query || `${col.name} ${col.slug}`.toLowerCase().includes(query));
+    },
+
+    async saveCollection(input, { isNew = false, existingCollection = null } = {}) {
+      const desc = cleanOptionalText(input.description, existingCollection?.description, isNew);
+      const body = {
+        name: String(input.name || '').trim(),
+        ...(desc !== undefined ? { description: desc } : {}),
+        ...(Array.isArray(input.images) ? { images: sanitizeImages(input.images) } : {}),
+        ...(input.sortOrder !== undefined ? { sortOrder: Number(input.sortOrder) } : {}),
+      };
+
+      if (
+        isNew ||
+        existingCollection?.status !== 'active' ||
+        existingCollection.slug !== input.slug?.trim()
+      ) {
+        body.slug = String(input.slug || '').trim();
+      }
+
+      if (isNew) {
+        const res = await apiClient.post('/admin/collections', body);
+        let record = res?.data?.collection || {};
+        if (input.status === 'active' && record.status !== 'active') {
+          const patchRes = await apiClient.patch(
+            `/admin/collections/${encodeURIComponent(record.slug)}`,
+            { status: 'active' },
+          );
+          record = patchRes?.data?.collection || record;
+        }
+        return {
+          collection: normalizeTaxonomyRow(record, null),
+          isPreviewMutation: false,
+        };
+      }
+
+      if (input.status === 'active' || input.status === 'archived') {
+        body.status = input.status;
+      }
+      const targetSlug = existingCollection?.slug || input.slug;
+      const patchRes = await apiClient.patch(
+        `/admin/collections/${encodeURIComponent(targetSlug)}`,
+        body,
+      );
+      return {
+        collection: normalizeTaxonomyRow(patchRes?.data?.collection || {}, null),
+        isPreviewMutation: false,
+      };
+    },
+
+    async archiveCollection(slugOrId) {
+      const res = await apiClient.patch(`/admin/collections/${encodeURIComponent(slugOrId)}`, {
+        status: 'archived',
+      });
+      return {
+        collection: normalizeTaxonomyRow(res?.data?.collection || {}, null),
+        isPreviewMutation: false,
+      };
+    },
+
+    async listMedia({ q = '', role = '' } = {}, { signal } = {}) {
+      const [prodsRes, catsRes, colsRes] = await Promise.all([
+        fetchAllAdminPages(apiClient, '/admin/products', { signal, maxPages: 3 }),
+        fetchAllAdminPages(apiClient, '/admin/categories', { signal, maxPages: 2 }),
+        fetchAllAdminPages(apiClient, '/admin/collections', { signal, maxPages: 2 }),
+      ]);
+
+      const entries = [];
+      for (const p of prodsRes.items) {
+        const imgs = Array.isArray(p.images) ? p.images : [];
+        imgs.forEach((img, idx) => {
+          entries.push({
+            id: `prod-${p.id}-${idx}`,
+            sourceType: 'product',
+            productId: p.id,
+            productName: p.name,
+            filename: img.url.split('/').pop() || img.url,
+            url: img.url,
+            alt: img.alt,
+            role: img.role || 'other',
+            provenance: 'external_ref',
+            qualityStatus: 'external_origin',
+            isPrimaryForProduct: idx === 0 || img.role === 'primary',
+          });
+        });
+      }
+      for (const c of catsRes.items) {
+        const imgs = Array.isArray(c.images) ? c.images : [];
+        imgs.forEach((img, idx) => {
+          entries.push({
+            id: `cat-${c.slug}-${idx}`,
+            sourceType: 'category',
+            productId: c.slug,
+            productName: `Category: ${c.name}`,
+            filename: img.url.split('/').pop() || img.url,
+            url: img.url,
+            alt: img.alt,
+            role: img.role || 'primary',
+            provenance: 'external_ref',
+            qualityStatus: 'external_origin',
+            isPrimaryForProduct: idx === 0 || img.role === 'primary',
+          });
+        });
+      }
+      for (const col of colsRes.items) {
+        const imgs = Array.isArray(col.images) ? col.images : [];
+        imgs.forEach((img, idx) => {
+          entries.push({
+            id: `col-${col.slug}-${idx}`,
+            sourceType: 'collection',
+            productId: col.slug,
+            productName: `Collection: ${col.name}`,
+            filename: img.url.split('/').pop() || img.url,
+            url: img.url,
+            alt: img.alt,
+            role: img.role || 'primary',
+            provenance: 'external_ref',
+            qualityStatus: 'external_origin',
+            isPrimaryForProduct: idx === 0 || img.role === 'primary',
+          });
+        });
+      }
+
+      const query = String(q).trim().toLowerCase();
+      return entries.filter((item) => {
+        if (role && item.role !== role) return false;
+        if (
+          query &&
+          !`${item.productName} ${item.filename} ${item.alt}`.toLowerCase().includes(query)
+        ) {
+          return false;
+        }
+        return true;
+      });
+    },
+
+    async setPrimaryMedia(asset) {
+      if (!asset || asset.sourceType !== 'product' || !asset.productId || !asset.url) {
+        throw new ApiClientError({
+          message: 'Primary image selection is supported directly for product image entries.',
+          status: 400,
+          code: ERROR_CODES.VALIDATION_ERROR,
+        });
+      }
+      const prodRes = await apiClient.get(`/admin/products/${encodeURIComponent(asset.productId)}`);
+      const currentImages = prodRes?.data?.product?.images || [];
+      const reordered = [];
+      for (const img of currentImages) {
+        if (img.url === asset.url && !reordered.some((x) => x.url === img.url)) {
+          reordered.unshift({ url: img.url, alt: img.alt, role: 'primary' });
+        } else {
+          reordered.push({
+            url: img.url,
+            alt: img.alt,
+            role: img.role === 'primary' ? 'alternate' : img.role || 'alternate',
+          });
+        }
+      }
+      await apiClient.patch(`/admin/products/${encodeURIComponent(asset.productId)}`, {
+        images: reordered,
+      });
+      return { media: asset, isPreviewMutation: false };
+    },
+  };
+}

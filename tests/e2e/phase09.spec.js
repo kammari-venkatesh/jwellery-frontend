@@ -62,16 +62,22 @@ test.describe('Phase 09 — Product Discovery, Filtering, Sorting & Search', () 
     await page.getByLabel('Sort by').selectOption('price-asc');
     await expect(page).toHaveURL(/sort=price-asc/);
 
-    const pricesText = await page
-      .getByTestId('listing-grid')
-      .locator('p')
-      .filter({ hasText: /^₹/ })
-      .allTextContents();
-    const nums = pricesText.map((t) => Number(t.replace(/[^\d]/g, '')));
-    expect(nums.length).toBeGreaterThan(1);
-    for (let i = 1; i < nums.length; i += 1) {
-      expect(nums[i]).toBeGreaterThanOrEqual(nums[i - 1]);
-    }
+    // The URL commits before the router's transition re-renders the grid, so read the prices
+    // once the grid has caught up (same assertion: more than one price, ascending numerically).
+    const gridPrices = async () =>
+      (
+        await page
+          .getByTestId('listing-grid')
+          .locator('p')
+          .filter({ hasText: /^₹/ })
+          .allTextContents()
+      ).map((t) => Number(t.replace(/[^\d]/g, '')));
+    await expect
+      .poll(async () => {
+        const nums = await gridPrices();
+        return nums.length > 1 && nums.every((n, i) => i === 0 || n >= nums[i - 1]);
+      })
+      .toBe(true);
 
     // Reload persistence
     await page.reload();

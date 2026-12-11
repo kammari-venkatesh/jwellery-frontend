@@ -4,6 +4,27 @@ import { expect, hasHorizontalOverflow, test } from './fixtures.js';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
+/**
+ * Customer Trust pillars slide up 0.9rem with a staggered transition (150ms + index × 80ms delay,
+ * 620ms each) once the section reports `data-revealed="true"`. Positions are only final when
+ * every pillar has no running transition and its computed transform is back to `none`, so layout
+ * assertions wait for exactly that instead of a fixed delay.
+ */
+async function waitForTrustReveal(trust) {
+  await expect(trust).toHaveAttribute('data-revealed', 'true');
+  await expect
+    .poll(() =>
+      trust
+        .locator('li')
+        .evaluateAll((els) =>
+          els.every(
+            (el) => el.getAnimations().length === 0 && getComputedStyle(el).transform === 'none',
+          ),
+        ),
+    )
+    .toBe(true);
+}
+
 test.describe('Phase 07 — Brand Story, Customer Trust & Lifestyle Gallery', () => {
   test('renders exact complete homepage sequence from Hero through Lifestyle Gallery', async ({
     page,
@@ -80,7 +101,10 @@ test.describe('Phase 07 — Brand Story, Customer Trust & Lifestyle Gallery', ()
 
     await section.getByRole('link', { name: /Discover Our Story/i }).click();
     await expect(page).toHaveURL(/\/story$/);
-    await expect(page.getByRole('heading', { level: 1, name: /Our Brand Story/i })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Beauty in Every Detail.' }),
+    ).toBeVisible();
+    await expect(page.getByText('Our Brand Story').first()).toBeVisible();
   });
 
   test('Customer Trust arranges 4 pillars horizontally on desktop and 2-col on tablet/mobile', async ({
@@ -95,7 +119,7 @@ test.describe('Phase 07 — Brand Story, Customer Trust & Lifestyle Gallery', ()
       await p.goto('/');
       const trust = p.getByTestId('brand-experience');
       await trust.scrollIntoViewIfNeeded();
-      await expect(trust).toHaveAttribute('data-revealed', 'true');
+      await waitForTrustReveal(trust);
 
       const boxes = await trust.locator('li').evaluateAll((els) =>
         els.map((el) => {
@@ -121,6 +145,7 @@ test.describe('Phase 07 — Brand Story, Customer Trust & Lifestyle Gallery', ()
       await p.goto('/');
       const trust = p.getByTestId('brand-experience');
       await trust.scrollIntoViewIfNeeded();
+      await waitForTrustReveal(trust);
       const rows = await trust
         .locator('li')
         .evaluateAll(

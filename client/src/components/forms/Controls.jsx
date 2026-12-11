@@ -34,7 +34,7 @@ export function TextInput({
   );
 }
 
-/** Password input with a show/hide toggle. Demo only: no authentication exists yet. */
+/** Password input with a show/hide toggle. The value is never trimmed, stored or logged. */
 export function PasswordInput(props) {
   const [visible, setVisible] = useState(false);
   return (

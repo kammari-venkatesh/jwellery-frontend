@@ -23,12 +23,24 @@ function parsePositiveInt(raw) {
   return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : null;
 }
 
-function parseAllowedList(searchParams, key, allowlist) {
+const MAX_VALUES_PER_GROUP = 8;
+
+/** Default (illustrative catalogue) validation: the fixed allowlists of `filterMeta`. */
+export function isAllowlistedFilterValue(groupKey, value) {
+  return FILTER_ALLOWLISTS[groupKey]?.has(value) ?? false;
+}
+
+function parseAllowedList(searchParams, key, groupKey, isAllowed) {
   const values = [];
   for (const raw of searchParams.getAll(key)) {
     for (const part of raw.split(',')) {
       const clean = part.trim().toLowerCase();
-      if (clean && allowlist.has(clean) && !values.includes(clean)) {
+      if (
+        clean &&
+        values.length < MAX_VALUES_PER_GROUP &&
+        isAllowed(groupKey, clean) &&
+        !values.includes(clean)
+      ) {
         values.push(clean);
       }
     }
@@ -36,8 +48,15 @@ function parseAllowedList(searchParams, key, allowlist) {
   return values;
 }
 
-/** Parses and sanitizes URLSearchParams into validated catalogue query state. */
-export function parseCatalogueSearchParams(searchParams, { defaultSort = 'featured' } = {}) {
+/**
+ * Parses and sanitizes URLSearchParams into validated catalogue query state. `isAllowed`
+ * validates filter values: the illustrative allowlists by default, a value pattern for the live
+ * catalogue (whose values come from the API's facets).
+ */
+export function parseCatalogueSearchParams(
+  searchParams,
+  { defaultSort = 'featured', isAllowed = isAllowlistedFilterValue } = {},
+) {
   const params =
     searchParams instanceof URLSearchParams
       ? searchParams
@@ -45,13 +64,13 @@ export function parseCatalogueSearchParams(searchParams, { defaultSort = 'featur
 
   const filters = {
     ...EMPTY_FILTERS,
-    categories: parseAllowedList(params, 'category', FILTER_ALLOWLISTS.categories),
-    subcategories: parseAllowedList(params, 'sub', FILTER_ALLOWLISTS.subcategories),
-    metals: parseAllowedList(params, 'metal', FILTER_ALLOWLISTS.metals),
-    gemstones: parseAllowedList(params, 'gem', FILTER_ALLOWLISTS.gemstones),
-    collections: parseAllowedList(params, 'col', FILTER_ALLOWLISTS.collections),
-    occasions: parseAllowedList(params, 'occ', FILTER_ALLOWLISTS.occasions),
-    availability: parseAllowedList(params, 'avail', FILTER_ALLOWLISTS.availability),
+    categories: parseAllowedList(params, 'category', 'categories', isAllowed),
+    subcategories: parseAllowedList(params, 'sub', 'subcategories', isAllowed),
+    metals: parseAllowedList(params, 'metal', 'metals', isAllowed),
+    gemstones: parseAllowedList(params, 'gem', 'gemstones', isAllowed),
+    collections: parseAllowedList(params, 'col', 'collections', isAllowed),
+    occasions: parseAllowedList(params, 'occ', 'occasions', isAllowed),
+    availability: parseAllowedList(params, 'avail', 'availability', isAllowed),
     minPrice: parsePositiveInt(params.get('minPrice')),
     maxPrice: parsePositiveInt(params.get('maxPrice')),
   };

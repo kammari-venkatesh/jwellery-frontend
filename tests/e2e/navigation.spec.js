@@ -241,8 +241,12 @@ test.describe('desktop mega menu', () => {
     await expect(page.getByTestId('product-listing-page')).toBeVisible();
     await expect(page.getByTestId('mega-menu-earrings')).toHaveCount(0);
 
+    // Phase 13: client-care pages are real supporting pages (no "Coming soon" placeholders).
     await page.goto('/care');
-    await expect(page.getByText('Coming soon')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Quality, Materials & Care' }),
+    ).toBeVisible();
+    await expect(page.getByText('Coming soon')).toHaveCount(0);
   });
 });
 

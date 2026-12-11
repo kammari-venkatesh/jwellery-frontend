@@ -16,6 +16,7 @@ import heroSlideCampaign from '../assets/images/hero-slide-01-desktop.webp';
 import celebrationsCampaign from '../assets/occasions/occasion-celebrations.webp';
 import everydayCampaign from '../assets/occasions/occasion-everyday.webp';
 import weddingCampaign from '../assets/occasions/occasion-wedding.webp';
+import { isLiveCatalogue } from '../services/catalogue/source.js';
 
 export const CATEGORY_SUBCATEGORIES = Object.freeze({
   rings: Object.freeze([
@@ -304,9 +305,13 @@ export function resolveListingContext({ routeType, category, subcategory, slug, 
   if (routeType === 'bestsellers') {
     return {
       mode: 'bestsellers',
-      eyebrow: 'Most Loved Edits',
+      // Live catalogue: `view=bestsellers` is an editorial ranking (`rankingSource: 'editorial'`),
+      // not sales data, so the copy makes no popularity claim.
+      eyebrow: isLiveCatalogue ? 'The Editor’s Edit' : 'Most Loved Edits',
       heading: 'Forever Favourites.',
-      description: 'Highlighted demonstration pieces from our curated signature selection.',
+      description: isLiveCatalogue
+        ? 'Pieces selected and ordered by our editors.'
+        : 'Highlighted demonstration pieces from our curated signature selection.',
       media: {
         src: bestsellersCampaign,
         alt: 'Model wearing signature solitaire and diamond necklace',

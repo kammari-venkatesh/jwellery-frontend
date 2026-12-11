@@ -1,0 +1,344 @@
+.page {
+  padding-block: var(--space-6) var(--section-space-compact);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: var(--font-size-eyebrow);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-champagne-text);
+}
+
+.lede {
+  margin: 0;
+  max-inline-size: var(--measure);
+  font-size: var(--font-size-body-lg, 1.125rem);
+  line-height: var(--line-height-body);
+  color: var(--color-text-secondary);
+}
+
+/* Editorial: centred display header, generous imagery. */
+.editorialHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  max-inline-size: 48rem;
+  margin: var(--space-12) auto var(--space-10);
+  text-align: center;
+}
+
+.editorialTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-h1);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-heading);
+}
+
+.editorialIntro {
+  margin: 0;
+  max-inline-size: 36rem;
+  font-size: var(--font-size-body-lg, 1.125rem);
+  line-height: var(--line-height-body);
+  color: var(--color-text-secondary);
+}
+
+.editorialBody {
+  max-inline-size: var(--measure);
+  margin: var(--space-12) auto 0;
+}
+
+.editorialLinks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-block-start: var(--space-10);
+}
+
+.storyFigure {
+  margin: 0 auto;
+  max-inline-size: 36rem;
+}
+
+.storyImage {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  background: var(--color-background-secondary);
+}
+
+.lookbook {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--grid-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 1024px) {
+  .lookbook {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.lookbookItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.lookbookItem img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  background: var(--color-background-secondary);
+}
+
+.lookbookCaption {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--font-size-h4);
+}
+
+.lookbookMeta {
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Support and policy: reading column + side navigation. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-10);
+  margin-block-start: var(--space-8);
+}
+
+@media (min-width: 1024px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    gap: var(--space-16);
+    align-items: start;
+  }
+
+  .sideNav {
+    position: sticky;
+    top: calc(var(--sticky-offset, 6rem) + var(--space-6));
+  }
+}
+
+.mainColumn {
+  min-inline-size: 0;
+  max-inline-size: 46rem;
+}
+
+.supportHeader,
+.policyHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-block-end: var(--space-8);
+}
+
+.supportTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-h2);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-heading);
+}
+
+/* Policy: plainer, document-like — body face title, status box, numbered sections. */
+.policyHeader {
+  padding-block-end: var(--space-6);
+  border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+}
+
+.policyTitle {
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-h3);
+  line-height: var(--line-height-heading);
+}
+
+.status {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width-hairline) solid var(--color-border-subtle);
+  background: var(--color-surface);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-body);
+}
+
+.prose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sectionHeading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-h4);
+  line-height: var(--line-height-heading);
+}
+
+.page[data-kind='policy'] .sectionHeading {
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-body-lg, 1.125rem);
+}
+
+.sectionNumber {
+  margin-inline-end: var(--space-2);
+  color: var(--color-text-secondary);
+}
+
+.paragraph {
+  margin: 0;
+  max-inline-size: var(--measure);
+  line-height: var(--line-height-body);
+}
+
+.paragraph a,
+.topics a {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  max-inline-size: var(--measure);
+  line-height: var(--line-height-body);
+}
+
+.topics {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  line-height: var(--line-height-body);
+}
+
+.sideNav {
+  padding-block-start: var(--space-2);
+  border-block-start: var(--border-width-hairline) solid var(--color-border-subtle);
+}
+
+@media (min-width: 1024px) {
+  .sideNav {
+    padding: 0 0 0 var(--space-6);
+    border-block-start: 0;
+    border-inline-start: var(--border-width-hairline) solid var(--color-border-subtle);
+  }
+}
+
+.sideNavTitle {
+  margin: var(--space-2) 0;
+  font-size: var(--font-size-eyebrow);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.sideNav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sideNavLink {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--touch-target);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  text-decoration: none;
+}
+
+.sideNavLink:hover {
+  color: var(--color-text-primary);
+}
+
+.sideNavLink[aria-current='page'] {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.faq {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.faqGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sizeGuide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-small);
+}
+
+.table th,
+.table td {
+  padding: var(--space-3);
+  border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+  text-align: start;
+  vertical-align: top;
+}
+
+.table thead th {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.contactForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-block-start: var(--space-4);
+}

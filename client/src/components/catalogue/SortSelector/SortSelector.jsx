@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
-import { SORT_OPTIONS } from '../../../services/catalogue';
+import { LIVE_SORT_OPTIONS, SORT_OPTIONS } from '../../../services/catalogue/filterMeta.js';
+import { isLiveCatalogue } from '../../../services/catalogue/source.js';
 import { Select } from '../../forms';
 
 import styles from '../catalogue.module.css';
@@ -18,7 +19,7 @@ export default function SortSelector({ value, onChange }) {
         <Select
           id={selectId}
           value={value}
-          options={SORT_OPTIONS}
+          options={isLiveCatalogue ? LIVE_SORT_OPTIONS : SORT_OPTIONS}
           onChange={(event) => onChange?.(event.target.value)}
         />
       </div>

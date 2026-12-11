@@ -1,0 +1,96 @@
+.page {
+  padding-block: var(--space-6) var(--section-space-compact);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-5);
+  margin-block: var(--space-8) var(--space-6);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  font-size: clamp(2rem, 1.5rem + 1.8vw, 3.25rem);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-heading);
+}
+
+.count {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+  outline: none;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-10);
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+    gap: var(--space-12);
+    align-items: start;
+  }
+
+  .summaryColumn {
+    position: sticky;
+    top: calc(var(--sticky-offset, 6rem) + var(--space-6));
+  }
+}
+
+.items {
+  min-inline-size: 0;
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: var(--border-width-hairline) solid var(--color-border-subtle);
+}
+
+.continue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch-target);
+  margin-block-start: var(--space-6);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.summaryColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.summaryTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-h4);
+  line-height: var(--line-height-heading);
+}
+
+.checkout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.emptyWrap {
+  max-inline-size: var(--container-narrow);
+  padding-block: var(--space-12) var(--space-8);
+}

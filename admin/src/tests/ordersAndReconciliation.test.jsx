@@ -1,0 +1,347 @@
+import { ERROR_CODES } from '@jewellery/shared/constants';
+import { ApiClientError } from '@jewellery/shared/api';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+
+import { createOrdersAdapter } from '../services/adapters/ordersAdapter.js';
+
+import { renderRoute } from './renderWithRouter.jsx';
+
+const ORDER_ID_1 = '11111111-1111-4111-8111-111111111111';
+const ORDER_ID_2 = '22222222-2222-4222-8222-222222222222';
+
+function makeOrderSummary(overrides = {}) {
+  return {
+    id: ORDER_ID_1,
+    placedAt: '2026-12-11T04:10:00.000Z',
+    orderState: 'awaiting_payment',
+    paymentState: 'pending',
+    fulfilmentState: 'unfulfilled',
+    refundState: 'none',
+    totals: {
+      merchandiseSubtotalPaise: 450000,
+      shippingPaise: 15000,
+      taxPaise: 5000,
+      discountPaise: 0,
+      payablePaise: 470000,
+      currency: 'INR',
+    },
+    sandbox: true,
+    reconciliationRequired: false,
+    reservationState: 'held',
+    ...overrides,
+  };
+}
+
+function makeOrderDetail(overrides = {}) {
+  return {
+    ...makeOrderSummary(),
+    lines: [
+      {
+        productId: 'prod-1',
+        variantId: 'var-1',
+        quantity: 2,
+        productName: 'Aurelia Solitaire Ring',
+        slug: 'aurelia-solitaire-ring',
+        sku: 'AYR-R01-YG-12',
+        options: { finish: 'gold-tone', size: '12' },
+        image: { url: 'https://cdn.ayra.test/ring.webp', alt: 'Aurelia ring', role: 'primary' },
+        unitPricePaise: 225000,
+        lineSubtotalPaise: 450000,
+      },
+    ],
+    contact: {
+      fullName: 'Confidential Customer Name',
+      email: 'private-shopper@example.test',
+      mobile: '+919876543210',
+    },
+    deliveryAddress: {
+      line1: 'Private Secret Street 42',
+      line2: 'Apt 9',
+      city: 'Pune',
+      state: 'Maharashtra',
+      pinCode: '411001',
+      country: 'IN',
+    },
+    reservation: {
+      id: '33333333-3333-4333-8333-333333333333',
+      state: 'held',
+      expiresAt: '2026-12-11T04:25:00.000Z',
+      changedAt: '2026-12-11T04:10:00.000Z',
+    },
+    paymentProvider: 'sandbox',
+    paymentReference: 'pay-ref-001',
+    reconciliationReason: null,
+    shipment: null,
+    audit: [
+      { event: 'placed', actor: 'customer', at: '2026-12-11T04:10:00.000Z' },
+      { event: 'payment-initiated', actor: 'customer', at: '2026-12-11T04:11:00.000Z' },
+    ],
+    ...overrides,
+  };
+}
+
+describe('Phase 18C orders adapter contract & safety boundary', () => {
+  it('forces live API mode in production, exposes zero mutation methods, and validates UUID queries', async () => {
+    const stubClient = {
+      get: vi.fn(async (url) => {
+        if (url === `/admin/orders/${ORDER_ID_1}`) {
+          return { data: { order: makeOrderDetail() } };
+        }
+        return {
+          data: { items: [makeOrderSummary()] },
+          meta: { page: 1, pageSize: 12, totalItems: 1, totalPages: 1, hasNextPage: false },
+        };
+      }),
+    };
+
+    const adapter = createOrdersAdapter({
+      mode: 'preview',
+      isProduction: true,
+      apiClient: stubClient,
+    });
+    expect(adapter.mode).toBe('api');
+    expect(adapter.isPreview).toBe(false);
+    expect(adapter).not.toHaveProperty('expire');
+    expect(adapter).not.toHaveProperty('reconcile');
+    expect(adapter).not.toHaveProperty('fulfil');
+    expect(adapter).not.toHaveProperty('cancel');
+    expect(adapter).not.toHaveProperty('requestRefund');
+
+    await expect(adapter.listOrders({ id: 'john@example.com' })).rejects.toThrow(
+      /valid exact order UUID/i,
+    );
+    expect(stubClient.get).not.toHaveBeenCalled();
+
+    await adapter.listOrders({
+      id: ORDER_ID_1,
+      orderState: 'awaiting_payment',
+      paymentState: 'pending',
+      fulfilmentState: 'unfulfilled',
+      reservationState: 'held',
+      reconciliationRequired: 'false',
+      page: 2,
+      pageSize: 12,
+    });
+    expect(stubClient.get).toHaveBeenCalledWith(
+      `/admin/orders?page=2&pageSize=12&id=${ORDER_ID_1}&orderState=awaiting_payment&paymentState=pending&fulfilmentState=unfulfilled&reservationState=held&reconciliationRequired=false`,
+      expect.any(Object),
+    );
+
+    const sanitized = await adapter.getOrderDetail(ORDER_ID_1);
+    expect(sanitized.contact).toBeUndefined();
+    expect(sanitized.deliveryAddress).toBeUndefined();
+    expect(sanitized.deliveryRegion).toEqual({ city: 'Pune', state: 'Maharashtra', country: 'IN' });
+  });
+
+  it('handles HTTP 503 unavailable commerce storage cleanly in summary vs non-available modes', async () => {
+    const unavailableClient = {
+      get: vi.fn().mockRejectedValue(
+        new ApiClientError({
+          status: 503,
+          code: ERROR_CODES.SERVICE_UNAVAILABLE,
+          message: 'Commerce write storage is unavailable',
+        }),
+      ),
+    };
+    const api = createOrdersAdapter({
+      mode: 'api',
+      isProduction: true,
+      apiClient: unavailableClient,
+    });
+    const summary = await api.getOrderSummaryCounts();
+    expect(summary.available).toBe(false);
+    expect(summary.totalOrders).toBeNull();
+    await expect(api.listOrders()).rejects.toThrow(/unavailable/i);
+  });
+});
+
+describe('Phase 18C Orders, OrderDetail, Reconciliation & Overview UI', () => {
+  it('distinguishes 503 unavailable storage vs empty queue and renders filtered live orders', async () => {
+    const user = userEvent.setup();
+    const calls = [];
+    const adapter = {
+      mode: 'api',
+      isPreview: false,
+      getOrderSummaryCounts: vi.fn().mockResolvedValue({
+        available: true,
+        totalOrders: 2,
+        awaitingPaymentCount: 1,
+        awaitingFulfilmentCount: 1,
+        reconciliationCount: 1,
+      }),
+      listOrders: vi.fn(async (params) => {
+        calls.push(params);
+        if (params.orderState === 'cancelled') {
+          return {
+            items: [],
+            meta: { page: 1, pageSize: 12, totalItems: 0, totalPages: 1, hasNextPage: false },
+          };
+        }
+        return {
+          items: [
+            makeOrderSummary(),
+            makeOrderSummary({
+              id: ORDER_ID_2,
+              orderState: 'confirmed',
+              paymentState: 'reconciliation_required',
+              reservationState: 'committed',
+              reconciliationRequired: true,
+            }),
+          ],
+          meta: { page: 1, pageSize: 12, totalItems: 2, totalPages: 1, hasNextPage: false },
+        };
+      }),
+    };
+
+    renderRoute('/orders', { ordersAdapter: adapter });
+
+    expect(await screen.findByText(ORDER_ID_1)).toBeInTheDocument();
+    expect(screen.getByText(ORDER_ID_2)).toBeInTheDocument();
+    expect(screen.getAllByText('₹4,700').length).toBeGreaterThanOrEqual(2);
+
+    // Filter by cancelled -> empty 200 result
+    await user.selectOptions(screen.getByLabelText('Filter by order state'), 'cancelled');
+    expect(await screen.findByText(/No orders match current filters/i)).toBeInTheDocument();
+    await user.click(screen.getAllByRole('button', { name: 'Clear Filters' })[0]);
+    expect(await screen.findByText(ORDER_ID_1)).toBeInTheDocument();
+
+    // Verify 503 state is distinct from empty 200 queue
+    renderRoute('/orders', {
+      ordersAdapter: {
+        getOrderSummaryCounts: vi.fn().mockResolvedValue({ available: false }),
+        listOrders: vi.fn().mockRejectedValue(
+          new ApiClientError({
+            status: 503,
+            code: ERROR_CODES.SERVICE_UNAVAILABLE,
+            message: 'Commerce storage index migration required',
+          }),
+        ),
+      },
+    });
+    expect(
+      await screen.findByText(/Transactional Commerce Storage Unavailable \(HTTP 503\)/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/No recorded orders yet/i)).not.toBeInTheDocument();
+  });
+
+  it('renders immutable snapshots, INR totals (preserving nulls), reservation, audit, and zero PII/mutations on OrderDetail', async () => {
+    const adapter = {
+      getOrderDetail: vi.fn().mockResolvedValue({
+        id: ORDER_ID_2,
+        placedAt: '2026-12-11T04:10:00.000Z',
+        orderState: 'expired',
+        paymentState: 'reconciliation_required',
+        fulfilmentState: 'unfulfilled',
+        refundState: 'requested',
+        totals: {
+          merchandiseSubtotalPaise: 450000,
+          shippingPaise: null,
+          taxPaise: null,
+          discountPaise: null,
+          payablePaise: null,
+          currency: 'INR',
+        },
+        sandbox: true,
+        lines: makeOrderDetail().lines,
+        shipment: null,
+        deliveryRegion: { city: 'Pune', state: 'Maharashtra', country: 'IN' },
+        reservation: {
+          id: '33333333-3333-4333-8333-333333333333',
+          state: 'released',
+          expiresAt: '2026-12-11T04:25:00.000Z',
+          changedAt: '2026-12-11T04:26:00.000Z',
+        },
+        paymentProvider: 'sandbox',
+        paymentReference: 'pay-ref-002',
+        reconciliationRequired: true,
+        reconciliationReason: 'payment-after-reservation',
+        audit: [
+          { event: 'placed', actor: 'customer', at: '2026-12-11T04:10:00.000Z' },
+          {
+            event: 'payment-after-reservation',
+            actor: 'provider:sandbox',
+            at: '2026-12-11T04:27:00.000Z',
+          },
+        ],
+      }),
+    };
+
+    renderRoute(`/orders/${ORDER_ID_2}`, { ordersAdapter: adapter });
+
+    expect(await screen.findByText('Aurelia Solitaire Ring')).toBeInTheDocument();
+    expect(screen.getByText('₹2,250')).toBeInTheDocument();
+    expect(screen.getAllByText('₹4,500').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Unavailable / Pending').length).toBeGreaterThanOrEqual(4);
+    expect(screen.getAllByText(/payment-after-reservation/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/no funds have been returned/i)).toBeInTheDocument();
+
+    // Zero customer PII exposed and zero commercial mutation controls
+    expect(screen.queryByText(/private-shopper@example\.test/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Private Secret Street/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Mark as paid|Cancel Order|Issue Refund|Ship Order/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('monitors reconciliation queue strictly with reconciliationRequired=true', async () => {
+    const listOrders = vi.fn().mockResolvedValue({
+      items: [
+        makeOrderSummary({
+          id: ORDER_ID_2,
+          paymentState: 'reconciliation_required',
+          reconciliationRequired: true,
+        }),
+      ],
+      meta: { page: 1, pageSize: 12, totalItems: 1, totalPages: 1, hasNextPage: false },
+    });
+
+    renderRoute('/orders/reconciliation', { ordersAdapter: { listOrders } });
+
+    expect(await screen.findByText(ORDER_ID_2)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(listOrders).toHaveBeenCalledWith(
+        expect.objectContaining({ reconciliationRequired: 'true' }),
+        expect.any(Object),
+      );
+    });
+    expect(screen.getByText(/payment-amount-or-currency-mismatch/i)).toBeInTheDocument();
+  });
+
+  it('displays live order counts on OverviewPage when transactional storage is prepared', async () => {
+    const catalogueAdapter = {
+      mode: 'api',
+      isPreview: false,
+      getDashboardSummary: vi.fn().mockResolvedValue({
+        isPreview: false,
+        totalProducts: 2,
+        activeProducts: 2,
+        draftProducts: 0,
+        archivedProducts: 0,
+        verifiedSpecsCount: null,
+        totalVariants: 3,
+        lowStockVariantsCount: 0,
+        outOfStockOrMissingCount: 0,
+        categoriesCount: 1,
+        collectionsCount: 1,
+        attentionProducts: [],
+        recentActivity: [],
+      }),
+    };
+    const ordersAdapter = {
+      getOrderSummaryCounts: vi.fn().mockResolvedValue({
+        available: true,
+        totalOrders: 14,
+        awaitingPaymentCount: 3,
+        awaitingFulfilmentCount: 5,
+        reconciliationCount: 2,
+      }),
+    };
+
+    renderRoute('/', { catalogueAdapter, ordersAdapter });
+
+    expect(await screen.findByText('14')).toBeInTheDocument();
+    expect(screen.getByText(/3 awaiting payment · 2 recon/i)).toBeInTheDocument();
+  });
+});

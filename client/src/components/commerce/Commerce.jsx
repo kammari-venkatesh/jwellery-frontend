@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ArrowRight, Heart, Minus, Plus } from 'lucide-react';
+import { ArrowRight, Heart, ImageOff, Minus, Plus } from 'lucide-react';
+import { Link, useInRouterContext } from 'react-router';
 
 import { formatPrice } from '../../utils/formatPrice.js';
 import { Skeleton } from '../feedback/States/States.jsx';
@@ -24,13 +25,23 @@ export function ProductImage({
       data-show-secondary={showSecondary && Boolean(secondary)}
       style={{ '--ratio': ratio }}
     >
-      <img
-        className={styles.primary}
-        src={primary.src}
-        alt={primary.alt}
-        loading={priority ? 'eager' : 'lazy'}
-        decoding="async"
-      />
+      {primary ? (
+        <img
+          className={styles.primary}
+          src={primary.src}
+          alt={primary.alt}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+      ) : (
+        <span
+          className={styles.mediaPlaceholder}
+          role="img"
+          aria-label="Photography in preparation"
+        >
+          <Icon icon={ImageOff} size={24} />
+        </span>
+      )}
       {secondary && (
         // Decorative duplicate view: the primary alt already describes the product.
         <img
@@ -46,10 +57,11 @@ export function ProductImage({
 }
 
 /** INR price in Inter. Sale prices expose both values to assistive technology in words. */
-export function ProductPrice({ amount, compareAt, size = 'md', note }) {
+export function ProductPrice({ amount, compareAt, size = 'md', note, from = false }) {
   const onSale = Number.isInteger(compareAt) && compareAt > amount;
   return (
     <p className={styles.price} data-size={size} style={{ margin: 0 }}>
+      {from && <span>From </span>}
       {onSale ? (
         <>
           <span className="visually-hidden">Sale price</span>
@@ -100,14 +112,17 @@ export function QuantitySelector({
   min = 1,
   max = 10,
   label = 'Quantity',
+  itemName,
   disabled = false,
 }) {
+  // With several steppers on one page (bag lines), `itemName` keeps each button's name unique.
+  const suffix = itemName ? ` of ${itemName}` : '';
   const clamp = (next) => Math.min(max, Math.max(min, next));
   return (
     <div className={styles.quantity} role="group" aria-label={label}>
       <IconButton
         icon={Minus}
-        label="Decrease quantity"
+        label={`Decrease quantity${suffix}`}
         size="md"
         disabled={disabled || value <= min}
         onClick={() => onChange(clamp(value - 1))}
@@ -128,7 +143,7 @@ export function QuantitySelector({
       />
       <IconButton
         icon={Plus}
-        label="Increase quantity"
+        label={`Increase quantity${suffix}`}
         size="md"
         disabled={disabled || value >= max}
         onClick={() => onChange(clamp(value + 1))}
@@ -198,6 +213,28 @@ export function SizeSelector({ legend = 'Ring size', name = 'size', options, val
         </span>
       )}
     />
+  );
+}
+
+/**
+ * Card title link. In-app paths (`/…`) render a router <Link> — a real <a href>, so new-tab,
+ * middle-click and keyboard behaviour stay native, but a plain click navigates client-side
+ * without a document reload. Outside a router (isolated unit renders) or for external/hash
+ * targets it falls back to a plain <a>.
+ */
+function CardLink({ href, className, children }) {
+  const inRouter = useInRouterContext();
+  if (inRouter && typeof href === 'string' && href.startsWith('/') && !href.startsWith('//')) {
+    return (
+      <Link className={className} to={href}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <a className={className} href={href}>
+      {children}
+    </a>
   );
 }
 
@@ -280,15 +317,16 @@ export function ProductCard({
       <div className={styles.cardBody}>
         {product.category && <p className={styles.cardCategory}>{product.category}</p>}
         <H className={styles.cardTitle}>
-          <a className={styles.cardLink} href={targetHref}>
+          <CardLink className={styles.cardLink} href={targetHref}>
             {product.name}
-          </a>
+          </CardLink>
         </H>
         {product.material && <p className={styles.cardMeta}>{product.material}</p>}
         <div className={styles.cardPriceRow}>
           <ProductPrice
             amount={product.price}
             compareAt={showCompareAt ? product.compareAtPrice : null}
+            from={Number.isInteger(product.priceTo) && product.priceTo > product.price}
             size="sm"
           />
           {product.variantNote && <span className={styles.cardVariant}>{product.variantNote}</span>}

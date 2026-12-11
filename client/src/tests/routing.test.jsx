@@ -75,20 +75,20 @@ describe('customer routing', () => {
     expect(document.title).toMatch(/^Solitaire Rings · /);
   });
 
-  it('deferred content and product detail pages still show an honest preview screen', () => {
+  it('client-care routes render the Phase 13 supporting pages (no placeholders)', async () => {
     renderRoute('/care');
 
-    const page = screen.getByTestId('preview-page');
+    const page = await screen.findByTestId('content-page');
     expect(within(page).getByRole('heading', { level: 1, name: /Quality/ })).toBeVisible();
-    expect(within(page).getByText('Coming soon')).toBeVisible();
+    expect(screen.queryByText('Coming soon')).not.toBeInTheDocument();
   });
 
-  it('account, wishlist and bag destinations do not simulate sign-in or a basket', () => {
-    renderRoute('/account');
-    expect(
-      screen.getByText('Customer accounts and sign-in are not available yet.'),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  it('the account area requires a restored session and redirects guests to sign in', async () => {
+    const { router } = renderRoute('/account/profile');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sign In' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/account/sign-in');
+    expect(router.state.location.search).toBe('?returnTo=%2Faccount%2Fprofile');
+    expect(screen.queryByRole('textbox', { name: /Full name/ })).not.toBeInTheDocument();
   });
 
   it('keeps the design system outside the storefront chrome', async () => {

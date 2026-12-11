@@ -31,3 +31,16 @@
   text-transform: uppercase;
   text-underline-offset: 0.35em;
 }
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3) var(--space-6);
+}
+
+.links .link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-target);
+}

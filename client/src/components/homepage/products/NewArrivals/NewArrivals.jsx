@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 import { newArrivalsConfig } from '../../../../config/homepageProducts.js';
+import { useHomepageShelf } from '../../../../hooks/useHomepageShelf.js';
 import { Container } from '../../../layout';
 import { useInView, useReducedMotion } from '../../../motion';
 import ProductCarousel from '../ProductCarousel/ProductCarousel.jsx';
@@ -26,7 +27,11 @@ export default function NewArrivals({
     disabled: reduced,
   });
 
-  const { id, eyebrow, heading, supporting, action, products } = config;
+  const { id, eyebrow, heading, supporting, action } = config;
+  const shelf = useHomepageShelf(config);
+  const { products } = shelf;
+  // Live catalogue: no new arrivals (or no answer) means no section, never invented pieces.
+  if (shelf.status === 'empty' || shelf.status === 'error') return null;
 
   return (
     <section

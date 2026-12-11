@@ -30,12 +30,17 @@ describe('header structure', () => {
 
   it('exposes utility links with accessible names and no fake counts', () => {
     renderRoute('/');
-    for (const name of ['Account', 'Wishlist', 'Bag']) {
+    for (const name of ['Account', 'Wishlist']) {
       expect(screen.getAllByRole('link', { name })[0]).toHaveAttribute(
         'href',
         `/${name.toLowerCase()}`,
       );
     }
+    // The bag control opens the shared bag drawer (Phase 11).
+    expect(screen.getAllByRole('button', { name: 'Bag' })[0]).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    );
     expect(desktopHeader().queryByText(/^\d+$/)).not.toBeInTheDocument();
   });
 
@@ -260,9 +265,13 @@ describe('search overlay', () => {
     const { dialog } = await openSearch(user);
     await user.type(within(dialog).getByRole('searchbox'), 'bracelet');
     await user.click(within(dialog).getByRole('link', { name: /Riviera Tennis Bracelet/ }));
-    expect(router.state.location.pathname).toBe('/products/demo-bracelet-01');
+    // The product page is a lazy route: navigation commits once its chunk has loaded.
+    await waitFor(() => expect(router.state.location.pathname).toBe('/products/demo-bracelet-01'));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(screen.getByText(/illustrative samples/)).toBeInTheDocument();
+    // Phase 10: the result opens the real product detail page (lazy route chunk).
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Riviera Tennis Bracelet' }),
+    ).toBeInTheDocument();
   });
 });
 

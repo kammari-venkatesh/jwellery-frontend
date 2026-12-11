@@ -10,6 +10,7 @@ import styles from '../catalogue.module.css';
 export default function FilterSidebar({
   open,
   facetGroups,
+  busy = false,
   minPrice,
   maxPrice,
   onToggleOption,
@@ -21,6 +22,7 @@ export default function FilterSidebar({
       className={styles.sidebarColumn}
       aria-label="Filter jewellery"
       hidden={!open}
+      aria-busy={busy || undefined}
       data-testid="filter-sidebar"
     >
       <div className={styles.sidebarPanel}>

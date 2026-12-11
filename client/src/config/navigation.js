@@ -230,7 +230,7 @@ export const searchSuggestions = [
   'Necklaces',
 ];
 
-/** Every configured destination with a readable label, for PreviewPage titles and search. */
+/** Every configured destination with a readable label, for page titles and search. */
 export function listDestinations() {
   const seen = new Map();
   const add = (label, to) => {

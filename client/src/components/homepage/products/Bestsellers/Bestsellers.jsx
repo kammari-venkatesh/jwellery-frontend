@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 import { bestsellersConfig } from '../../../../config/homepageProducts.js';
+import { useHomepageShelf } from '../../../../hooks/useHomepageShelf.js';
 import { Container } from '../../../layout';
 import { useInView, useReducedMotion } from '../../../motion';
 import EditorialProductFeature from '../EditorialProductFeature/EditorialProductFeature.jsx';
@@ -26,7 +27,12 @@ export default function Bestsellers({
     disabled: reduced,
   });
 
-  const { id, eyebrow, heading, supporting, action, campaign, products } = config;
+  const { id, eyebrow, heading, supporting, action, campaign } = config;
+  const shelf = useHomepageShelf(config);
+  const { products } = shelf;
+  // Live catalogue: without a configured editorial ranking the section is omitted (no sales
+  // figures exist, and none are implied).
+  if (shelf.status === 'empty' || shelf.status === 'error') return null;
 
   return (
     <section

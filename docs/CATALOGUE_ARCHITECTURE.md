@@ -56,7 +56,8 @@ Catalogue querying lives in pure, framework-agnostic ESM modules:
 
 ### Persistent Shared Wishlist (`wishlistStore.js` & `WishlistContext.jsx`)
 
-- Stored via [wishlistStore.js](file:///Users/venkatesh/Jwellery/frontend/client/src/state/wishlistStore.js) under `localStorage['ayra:wishlist']` with legacy `storefront:wishlist` hydration and cross-tab `storage` listener support.
+- **Phase 11:** now `localStorage['ayra:wishlist:v2']` (versioned, cross-tab, migrated from the session key below); see `BAG_WISHLIST_ARCHITECTURE.md`.
+- Previously stored by [WishlistContext.jsx](file:///Users/venkatesh/Jwellery/frontend/client/src/state/WishlistContext.jsx) under `sessionStorage['storefront:wishlist:v1']` (per tab; survives refresh). _Corrected in Phase 10: an earlier version of this note described a `localStorage['ayra:wishlist']` key with cross-tab sync, which the code does not implement._
 - Provided globally through [WishlistContext.jsx](file:///Users/venkatesh/Jwellery/frontend/client/src/state/WishlistContext.jsx) inside [StorefrontLayout.jsx](file:///Users/venkatesh/Jwellery/frontend/client/src/layouts/StorefrontLayout/StorefrontLayout.jsx) so toggling a heart on `HomePage`, `/shop/*`, or `/search` updates every surface synchronously.
 
 ### Sticky Header & Toolbar Alignment
@@ -106,5 +107,5 @@ Interactive desktop facet toggle + URL commit + chip bar render (`Yellow Gold` o
 
 ## 6. Future Integration Handoff (Phases 10 & 16)
 
-1. **Phase 10 (`/products/:id`):** Existing `ProductCard` and `ProductQuickView` links already resolve cleanly to `/products/demo-*`. Replace `catalogue.js` mock routes while keeping `WishlistContext` and URL state untouched.
+1. **Phase 10 (`/products/:slug`) — implemented (READY_FOR_REVIEW):** the existing `/products/demo-*` links now open the shared product detail page. `catalogue.js` is unchanged; variants, gallery roles and photography status live in `data/mock/productDetails.js` and `services/product/`. See [PRODUCT_DETAIL_ARCHITECTURE.md](PRODUCT_DETAIL_ARCHITECTURE.md).
 2. **Phase 16 (Catalog API):** Swap `listAllCatalogueProducts()` inside [catalogueService.js](file:///Users/venkatesh/Jwellery/frontend/client/src/services/catalogue/catalogueService.js) and `useCatalogueDiscovery.js` for paginated server queries while preserving `parseCatalogueSearchParams` and `serializeCatalogueSearchParams` URL contracts verbatim.

@@ -22,7 +22,8 @@ export function Backdrop({ onClick }) {
  * Accessible modal layer shared by Modal, Dialog and Drawer.
  * - role=dialog (or alertdialog) + aria-modal + aria-labelledby/aria-describedby
  *   (`ariaLabel` names the dialog instead when the visible title is not a good name)
- * - placement: center · end · start · bottom · top (full-width sheet from the top edge)
+ * - placement: center · end · start · bottom · top (full-width sheet from the top edge) ·
+ *   fullscreen (whole viewport, fade only; product image viewer)
  * - focus moves in (initialFocusRef or first focusable), is trapped, and is restored on close
  * - everything outside the layer is `inert`; body scroll is locked (reference-counted)
  * - Escape and backdrop click close it (each can be disabled), topmost layer only

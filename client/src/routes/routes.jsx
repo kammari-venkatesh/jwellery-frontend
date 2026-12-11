@@ -4,7 +4,7 @@ import RootLayout from '../layouts/RootLayout';
 import StorefrontLayout from '../layouts/StorefrontLayout';
 import HomePage from '../pages/HomePage';
 import NotFoundPage from '../pages/NotFoundPage';
-import PreviewPage from '../pages/PreviewPage';
+import ProductDetailSkeleton from '../pages/ProductDetailPage/ProductDetailSkeleton.jsx';
 import ProductListingPage from '../pages/ProductListingPage';
 
 /**
@@ -51,25 +51,122 @@ export const CATALOGUE_DISCOVERY_ROUTES = [
 ];
 
 /**
- * Temporary destinations for navigation links whose pages arrive in Phases 10–13 (PDP, Account,
- * Wishlist, Bag, Content/Legal pages). Each renders PreviewPage honestly.
+ * Phase 10 product detail page: one shared page per catalogue slug, split into its own chunk so
+ * the homepage and listings do not download it. The sized skeleton covers a direct first visit;
+ * in-app navigation keeps the current page until the chunk arrives. Deeper paths under
+ * /products fall through to the not-found page.
  */
-export const PREVIEW_PATHS = [
-  'products/*',
+export const PRODUCT_DETAIL_ROUTE = {
+  path: 'products/:slug',
+  hydrateFallbackElement: <ProductDetailSkeleton />,
+  lazy: async () => ({ Component: (await import('../pages/ProductDetailPage')).default }),
+};
+
+/** Fallback while a lazy commerce/content page loads on a direct first visit. */
+/**
+ * Reserves a viewport of height while a lazy page loads on a direct visit, so the footer never
+ * jumps when the page replaces the fallback (CLS).
+ */
+const pageFallback = (
+  <div
+    style={{
+      minBlockSize: '100svh',
+      display: 'grid',
+      justifyItems: 'center',
+      alignContent: 'start',
+      paddingBlock: 'var(--space-16)',
+    }}
+  >
+    <InlineLoader label="Loading page" />
+  </div>
+);
+
+function lazyPage(path, load) {
+  return {
+    path,
+    hydrateFallbackElement: pageFallback,
+    lazy: async () => ({ Component: (await load()).default }),
+  };
+}
+
+/**
+ * Phase 11 commerce pages, each its own chunk (the homepage bundle does not carry them). The bag
+ * drawer is a separate lazy chunk opened from the header.
+ */
+export const COMMERCE_ROUTES = [
+  lazyPage('bag', () => import('../pages/BagPage')),
+  lazyPage('wishlist', () => import('../pages/WishlistPage')),
+  lazyPage('checkout', () => import('../pages/CheckoutPage')),
+];
+
+/**
+ * Account area and auth screens: one lazy chunk (`pages/account`). Phase 12 UI, connected to the
+ * Phase 15 API in Phase 19A (`/account/verify-email` added for the email verification link).
+ */
+function accountPage(path, exportName, extra = {}) {
+  return {
+    path,
+    hydrateFallbackElement: pageFallback,
+    lazy: async () => ({ Component: (await import('../pages/account'))[exportName] }),
+    ...extra,
+  };
+}
+
+export const ACCOUNT_ROUTES = [
+  accountPage('account', 'AccountLayout', {
+    children: [
+      {
+        index: true,
+        lazy: async () => ({ Component: (await import('../pages/account')).AccountOverview }),
+      },
+      {
+        path: 'profile',
+        lazy: async () => ({ Component: (await import('../pages/account')).ProfileSection }),
+      },
+      {
+        path: 'addresses',
+        lazy: async () => ({ Component: (await import('../pages/account')).AddressesSection }),
+      },
+      {
+        path: 'orders',
+        lazy: async () => ({ Component: (await import('../pages/account')).OrdersSection }),
+      },
+      {
+        path: 'orders/:orderId',
+        lazy: async () => ({ Component: (await import('../pages/account')).OrderDetailSection }),
+      },
+    ],
+  }),
+  accountPage('account/sign-in', 'SignInPage'),
+  accountPage('account/register', 'RegisterPage'),
+  accountPage('account/forgot-password', 'ForgotPasswordPage'),
+  accountPage('account/reset-password', 'ResetPasswordPage'),
+  accountPage('account/verify-email', 'VerifyEmailPage'),
+];
+
+/**
+ * Phase 13 supporting pages: canonical client-care, brand and policy routes, one lazy chunk
+ * (`pages/content`, content from `config/supportingPages.js`).
+ */
+export const SUPPORTING_PATHS = [
   'story',
-  'care',
-  'shipping-info',
-  'payment-info',
-  'assistance',
   'lookbook',
+  'assistance',
+  'faq',
+  'shipping-info',
+  'returns',
+  'payment-info',
+  'care',
+  'size-guide',
   'privacy',
   'terms',
   'cookies',
   'accessibility',
-  'account',
-  'wishlist',
-  'bag',
 ];
+
+export const SUPPORTING_ROUTES = SUPPORTING_PATHS.map((path) =>
+  lazyPage(path, () => import('../pages/content')),
+);
 
 export const routes = [
   {
@@ -81,7 +178,10 @@ export const routes = [
         children: [
           { index: true, element: <HomePage /> },
           ...CATALOGUE_DISCOVERY_ROUTES,
-          ...PREVIEW_PATHS.map((path) => ({ path, element: <PreviewPage /> })),
+          PRODUCT_DETAIL_ROUTE,
+          ...COMMERCE_ROUTES,
+          ...ACCOUNT_ROUTES,
+          ...SUPPORTING_ROUTES,
           { path: '*', element: <NotFoundPage /> },
         ],
       },

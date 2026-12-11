@@ -1,0 +1,324 @@
+/* Shared operational UI patterns matching Round 2 Champagne & Ivory design tokens. */
+.panel {
+  min-width: 0;
+  max-width: 100%;
+  background-color: var(--color-white);
+  border: var(--border-width-hairline) solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  margin-block-end: 1.125rem;
+}
+
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 1rem;
+  border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+}
+
+.panelTitle {
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.panelBody {
+  padding: 1rem;
+}
+
+.btn,
+.btnSecondary,
+.btnDanger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  padding: 0 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-medium);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn {
+  border: var(--border-width-hairline) solid var(--color-charcoal);
+  background-color: var(--color-charcoal);
+  color: var(--color-ivory);
+}
+
+.btnSecondary {
+  border: var(--border-width-hairline) solid var(--color-border-control);
+  background-color: var(--color-white);
+  color: var(--color-charcoal);
+}
+
+.btnDanger {
+  border: var(--border-width-hairline) solid var(--color-error);
+  background-color: var(--color-error);
+  color: var(--color-white);
+}
+
+.btnSm {
+  min-height: 1.9rem;
+  padding: 0 0.6rem;
+  font-size: 0.75rem;
+}
+
+.btn:disabled,
+.btnSecondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn:focus-visible,
+.btnSecondary:focus-visible,
+.btnDanger:focus-visible,
+.input:focus-visible,
+.select:focus-visible,
+.textarea:focus-visible,
+.tabBtn:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.filterBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.input,
+.select,
+.textarea {
+  background-color: var(--color-white);
+  border: var(--border-width-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.6rem;
+  font-size: 0.8125rem;
+  min-height: 2.25rem;
+  color: var(--color-charcoal);
+}
+
+.input[type='search'] {
+  min-inline-size: min(100%, 16rem);
+}
+
+.textarea {
+  min-height: 5.5rem;
+  inline-size: 100%;
+  resize: vertical;
+}
+
+.inputError {
+  border-color: var(--color-error);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.field label {
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.req {
+  color: var(--color-error);
+}
+
+.hint {
+  font-size: 0.7rem;
+  color: var(--color-text-secondary);
+}
+
+.fieldError {
+  font-size: 0.72rem;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-error);
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.split2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(260px, 1fr);
+  gap: 1.125rem;
+  align-items: start;
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background-color: var(--color-white);
+  border: var(--border-width-hairline) solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  margin-block-end: 1.125rem;
+}
+
+.stripItem {
+  padding: 0.85rem 1rem;
+  border-inline-end: var(--border-width-hairline) solid var(--color-border-subtle);
+}
+
+.stripItem:last-child {
+  border-inline-end: 0;
+}
+
+.stripLabel {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-secondary);
+}
+
+.stripValue {
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  margin-block-start: 0.2rem;
+}
+
+.stripNote {
+  font-size: 0.7rem;
+  color: var(--color-champagne-text);
+  margin-block-start: 0.15rem;
+}
+
+.tableWrap {
+  inline-size: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table th {
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  background-color: #fcfbf8;
+  padding: 0.55rem 0.75rem;
+  border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 0.55rem 0.75rem;
+  border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+  vertical-align: middle;
+  font-size: 0.8125rem;
+}
+
+.table tbody tr:hover {
+  background-color: rgb(233 223 208 / 25%);
+}
+
+.itemCell {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.thumb {
+  width: 2.35rem;
+  height: 3.1rem;
+  border: var(--border-width-hairline) solid var(--color-border-subtle);
+  background-color: var(--color-sand);
+  color: var(--color-champagne-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  flex-shrink: 0;
+}
+
+.subtext {
+  font-size: 0.72rem;
+  color: var(--color-text-secondary);
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.15rem;
+  border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+  margin-block-end: 1rem;
+  overflow-x: auto;
+}
+
+.tabBtn {
+  padding: 0.55rem 0.9rem;
+  border: 0;
+  border-block-end: 2px solid transparent;
+  background-color: transparent;
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tabBtnActive {
+  color: var(--color-charcoal);
+  border-block-end-color: var(--color-charcoal);
+  font-weight: var(--font-weight-semibold);
+}
+
+.split2 > * {
+  min-width: 0;
+}
+
+.stoneRow {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr auto;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+@media (max-width: 639px) {
+  .stoneRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1199px) {
+  .split2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1023px) {
+  .strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .grid2,
+  .strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

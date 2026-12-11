@@ -1,8 +1,25 @@
 import { API_BASE_PATH } from '@jewellery/shared/constants';
 
-/** Centralised, read-only view of public build-time configuration. */
-export const env = Object.freeze({
-  appName: import.meta.env.VITE_APP_NAME || 'Jewellery Admin',
-  apiBaseUrl: import.meta.env.VITE_API_BASE_URL || API_BASE_PATH,
-  isDevelopment: import.meta.env.DEV,
-});
+/**
+ * Resolves public build-time admin configuration.
+ *
+ * Preview mode is compiled strictly for non-production environments: whenever `isProduction` is
+ * true, `dataMode` locks to `'api'` and `allowDevPreview` locks to `false` regardless of env flags.
+ */
+export function resolveAdminEnv(metaEnv = import.meta.env) {
+  const isProduction = Boolean(metaEnv?.PROD);
+  const isDevelopment = Boolean(metaEnv?.DEV) && !isProduction;
+  const requestedMode = metaEnv?.VITE_ADMIN_DATA_MODE === 'api' ? 'api' : 'preview';
+  const dataMode = isProduction ? 'api' : requestedMode;
+
+  return Object.freeze({
+    appName: metaEnv?.VITE_APP_NAME || 'Ayra Operations Admin',
+    apiBaseUrl: metaEnv?.VITE_API_BASE_URL || API_BASE_PATH,
+    isDevelopment,
+    isProduction,
+    dataMode,
+    allowDevPreview: isDevelopment && dataMode === 'preview',
+  });
+}
+
+export const env = resolveAdminEnv();

@@ -82,3 +82,13 @@ export const FILTER_ALLOWLISTS = Object.freeze({
 });
 
 export const PAGE_SIZE = 12;
+
+/**
+ * Live catalogue sort labels. The API's `bestselling` order is an editorial ranking
+ * (`meta.rankingSource: 'editorial'`), not sales data, so it is not called "Bestselling".
+ */
+export const LIVE_SORT_OPTIONS = Object.freeze(
+  SORT_OPTIONS.map((option) =>
+    option.value === 'bestselling' ? { ...option, label: 'Editor’s Selection' } : option,
+  ),
+);

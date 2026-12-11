@@ -29,33 +29,41 @@ export const popularCategories = primaryNavigation
   .filter((item) => item.menu && item.to.startsWith('/shop/'))
   .map(({ id, label, to }) => ({ id, label, to }));
 
-export const suggestedProducts = mockProducts.slice(0, 4).map((product) => ({
-  id: product.id,
-  name: product.name,
-  material: product.material,
-  category: product.category,
-  price: product.price,
-  image: product.images[0].src,
-  available: product.available,
-  to: product.href ?? `/products/${product.id}`,
-}));
+/** Overlay row for a storefront product view model (illustrative or live). */
+export function toSearchRow(product) {
+  return {
+    id: product.id,
+    name: product.name,
+    material: product.material ?? null,
+    category: product.category ?? null,
+    price: product.price,
+    from: Number.isInteger(product.priceTo) && product.priceTo > product.price,
+    image: product.images[0]?.src ?? null,
+    available: product.available,
+    to: product.href ?? `/products/${product.slug ?? product.id}`,
+  };
+}
 
+/** Category and collection pages whose names match every query token (navigation config). */
+export function searchLinks(query) {
+  const tokens = tokenize(query);
+  if (tokens.length === 0) return [];
+  return destinations.filter((d) => matchesAllLabel(d.label, tokens));
+}
+
+/** Illustrative catalogue only (development and tests). */
+export function getSuggestedProducts() {
+  return mockProducts.slice(0, 4).map(toSearchRow);
+}
+
+/** Illustrative catalogue only (development and tests): local search over the 24 pieces. */
 export function searchCatalogue(query) {
   const tokens = tokenize(query);
   if (tokens.length === 0) return { products: [], links: [], total: 0 };
 
-  const matchedProducts = searchProducts(mockProducts, query).map((product) => ({
-    id: product.id,
-    name: product.name,
-    material: product.material,
-    category: product.category,
-    price: product.price,
-    image: product.images[0].src,
-    available: product.available,
-    to: product.href ?? `/products/${product.id}`,
-  }));
+  const matchedProducts = searchProducts(mockProducts, query).map(toSearchRow);
 
-  const linkHits = destinations.filter((d) => matchesAllLabel(d.label, tokens));
+  const linkHits = searchLinks(query);
   return {
     products: matchedProducts.slice(0, MAX_RESULTS),
     links: linkHits.slice(0, MAX_RESULTS),

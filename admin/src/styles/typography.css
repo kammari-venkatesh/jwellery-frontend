@@ -1,30 +1,42 @@
-/* Headings use Marcellus (400 only). font-synthesis: none prevents faux bold/italic. */
+/*
+ * Operational headings use Inter 600 for rapid scanning in dense tables and editors.
+ * Marcellus (400 only) is applied selectively via `.brandWordmark` / `[data-brand-mark]` for AYRA identity.
+ */
 h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-display);
-  font-weight: var(--font-weight-regular);
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-heading);
-  letter-spacing: var(--letter-spacing-display);
-  font-synthesis: none;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: var(--font-size-h1);
+  font-size: 1.375rem;
 }
 
 h2 {
-  font-size: var(--font-size-h2);
+  font-size: 0.9375rem;
 }
 
 h3 {
-  font-size: var(--font-size-h3);
+  font-size: 0.875rem;
 }
 
 h4 {
-  font-size: var(--font-size-h4);
+  font-size: 0.8125rem;
+}
+
+[data-brand-mark] {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  font-synthesis: none;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 p {

@@ -2,6 +2,8 @@ import { useState } from 'react';
 
 import { primaryNavigation } from '../../../config/navigation.js';
 import { useMediaQuery } from '../../../hooks/useMediaQuery.js';
+import { useBagDrawer } from '../../../state/bagDrawer.js';
+import { useOptionalBag } from '../../../state/bagStore.js';
 import BrandWordmark from '../BrandWordmark/BrandWordmark.jsx';
 import DesktopNavigation from '../DesktopNavigation/DesktopNavigation.jsx';
 import { MenuTrigger, SearchTrigger, UtilityLinks } from '../HeaderActions/HeaderActions.jsx';
@@ -28,6 +30,10 @@ export default function SiteHeader({ compact = false }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
+  // Real bag count only (shared bag state); no count renders while the bag is empty.
+  const bagCount = useOptionalBag()?.count ?? 0;
+  const counts = { bag: bagCount };
+  const openBag = useBagDrawer()?.openBag;
 
   // The drawer belongs to the mobile layout: close it if the viewport grows past it.
   const [wasDesktop, setWasDesktop] = useState(isDesktop);
@@ -48,7 +54,7 @@ export default function SiteHeader({ compact = false }) {
               <BrandWordmark size="lg" className={styles.wordmark} />
             </div>
             <div className={styles.end}>
-              <UtilityLinks />
+              <UtilityLinks counts={counts} onOpenBag={openBag} />
             </div>
           </div>
           <DesktopNavigation items={primaryNavigation} />
@@ -63,7 +69,7 @@ export default function SiteHeader({ compact = false }) {
             <BrandWordmark size="md" />
           </div>
           <div className={styles.end}>
-            <UtilityLinks ids={['wishlist', 'bag']} />
+            <UtilityLinks ids={['wishlist', 'bag']} counts={counts} onOpenBag={openBag} />
           </div>
         </div>
 

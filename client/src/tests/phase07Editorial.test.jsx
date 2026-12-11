@@ -1,14 +1,10 @@
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter, useRoutes } from 'react-router';
+import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
 import { BrandExperience, BrandStory, LifestyleGallery } from '../components/homepage';
 import { MotionProvider } from '../components/motion';
 import { routes } from '../routes/routes.jsx';
-
-function RouteHost() {
-  return useRoutes(routes);
-}
 
 const UNVERIFIED_CLAIM_PATTERN =
   /hallmark|gia|igi|certified diamond|free shipping|free returns|lifetime warranty|24\/7|founded in|artisan|since 19|since 20|@ayra|followers|customer review/i;
@@ -73,23 +69,23 @@ describe('Phase 07 — Brand Story, Customer Trust & Lifestyle Gallery', () => {
     expect(screen.queryByRole('banner')).toBeNull();
   });
 
-  it('resolves Phase 07 story, trust and lookbook routes cleanly via PreviewPage', () => {
+  it('resolves Phase 07 story, trust and lookbook routes to the Phase 13 pages', async () => {
     for (const [path, heading] of [
-      ['/story', /Our Brand Story/i],
+      ['/story', /Beauty in Every Detail\./i],
       ['/care', /Quality, Materials & Care/i],
       ['/shipping-info', /Delivery & Packaging/i],
       ['/payment-info', /Shopping & Payments/i],
       ['/assistance', /Personal Assistance/i],
       ['/lookbook', /Style Edit & Lookbook/i],
     ]) {
+      // Data router, as in production (the storefront layout mounts ScrollRestoration).
+      const router = createMemoryRouter(routes, { initialEntries: [path] });
       const { unmount } = render(
-        <MemoryRouter initialEntries={[path]}>
-          <MotionProvider>
-            <RouteHost />
-          </MotionProvider>
-        </MemoryRouter>,
+        <MotionProvider>
+          <RouterProvider router={router} />
+        </MotionProvider>,
       );
-      expect(screen.getByRole('heading', { level: 1, name: heading })).toBeTruthy();
+      expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeTruthy();
       unmount();
     }
   });

@@ -1,15 +1,234 @@
-import { Outlet } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  Boxes,
+  FolderTree,
+  Gem,
+  Image,
+  LayoutDashboard,
+  Layers,
+  LogOut,
+  Menu,
+  Package,
+  Plus,
+  Settings,
+  Users,
+  X,
+} from 'lucide-react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 
-/** Admin shell. Sidebar and authenticated chrome arrive in the admin dashboard phase. */
+import { adminBrand } from '../../config/brand.js';
+import { useAuth } from '../../hooks/useAuth.js';
+import { useCatalogueAdapter } from '../../hooks/useCatalogueAdapter.js';
+
+import styles from './AdminLayout.module.css';
+
+const NAV_GROUPS = [
+  {
+    label: 'Operations',
+    items: [
+      { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
+      { to: '/orders', label: 'Orders', icon: Package, end: true, badge: 'Read-Only' },
+      { to: '/orders/reconciliation', label: 'Reconciliation', icon: AlertTriangle },
+      { to: '/catalog/inventory', label: 'Inventory', icon: Boxes },
+    ],
+  },
+  {
+    label: 'Catalogue (Phase 14)',
+    items: [
+      { to: '/catalog/products', label: 'Products', icon: Gem },
+      { to: '/catalog/categories', label: 'Categories', icon: FolderTree },
+      { to: '/catalog/collections', label: 'Collections', icon: Layers },
+      { to: '/media', label: 'Media Library', icon: Image },
+    ],
+  },
+  {
+    label: 'Client & House',
+    items: [
+      { to: '/customers', label: 'Customers', icon: Users, badge: 'Phase 17' },
+      { to: '/settings', label: 'Settings', icon: Settings },
+    ],
+  },
+];
+
+function resolveBreadcrumb(pathname) {
+  if (pathname === '/') return 'Admin / Overview';
+  if (pathname.startsWith('/catalog/products/new')) return 'Admin / Products / New Draft';
+  if (pathname.endsWith('/variants')) return 'Admin / Products / Variant Matrix';
+  if (pathname.startsWith('/catalog/products/')) return 'Admin / Products / Editor';
+  if (pathname.startsWith('/catalog/products')) return 'Admin / Products';
+  if (pathname.startsWith('/catalog/categories')) return 'Admin / Categories';
+  if (pathname.startsWith('/catalog/collections')) return 'Admin / Collections';
+  if (pathname.startsWith('/catalog/inventory')) return 'Admin / Inventory';
+  if (pathname.startsWith('/media')) return 'Admin / Media Library';
+  if (pathname.startsWith('/orders/reconciliation')) return 'Admin / Orders / Reconciliation';
+  if (pathname.startsWith('/orders/')) return 'Admin / Orders / Detail';
+  if (pathname.startsWith('/orders')) return 'Admin / Orders';
+  if (pathname.startsWith('/customers')) return 'Admin / Customers';
+  if (pathname.startsWith('/settings')) return 'Admin / Settings';
+  return 'Admin';
+}
+
 export default function AdminLayout() {
+  const { pathname } = useLocation();
+  const [drawerOpenPath, setDrawerOpenPath] = useState(null);
+  const drawerOpen = drawerOpenPath === pathname;
+  const menuBtnRef = useRef(null);
+  const closeBtnRef = useRef(null);
+  const setDrawerOpen = (open) => {
+    setDrawerOpenPath(open ? pathname : null);
+    if (!open) {
+      window.setTimeout(() => menuBtnRef.current?.focus(), 0);
+    }
+  };
+  const { administrator, logout } = useAuth();
+  const adapter = useCatalogueAdapter();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!drawerOpen) return undefined;
+    const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 0);
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setDrawerOpenPath(null);
+        window.setTimeout(() => menuBtnRef.current?.focus(), 0);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [drawerOpen]);
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login', { replace: true });
+  };
+
   return (
-    <>
+    <div className={styles.shell}>
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
-      <main id="main-content" tabIndex={-1}>
-        <Outlet />
-      </main>
-    </>
+
+      {drawerOpen ? (
+        <div
+          className={styles.drawerBackdrop}
+          onClick={() => setDrawerOpen(false)}
+          aria-hidden="true"
+        />
+      ) : null}
+
+      <aside
+        className={`${styles.rail} ${drawerOpen ? styles.railOpen : ''}`}
+        aria-label="Admin primary navigation"
+      >
+        <div className={styles.brandHeader}>
+          <div>
+            <div className={styles.wordmark} data-brand-mark="">
+              {adminBrand.wordmark}
+            </div>
+            <div className={styles.descriptor}>{adminBrand.descriptor}</div>
+          </div>
+          <button
+            ref={closeBtnRef}
+            type="button"
+            className={styles.drawerCloseBtn}
+            onClick={() => setDrawerOpen(false)}
+            aria-label="Close navigation menu"
+          >
+            <X size={16} strokeWidth={1.5} aria-hidden="true" />
+          </button>
+        </div>
+
+        <nav className={styles.nav} aria-label="Workspace sections">
+          {NAV_GROUPS.map((group) => (
+            <div key={group.label} className={styles.navGroup}>
+              <div className={styles.navGroupLabel}>{group.label}</div>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.end}
+                    className={({ isActive }) =>
+                      `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`
+                    }
+                  >
+                    <span className={styles.navLinkInner}>
+                      <Icon size={15} strokeWidth={1.5} aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </span>
+                    {item.badge ? <span className={styles.navBadge}>{item.badge}</span> : null}
+                  </NavLink>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        <div className={styles.railFooter}>
+          <strong>{adapter.isPreview ? 'Dev Preview Adapter' : 'API Adapter Mode'}</strong>
+          <p className={styles.railFooterNote}>
+            {adapter.isPreview
+              ? 'Local sample fixtures only. Zero live MongoDB persistence.'
+              : 'Connected to /api/v1 boundary. Mock fallback disabled.'}
+          </p>
+        </div>
+      </aside>
+
+      <div className={styles.workspace}>
+        <header className={styles.topbar}>
+          <div className={styles.topbarLeft}>
+            <button
+              ref={menuBtnRef}
+              type="button"
+              className={styles.menuBtn}
+              onClick={() => setDrawerOpen(true)}
+              aria-expanded={drawerOpen}
+              aria-label="Open navigation menu"
+            >
+              <Menu size={16} strokeWidth={1.5} aria-hidden="true" />
+              <span>Menu</span>
+            </button>
+            <span className={styles.breadcrumb}>{resolveBreadcrumb(pathname)}</span>
+          </div>
+
+          <div className={styles.topbarRight}>
+            <span className={adapter.isPreview ? styles.modePillPreview : styles.modePillApi}>
+              {adapter.isPreview ? 'Dev Preview · Non-Connected' : 'Production API Boundary'}
+            </span>
+
+            <Link to="/catalog/products/new" className={styles.quickCreateBtn}>
+              <Plus size={14} strokeWidth={1.5} aria-hidden="true" />
+              <span>New Product</span>
+            </Link>
+
+            {administrator ? (
+              <div className={styles.accountCluster}>
+                <span className={styles.accountLabel} title={administrator.email}>
+                  {administrator.fullName}
+                </span>
+                <button
+                  type="button"
+                  className={styles.logoutBtn}
+                  onClick={handleLogout}
+                  aria-label="Sign out"
+                >
+                  <LogOut size={14} strokeWidth={1.5} aria-hidden="true" />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            ) : null}
+          </div>
+        </header>
+
+        <main id="main-content" className={styles.content} tabIndex={-1}>
+          <Outlet />
+        </main>
+      </div>
+    </div>
   );
 }

@@ -1,0 +1,217 @@
+.page {
+  min-block-size: 100vh;
+  background-color: var(--color-ivory);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+  gap: 1rem;
+}
+
+.previewPanel {
+  width: 100%;
+  max-width: 44rem;
+  background-color: var(--color-white);
+  border: var(--border-width-hairline) solid var(--color-border-subtle);
+  border-inline-start: 3px solid var(--color-warning);
+  border-radius: var(--radius-sm);
+  padding: 0.9rem 1rem;
+  display: grid;
+  gap: 0.7rem;
+  font-size: 0.8125rem;
+}
+
+.previewRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.previewHint {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  margin-block-start: 0.15rem;
+}
+
+.previewBtn {
+  min-height: 2.25rem;
+  padding: 0 0.85rem;
+  background-color: var(--color-charcoal);
+  color: var(--color-ivory);
+  border: var(--border-width-hairline) solid var(--color-charcoal);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.simRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding-block-start: 0.55rem;
+  border-block-start: var(--border-width-hairline) solid var(--color-border-subtle);
+}
+
+.simLabel {
+  font-size: 0.72rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+}
+
+.simBtn {
+  min-height: 1.75rem;
+  padding: 0 0.55rem;
+  border: var(--border-width-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.card {
+  width: 100%;
+  max-width: 26.5rem;
+  background-color: var(--color-white);
+  border: var(--border-width-hairline) solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 1.875rem;
+}
+
+.brandLockup {
+  text-align: center;
+  margin-block-end: 1.25rem;
+}
+
+.wordmark {
+  font-size: 1.75rem;
+  letter-spacing: 0.24em;
+  line-height: 1.1;
+  color: var(--color-charcoal);
+}
+
+.descriptor {
+  font-size: 0.625rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-champagne-text);
+  margin-block-start: 0.3rem;
+}
+
+.form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.field label {
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.passwordWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input {
+  width: 100%;
+  min-height: 2.35rem;
+  padding: 0.4rem 0.65rem;
+  border: var(--border-width-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
+  font-size: 0.84375rem;
+}
+
+.passwordWrap .input {
+  padding-inline-end: 2.5rem;
+}
+
+.togglePwBtn {
+  position: absolute;
+  right: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  min-height: 2rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.hint {
+  font-size: 0.7rem;
+  color: var(--color-text-secondary);
+}
+
+.submitBtn,
+.secondaryBtn {
+  width: 100%;
+  min-height: 2.4rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.submitBtn {
+  border: var(--border-width-hairline) solid var(--color-charcoal);
+  background-color: var(--color-charcoal);
+  color: var(--color-ivory);
+}
+
+.secondaryBtn {
+  border: var(--border-width-hairline) solid var(--color-border-control);
+  background-color: var(--color-white);
+  color: var(--color-charcoal);
+}
+
+.formFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-block-start: 0.25rem;
+}
+
+.linkBtn {
+  border: 0;
+  background: transparent;
+  padding: 0.2rem 0;
+  font-size: 0.75rem;
+  text-decoration: underline;
+  color: var(--color-charcoal);
+  cursor: pointer;
+}
+
+.policyNote {
+  font-size: 0.7rem;
+  color: var(--color-text-secondary);
+}
+
+.recoveryCopy {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.input:focus-visible,
+.submitBtn:focus-visible,
+.secondaryBtn:focus-visible,
+.togglePwBtn:focus-visible,
+.linkBtn:focus-visible,
+.previewBtn:focus-visible,
+.simBtn:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 2px;
+}

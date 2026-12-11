@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { matchRoutes, MemoryRouter, useRoutes } from 'react-router';
+import { createMemoryRouter, matchRoutes, MemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { NewsletterSection } from '../components/homepage';
@@ -8,10 +8,6 @@ import { SiteFooter } from '../components/layout';
 import { MotionProvider } from '../components/motion';
 import { footerConfig } from '../config/footer.js';
 import { routes } from '../routes/routes.jsx';
-
-function RouteHost() {
-  return useRoutes(routes);
-}
 
 describe('Phase 08 — Newsletter, Editorial Footer & Wordmark', () => {
   afterEach(() => {
@@ -100,7 +96,7 @@ describe('Phase 08 — Newsletter, Editorial Footer & Wordmark', () => {
     expect(collectionsBtn.getAttribute('aria-expanded')).toBe('true');
   });
 
-  it('resolves every configured footer navigation and legal link cleanly via PreviewPage', () => {
+  it('resolves every configured footer navigation and legal link to a real page', async () => {
     const allLinks = [...footerConfig.columns.flatMap((c) => c.links), ...footerConfig.legalLinks];
     for (const { to } of allLinks) {
       const matches = matchRoutes(routes, to);
@@ -115,14 +111,14 @@ describe('Phase 08 — Newsletter, Editorial Footer & Wordmark', () => {
       ['/cookies', /Cookie Preferences/i],
       ['/accessibility', /Accessibility Statement/i],
     ]) {
+      // Data router, as in production (the storefront layout mounts ScrollRestoration).
+      const router = createMemoryRouter(routes, { initialEntries: [path] });
       const { unmount } = render(
-        <MemoryRouter initialEntries={[path]}>
-          <MotionProvider>
-            <RouteHost />
-          </MotionProvider>
-        </MemoryRouter>,
+        <MotionProvider>
+          <RouterProvider router={router} />
+        </MotionProvider>,
       );
-      expect(screen.getByRole('heading', { level: 1, name: heading })).toBeTruthy();
+      expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeTruthy();
       unmount();
     }
   });

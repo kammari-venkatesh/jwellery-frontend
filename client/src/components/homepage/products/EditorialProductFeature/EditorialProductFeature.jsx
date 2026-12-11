@@ -59,6 +59,7 @@ export default function EditorialProductFeature({
           <li key={product.id} className={styles.productItem} style={{ '--feature-index': index }}>
             <ProductCard
               product={product}
+              loading={Boolean(product.placeholder)}
               wishlisted={isWishlisted?.(product.id)}
               onWishlistChange={(next) => onWishlistToggle?.(product.id, next)}
               onQuickView={onQuickView}

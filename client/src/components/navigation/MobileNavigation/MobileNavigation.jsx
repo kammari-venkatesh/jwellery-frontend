@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 
 import { brand } from '../../../config/brand.js';
 import { utilityNavigation } from '../../../config/navigation.js';
+import { AUTH_STATUS, useOptionalAuth } from '../../../state/authStore.js';
 import Drawer from '../../overlays/Drawer.jsx';
 import Icon from '../../ui/Icon.jsx';
 
@@ -60,6 +61,7 @@ function Group({ item, index, onNavigate }) {
  */
 export default function MobileNavigation({ open, onClose, items }) {
   const featured = items.find((item) => item.menu)?.menu.features.at(-1);
+  const signedIn = useOptionalAuth()?.status === AUTH_STATUS.SIGNED_IN;
   return (
     <Drawer
       open={open}
@@ -91,7 +93,14 @@ export default function MobileNavigation({ open, onClose, items }) {
       <ul className={styles.utilities} style={{ '--i': items.length }}>
         {utilityNavigation.map((utility) => (
           <li key={utility.id}>
-            <Link to={utility.to} className={styles.utility} onClick={onClose}>
+            <Link
+              to={utility.to}
+              className={styles.utility}
+              onClick={onClose}
+              aria-label={
+                utility.id === 'account' && signedIn ? `${utility.label}, signed in` : undefined
+              }
+            >
               <Icon icon={UTILITY_ICONS[utility.id]} size={18} />
               {utility.label}
             </Link>

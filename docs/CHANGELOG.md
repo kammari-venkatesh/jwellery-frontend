@@ -2,6 +2,90 @@
 
 All notable changes to this project. Format based on Keep a Changelog.
 
+## [Unreleased] — Phases 11–13 verification and backend contract handover (2026-12-11)
+
+### Added
+
+- `docs/AUTHENTICATION_FRONTEND_CONTRACT.md` (Phase 15 handover) and
+  `docs/FRONTEND_BACKEND_CONTRACT_RECONCILIATION.md` (mapping to the Phase 14 backend drafts).
+
+### Changed
+
+- `tests/e2e/phase10.navigation.spec.js`: the back-navigation test waits for the scroll position
+  to settle before recording it (race fix; exact restoration assertion unchanged).
+- Docs: `PHASE_TRACKER.md` (verification entry, Phase 14 READY_FOR_REVIEW per Codex),
+  `ARCHITECTURE.md` (brand line, Phase 14 models, contract links, Vite command lock),
+  `CHECKOUT_ACCOUNT_ARCHITECTURE.md` §8 (superseded-path note, table fix).
+
+## [Unreleased] — Phase 13 supporting pages (2026-12-11) — READY_FOR_REVIEW
+
+### Added
+
+- Supporting pages on the canonical routes (`/story`, `/lookbook`, `/assistance`, `/shipping-info`, `/payment-info`, `/care`, `/privacy`, `/terms`, `/cookies`, `/accessibility`) plus `/faq`, `/returns`, `/size-guide`; editorial, support and policy layouts; `docs/SUPPORTING_PAGES_ARCHITECTURE.md`; Phase 13 unit, browser (link crawl) and capture tests.
+
+### Changed
+
+- PreviewPage is no longer routed. Size-guide instructions moved to `data/sizeGuides.js` (shared). Not-found page offers Home, Shop and Personal Assistance. Story h1 is now "Beauty in Every Detail." (Phase 07 tests updated). Lazy routes no longer shift the footer on direct visits (main min-height, viewport-height fallback).
+
+## [Unreleased] — Phase 12 checkout and account UI (2026-12-11) — READY_FOR_REVIEW
+
+### Added
+
+- Lazy `/checkout` with four steps, guards, local validation, error summary and honest not-connected payment and ordering; no personal data persisted, logged or sent.
+- Lazy account area (`/account`, `/account/profile`, `/account/addresses`, `/account/orders`) and auth screens (`/account/sign-in`, `/account/register`, `/account/forgot-password`, `/account/reset-password`); `services/account` boundary that never simulates success.
+- `services/checkout`, `components/checkout`, `hooks/useFormFields.js`, `docs/CHECKOUT_ACCOUNT_ARCHITECTURE.md`, Phase 12 unit, browser and capture tests.
+
+## [Unreleased] — Phase 11 wishlist and bag (2026-12-11) — READY_FOR_REVIEW
+
+### Added
+
+- Bag drawer (lazy; header bag control is now a button that opens it; "View bag" after adding on the PDP and wishlist), `/bag` page and `/wishlist` page (lazy routes; removed from the preview placeholders).
+- `services/bag` (catalogue resolution, availability checks, quick-add variants), `state/storage.js`, `components/bag/*`.
+- `docs/BAG_WISHLIST_ARCHITECTURE.md`, `tests/e2e/phase11.spec.js`, `tests/e2e/phase11.capture.spec.js`, `client/src/tests/phase11Bag.test.jsx`.
+
+### Changed
+
+- Bag and wishlist persist to versioned localStorage (`ayra:bag:v2`, `ayra:wishlist:v2`), migrating the Phase 10 session keys once; cross-tab sync; quantity changes never remove a line.
+- Phase 10 bag-store unit tests moved to the Phase 11 suite; header bag assertions use the button role.
+
+## [Unreleased] — Phase 10 stabilization (2026-12-11) — READY_FOR_REVIEW
+
+### Changed
+
+- **Product navigation without reloads:** ProductCard's title link renders a React Router `<Link>` inside a router (still a real `<a href>`; plain `<a>` outside one). Covers homepage, listing, search, related and recently viewed cards; search results and Quick View already used router links.
+- **Scroll restoration:** `StorefrontLayout` mounts `ScrollRestoration` (top on PUSH, restored on back/forward); the PDP's own scroll-to-top effect removed.
+- **Material attributes:** `materialSpecFor()` / `productMaterialSpecs` add separate, unverified `baseMaterial`, `finish`, `plating`, `decorativeStones` fields on every product detail; the PDP labels the listed material line "Illustrative specification". Catalogue text, IDs and slugs unchanged.
+- **Tests:** `phase07.spec.js` trust layout waits for real reveal completion; `phase10.spec.js:35` accepts the documented `?variant=` URL; Phase 07/08 route unit tests use a data router (as production does); new `tests/e2e/phase10.navigation.spec.js` and unit tests for card links, bag guards, corrupted bag storage and material attributes.
+
+### Verification
+
+- Unit 216 passed. Full Playwright 291 passed / 201 skipped / 0 failed (492). phase07 ×10: 80 passed; trust test ×30: 30 passed. Builds, ESLint, Prettier clean. Hero checksums unchanged. Main entry 499.67 KB / 151.64 KB gzip (+3.43 KB); PDP chunk 41.64 KB.
+
+## [Unreleased] — Phase 10: product detail page (2026-12-11) — READY_FOR_REVIEW
+
+### Added
+
+- **Shared product detail page** at `/products/:slug` (`pages/ProductDetailPage/`, lazy route chunk with a sized skeleton): breadcrumbs from catalogue relationships, gallery (scroll-snap swipe, thumbnails, arrows, keyboard, failure handling, honest illustrative captions), accessible fullscreen viewer with true-resolution zoom only, Marcellus name, variant-aware INR price, metal swatches, size/length/finish chips with inline validation, size guide (honest preview, no invented chart), Add to Bag + Save, assistance link, five accordions, mobile sticky purchase bar, "Complete the Look." related pieces, recently viewed, product not-found recovery page, product metadata (title, description, canonical prep).
+- **Product services** (`services/product/`): slug lookup, pure variant resolution/pricing/availability, deterministic related selection, sessionStorage recently viewed (IDs only).
+- **Demonstration variant data** (`data/mock/productDetails.js`): stable variant IDs, demonstration SKUs, integer-paise prices, availability and image refs for all 24 products; `catalogue.js` unchanged.
+- **Minimal shared bag** (`state/bagStore.js`, `state/BagContext.jsx`) mounted in `StorefrontLayout`; header bag count via the existing `UtilityLinks` count badge.
+- **Overlay placement `fullscreen`** (additive) for the image viewer.
+- **Docs & tests:** `docs/PRODUCT_DETAIL_ARCHITECTURE.md`; `client/src/tests/phase10Product.test.jsx`; `tests/e2e/phase10.spec.js`; `tests/e2e/phase10.capture.spec.js` (`artifacts/phase10/`, `CAPTURE=1`).
+
+### Changed
+
+- `products/*` no longer renders the preview page; PreviewPage's product branch removed.
+- Search-overlay unit test now expects the real product page (lazy route: awaits the location change).
+- CATALOGUE_ARCHITECTURE.md / DESIGN_SYSTEM.md: wishlist storage corrected to `sessionStorage` `storefront:wishlist:v1`.
+
+### Bundle
+
+- Main JS 492.41 → 496.24 KB (gzip 149.27 → 150.58); PDP chunk 41.18 KB (13.09 gzip) + 18.76 KB CSS. Listing-route split measured (−37.58 KB raw / −10.07 KB gzip) and deferred.
+
+### Verification
+
+- Unit 208 passed (baseline 184). Phase 10 spec 30 passed / 12 skipped. Full browser regression 286 passed / 184 skipped / 1 failed (`phase07.spec.js:86`, homepage reveal timing; passes on re-run). axe 0 violations. Hero checksums unchanged.
+
 ## [Unreleased] — Phase 09: product listing, category pages, filtering, sorting & search (2026-12-10) — READY_FOR_REVIEW
 
 ### Added

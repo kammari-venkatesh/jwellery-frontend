@@ -1,0 +1,286 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { useAccountResource } from '../hooks/useAccountResource.js';
+import { commerceApi as defaultCommerceApi } from '../services/commerce/commerceApi.js';
+import {
+  applyBagAcknowledgements,
+  bagMergePayload,
+  describeMerge,
+} from '../services/commerce/guestMerge.js';
+
+import { AUTH_STATUS, useOptionalAuth } from './authStore.js';
+import {
+  addLine,
+  BAG_STORAGE_KEY,
+  BagContext,
+  countItems,
+  isValidIdentity,
+  isValidQuantity,
+  LEGACY_BAG_STORAGE_KEY,
+  MAX_LINE_QUANTITY,
+  parseStoredBag,
+  removeLine,
+  serializeBag,
+  setLineQuantity,
+} from './bagStore.js';
+import { readWithMigration, writeStored } from './storage.js';
+import { useAccountMerge } from './useAccountMerge.js';
+
+function readInitialLines() {
+  const { raw } = readWithMigration(BAG_STORAGE_KEY, {
+    key: LEGACY_BAG_STORAGE_KEY,
+    kind: 'sessionStorage',
+  });
+  return parseStoredBag(raw);
+}
+
+const toLine = ({ productId, variantId, quantity }) => ({
+  productId,
+  variantId,
+  quantity,
+  options: {},
+  addedAt: 0,
+});
+
+/**
+ * Storefront-wide bag, mounted once in StorefrontLayout. Two sources, never mixed:
+ *
+ * - **Guest** (signed out): the device bag in localStorage (`ayra:bag:v2`) — identity and
+ *   quantity only, validated on read, followed across tabs. Unchanged from Phase 11.
+ * - **Account** (customer signed in): the Phase 17 server bag (`/me/cart`) is the only source
+ *   shown. It lives in memory for the current customer only and is dropped on sign-out, expiry
+ *   or account switch. Mutations are acknowledged by the server before the UI changes
+ *   (no optimistic quantities), queued in order, and stale responses are ignored.
+ *
+ * The guest bag stays on the device while signed in. After a sign-in in this tab it is merged
+ * once with the retry-safe merge contract; only acknowledged quantities leave the device.
+ */
+export function BagProvider({ children, commerceApi = defaultCommerceApi }) {
+  const [lines, setLines] = useState(readInitialLines);
+  // Latest lines, updated synchronously by every mutation so rapid calls never read stale state.
+  const linesRef = useRef(lines);
+  const lastWrittenRef = useRef(null);
+
+  useEffect(() => {
+    const serialized = serializeBag(lines);
+    if (serialized === lastWrittenRef.current) return;
+    lastWrittenRef.current = serialized;
+    writeStored(BAG_STORAGE_KEY, serialized);
+  }, [lines]);
+
+  const commit = useCallback((next) => {
+    if (next === linesRef.current) return false;
+    linesRef.current = next;
+    setLines(next);
+    return true;
+  }, []);
+
+  // Cross-tab updates: another tab changed (or cleared) the bag.
+  useEffect(() => {
+    const onStorage = (event) => {
+      if (event.key !== BAG_STORAGE_KEY && event.key !== null) return;
+      const raw = event.key === null ? null : event.newValue;
+      const next = parseStoredBag(raw);
+      lastWrittenRef.current = raw;
+      linesRef.current = next;
+      setLines(next);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  /* ------------------------------------------------------------------- guest actions */
+
+  const addGuest = useCallback(
+    (item) => {
+      const { lines: next, result } = addLine(linesRef.current, item, Date.now());
+      commit(next);
+      return { ...result, count: countItems(next) };
+    },
+    [commit],
+  );
+  const removeGuest = useCallback(
+    (variantId) => commit(removeLine(linesRef.current, variantId)),
+    [commit],
+  );
+  const updateGuest = useCallback(
+    (variantId, quantity) => commit(setLineQuantity(linesRef.current, variantId, quantity)),
+    [commit],
+  );
+  const clearBag = useCallback(() => commit([]), [commit]);
+
+  /* ----------------------------------------------------------------- account source */
+
+  const auth = useOptionalAuth();
+  const customerId =
+    auth?.status === AUTH_STATUS.SIGNED_IN && typeof auth.customer?.id === 'string'
+      ? auth.customer.id
+      : null;
+  const withSession = auth?.withSession;
+  const call = useCallback(
+    (request) => (withSession ? withSession(request) : request()),
+    [withSession],
+  );
+  const loadCart = useCallback(
+    (options) => call(() => commerceApi.getCart(options)),
+    [call, commerceApi],
+  );
+  const account = useAccountResource(customerId, loadCart);
+  const [busy, setBusy] = useState(() => new Set());
+  const accountRef = useRef(account);
+  useEffect(() => {
+    accountRef.current = account;
+  });
+
+  const track = useCallback(async (variantId, task) => {
+    setBusy((previous) => new Set(previous).add(variantId));
+    try {
+      return await task();
+    } finally {
+      setBusy((previous) => {
+        const next = new Set(previous);
+        next.delete(variantId);
+        return next;
+      });
+    }
+  }, []);
+
+  const serverQuantity = useCallback(
+    (variantId) =>
+      accountRef.current.data?.lines.find((line) => line.variantId === variantId)?.quantity ?? 0,
+    [],
+  );
+  const countOf = useCallback(() => countItems(accountRef.current.data?.lines ?? []), []);
+
+  const addAccount = useCallback(
+    async (item) => {
+      const { productId, variantId, quantity = 1 } = item;
+      if (!isValidIdentity(productId, variantId) || !isValidQuantity(quantity)) {
+        return { status: 'invalid' };
+      }
+      const before = serverQuantity(variantId);
+      if (before >= MAX_LINE_QUANTITY) return { status: 'limit', count: countOf() };
+      const outcome = await track(variantId, () =>
+        accountRef.current.mutate(() =>
+          call(() =>
+            commerceApi.addCartLine({
+              productId,
+              variantId,
+              quantity: Math.min(quantity, MAX_LINE_QUANTITY - before),
+            }),
+          ),
+        ),
+      );
+      if (!outcome.ok) return { status: 'error', error: outcome.error, count: countOf() };
+      const line = outcome.data.lines.find((entry) => entry.variantId === variantId);
+      return {
+        status: before ? 'incremented' : 'added',
+        line: line && toLine(line),
+        count: countItems(outcome.data.lines),
+      };
+    },
+    [call, commerceApi, track, serverQuantity, countOf],
+  );
+
+  const updateAccount = useCallback(
+    async (variantId, quantity) => {
+      if (!isValidQuantity(quantity)) return false;
+      const amount = Math.min(MAX_LINE_QUANTITY, quantity);
+      if (serverQuantity(variantId) === amount) return false;
+      const outcome = await track(variantId, () =>
+        accountRef.current.mutate(() => call(() => commerceApi.setCartQuantity(variantId, amount))),
+      );
+      return outcome.ok ? true : { ok: false, error: outcome.error };
+    },
+    [call, commerceApi, track, serverQuantity],
+  );
+
+  const removeAccount = useCallback(
+    async (variantId) => {
+      const outcome = await track(variantId, () =>
+        accountRef.current.mutate(() => call(() => commerceApi.removeCartLine(variantId))),
+      );
+      return outcome.ok ? true : { ok: false, error: outcome.error };
+    },
+    [call, commerceApi, track],
+  );
+
+  /* ------------------------------------------------------------------- guest merge */
+
+  const merge = useAccountMerge({
+    kind: 'bag',
+    customerId,
+    signInSerial: auth?.signInSerial ?? 0,
+    snapshot: () => bagMergePayload(linesRef.current),
+    send: (payload, key) => call(() => commerceApi.mergeCart(payload, key)),
+    acknowledge: (result, record) => {
+      const { remaining, outcomes } = applyBagAcknowledgements(
+        linesRef.current,
+        record.payload,
+        result.acknowledgements,
+      );
+      commit(remaining);
+      // The acknowledgement's state may be a replay that predates later changes: re-read.
+      accountRef.current.retry();
+      return describeMerge({ bagOutcomes: outcomes });
+    },
+  });
+
+  /* ------------------------------------------------------------------------ value */
+
+  const isAccount = Boolean(customerId);
+  // While the session is being restored it is not yet known whose bag to show: report loading
+  // (never a guest "empty bag" flash for a signed-in customer).
+  const restoring = auth?.status === AUTH_STATUS.UNKNOWN;
+  const value = useMemo(() => {
+    if (!isAccount) {
+      return {
+        mode: 'guest',
+        status: restoring ? 'loading' : 'ready',
+        lines,
+        count: countItems(lines),
+        addItem: addGuest,
+        removeItem: removeGuest,
+        updateQuantity: updateGuest,
+        clearBag,
+        busy,
+        serverCart: null,
+        merge: null,
+      };
+    }
+    const serverLines = account.data?.lines ?? [];
+    return {
+      mode: 'account',
+      status: account.status,
+      error: account.error,
+      retry: account.retry,
+      lines: serverLines.map(toLine),
+      count: countItems(serverLines),
+      serverCart: account.data,
+      addItem: addAccount,
+      removeItem: removeAccount,
+      updateQuantity: updateAccount,
+      // Clearing the account bag is not offered by the storefront design.
+      clearBag: () => false,
+      busy,
+      deviceLineCount: lines.length,
+      merge,
+    };
+  }, [
+    isAccount,
+    restoring,
+    lines,
+    account,
+    addGuest,
+    removeGuest,
+    updateGuest,
+    clearBag,
+    addAccount,
+    removeAccount,
+    updateAccount,
+    busy,
+    merge,
+  ]);
+
+  return <BagContext.Provider value={value}>{children}</BagContext.Provider>;
+}

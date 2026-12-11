@@ -56,9 +56,58 @@ export const test = base.extend({
   ],
 
   mockApi: [
-    async ({ page }, use) => {
+    async ({ page, baseURL }, use) => {
       await page.route('**/api/v1/health', (route) => route.fulfill({ json: HEALTHY }));
       await page.route('**/api/v1/ready', (route) => route.fulfill({ json: READY }));
+      // Phase 19A (client only): the storefront restores the customer session on load. UI suites
+      // start as a signed-out guest (MOCKED). Scoped to the storefront origin so admin requests
+      // are untouched; a test can override it with its own page.route.
+      const clientOrigin = baseURL ? new URL(baseURL).origin : null;
+      await page.route(
+        (url) => url.origin === clientOrigin && url.pathname === '/api/v1/auth/session',
+        (route) => route.fulfill({ json: { success: true, data: { customer: null } } }),
+      );
+      // Phase 19C (client only, MOCKED): a signed-in storefront reads the account bag, wishlist,
+      // addresses and orders. They answer as empty; suites override with their own page.route.
+      const accountEmpty = {
+        '/api/v1/me/cart': {
+          cart: {
+            revision: 0,
+            lines: [],
+            valid: true,
+            merchandiseSubtotalPaise: 0,
+            currency: 'INR',
+            limits: { lineQuantity: 10, lineCount: 50 },
+          },
+        },
+        '/api/v1/me/wishlist': { wishlist: { revision: 0, items: [], limit: 200 } },
+        '/api/v1/me/addresses': { addresses: [], revision: 0 },
+        '/api/v1/me/orders': { items: [] },
+      };
+      await page.route(
+        (url) => url.origin === clientOrigin && Object.hasOwn(accountEmpty, url.pathname),
+        (route) => {
+          const { pathname } = new URL(route.request().url());
+          if (route.request().method() !== 'GET') return route.fallback();
+          return route.fulfill({
+            json: {
+              success: true,
+              data: accountEmpty[pathname],
+              ...(pathname === '/api/v1/me/orders'
+                ? {
+                    meta: {
+                      page: 1,
+                      pageSize: 10,
+                      totalItems: 0,
+                      totalPages: 0,
+                      hasNextPage: false,
+                    },
+                  }
+                : {}),
+            },
+          });
+        },
+      );
       await use();
     },
     { auto: true },

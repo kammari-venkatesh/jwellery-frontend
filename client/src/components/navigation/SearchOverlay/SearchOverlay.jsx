@@ -1,19 +1,16 @@
-import { useId, useMemo, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { ArrowRight, Search, X } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 
 import { searchSuggestions } from '../../../config/navigation.js';
+import { isLiveCatalogue } from '../../../services/catalogue/source.js';
 import { formatPrice } from '../../../utils/formatPrice.js';
 import { OverlayLayer } from '../../overlays/Modal.jsx';
 import Icon from '../../ui/Icon.jsx';
 
-import {
-  highlight,
-  popularCategories,
-  searchCatalogue,
-  suggestedProducts,
-} from './searchCatalogue.js';
+import { highlight, popularCategories } from './searchCatalogue.js';
 import styles from './SearchOverlay.module.css';
+import { useOverlaySearch } from './useOverlaySearch.js';
 
 function Highlighted({ text, query }) {
   return highlight(text, query).map((part, index) =>
@@ -31,16 +28,25 @@ function ProductRow({ product, query, onNavigate }) {
   return (
     <li>
       <Link to={product.to} className={styles.product} onClick={onNavigate} data-result="">
-        <img src={product.image} alt="" width="800" height="1000" className={styles.thumb} />
+        {product.image ? (
+          <img src={product.image} alt="" width="800" height="1000" className={styles.thumb} />
+        ) : (
+          <span className={styles.thumb} aria-hidden="true" />
+        )}
         <span className={styles.productText}>
           <span className={styles.productName}>
             <Highlighted text={product.name} query={query} />
           </span>
           <span className={styles.meta}>
-            <Highlighted text={`${product.category} · ${product.material}`} query={query} />
+            <Highlighted
+              text={[product.category, product.material].filter(Boolean).join(' · ')}
+              query={query}
+            />
           </span>
           <span className={styles.price}>
-            {product.available ? formatPrice(product.price) : 'Currently unavailable'}
+            {product.available
+              ? `${product.from ? 'From ' : ''}${formatPrice(product.price)}`
+              : 'Currently unavailable'}
           </span>
         </span>
       </Link>
@@ -78,7 +84,8 @@ export default function SearchOverlay({ open, onClose }) {
   const contentRef = useRef(null);
   const inputId = useId();
   const statusId = useId();
-  const results = useMemo(() => searchCatalogue(query), [query]);
+  const search = useOverlaySearch(query, open);
+  const { results, suggested } = search;
   const trimmed = query.trim();
   const onArrows = useArrowNavigation(contentRef, inputRef);
 
@@ -97,7 +104,9 @@ export default function SearchOverlay({ open, onClose }) {
   };
 
   let status = '';
-  if (trimmed) {
+  if (trimmed && search.status === 'loading') status = 'Searching…';
+  else if (trimmed && search.status === 'error') status = 'Search is unavailable right now.';
+  else if (trimmed) {
     status =
       results.total === 0
         ? `No results for “${trimmed}”`
@@ -200,20 +209,39 @@ export default function SearchOverlay({ open, onClose }) {
                 ))}
               </ul>
             </section>
-            <section aria-labelledby={`${statusId}-p`} className={styles.discover}>
-              <h3 id={`${statusId}-p`} className={styles.sectionHeading}>
-                Pieces to discover
-              </h3>
-              <ul className={styles.productGrid}>
-                {suggestedProducts.map((product) => (
-                  <ProductRow key={product.id} product={product} query="" onNavigate={close} />
-                ))}
-              </ul>
-            </section>
+            {suggested.length > 0 && (
+              <section aria-labelledby={`${statusId}-p`} className={styles.discover}>
+                <h3 id={`${statusId}-p`} className={styles.sectionHeading}>
+                  Pieces to discover
+                </h3>
+                <ul className={styles.productGrid}>
+                  {suggested.map((product) => (
+                    <ProductRow key={product.id} product={product} query="" onNavigate={close} />
+                  ))}
+                </ul>
+              </section>
+            )}
           </div>
         )}
 
-        {trimmed && results.total > 0 && (
+        {trimmed && search.status === 'loading' && (
+          <p className={styles.emptyText} data-testid="search-loading" aria-hidden="true">
+            Searching…
+          </p>
+        )}
+
+        {trimmed && search.status === 'error' && (
+          <div className={styles.empty} data-testid="search-error">
+            <p className={styles.emptyTitle}>Search is unavailable right now.</p>
+            <p className={styles.emptyActions}>
+              <button type="button" className={styles.categoryLink} onClick={search.retry}>
+                <span>Try again</span>
+              </button>
+            </p>
+          </div>
+        )}
+
+        {trimmed && search.status === 'success' && results.total > 0 && (
           <div className={styles.results} data-testid="search-results">
             {results.products.length > 0 && (
               <section aria-labelledby={`${statusId}-rp`}>
@@ -268,7 +296,7 @@ export default function SearchOverlay({ open, onClose }) {
           </div>
         )}
 
-        {trimmed && results.total === 0 && (
+        {trimmed && search.status === 'success' && results.total === 0 && (
           <div className={styles.empty} data-testid="search-empty">
             <p className={styles.emptyTitle}>Nothing matches “{trimmed}”</p>
             <p className={styles.emptyActions}>
@@ -292,9 +320,11 @@ export default function SearchOverlay({ open, onClose }) {
           </div>
         )}
 
-        <p className={styles.note}>
-          Showing illustrative sample pieces for preview. These are not live products or stock.
-        </p>
+        {!isLiveCatalogue && (
+          <p className={styles.note}>
+            Showing illustrative sample pieces for preview. These are not live products or stock.
+          </p>
+        )}
       </div>
     </OverlayLayer>
   );

@@ -19,8 +19,7 @@ import { pageTitle } from '../../config/brand.js';
 import { resolveListingContext } from '../../config/listingConfigs.js';
 import { useCatalogueDiscovery } from '../../hooks/useCatalogueDiscovery.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
-import { applyBaseContext, serializeCatalogueSearchParams } from '../../services/catalogue';
-import { listAllCatalogueProducts } from '../../services/catalogue';
+import { serializeCatalogueSearchParams } from '../../services/catalogue/urlState.js';
 import { useWishlist } from '../../state/wishlistStore.js';
 
 /**
@@ -65,13 +64,7 @@ export default function ProductListingPage({ routeType = 'category' }) {
     setSort,
     setSearchQuery,
     loadMore,
-    previewFilterCount,
   } = useCatalogueDiscovery(context);
-
-  const contextProducts = useMemo(
-    () => applyBaseContext(listAllCatalogueProducts(), context.baseFilter),
-    [context.baseFilter],
-  );
 
   const subcategoryQuerySuffix = useMemo(() => {
     const serialized = serializeCatalogueSearchParams({
@@ -104,12 +97,19 @@ export default function ProductListingPage({ routeType = 'category' }) {
       ? `Search: ${state.query}`
       : context.heading.replace(/\.$/, '');
 
+  // `?state=` previews the loading and error designs in development only.
   const isLoadingDemo = import.meta.env.DEV && demoState === 'loading';
-  const isErrorDemo = demoState === 'error';
+  const isErrorDemo = import.meta.env.DEV && demoState === 'error';
+  const isLoading = isLoadingDemo || result.status === 'loading';
+  const isError = isErrorDemo || result.status === 'error';
+  const handleRetry = isErrorDemo ? handleClearErrorState : result.retry;
 
-  const statusAnnouncement = isErrorDemo
-    ? 'Unable to load catalogue pieces.'
-    : `${result.totalCount} ${result.totalCount === 1 ? 'piece' : 'pieces'} shown`;
+  let statusAnnouncement;
+  if (isError) statusAnnouncement = 'Unable to load catalogue pieces.';
+  else if (isLoading) statusAnnouncement = 'Loading pieces…';
+  else {
+    statusAnnouncement = `${result.totalCount} ${result.totalCount === 1 ? 'piece' : 'pieces'} found`;
+  }
 
   return (
     <div className={styles.page} data-testid="product-listing-page">
@@ -134,7 +134,7 @@ export default function ProductListingPage({ routeType = 'category' }) {
         onToggleFilters={handleToggleFilters}
         activeFilterCount={result.activeFilterCount}
         visibleCount={result.visibleCount}
-        totalCount={result.totalCount}
+        totalCount={isLoading || isError ? null : result.totalCount}
         sort={state.sort}
         onSortChange={setSort}
       />
@@ -152,6 +152,7 @@ export default function ProductListingPage({ routeType = 'category' }) {
             <FilterSidebar
               open={Boolean(isDesktop && desktopFiltersOpen)}
               facetGroups={result.facetGroups}
+              busy={result.facetsBusy}
               minPrice={state.filters.minPrice}
               maxPrice={state.filters.maxPrice}
               onToggleOption={toggleFilter}
@@ -165,14 +166,14 @@ export default function ProductListingPage({ routeType = 'category' }) {
                 onClearAll={clearFilters}
               />
 
-              {isErrorDemo ? (
+              {isError ? (
                 <CatalogueEmptyState
                   isError
                   title="Unable to load pieces."
                   description="Something interrupted this catalogue view. Try again or return to the main collection."
-                  onRetry={handleClearErrorState}
+                  onRetry={handleRetry}
                 />
-              ) : isLoadingDemo ? (
+              ) : isLoading ? (
                 <ListingProductGrid products={[]} loading skeletonCount={8} />
               ) : result.totalCount === 0 ? (
                 <CatalogueEmptyState
@@ -203,6 +204,8 @@ export default function ProductListingPage({ routeType = 'category' }) {
                     visibleCount={result.visibleCount}
                     totalCount={result.totalCount}
                     hasMore={result.hasMore}
+                    loading={result.loadingMore}
+                    error={Boolean(result.loadMoreError)}
                     onLoadMore={loadMore}
                   />
                 </>
@@ -216,9 +219,8 @@ export default function ProductListingPage({ routeType = 'category' }) {
         open={mobileDrawerOpen}
         onClose={() => setMobileDrawerOpen(false)}
         committedFilters={state.filters}
-        contextProducts={contextProducts}
-        locked={{ category: context.lockedCategory, subcategory: context.lockedSubcategory }}
-        previewCount={previewFilterCount}
+        context={context}
+        query={state.query}
         onApply={applyFilters}
       />
 

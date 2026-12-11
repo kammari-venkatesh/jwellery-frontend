@@ -1,0 +1,82 @@
+.stateBox {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  background-color: var(--color-white);
+}
+
+.skeletonBar {
+  inline-size: 7.5rem;
+  block-size: 0.35rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-sand);
+}
+
+.icon {
+  color: var(--color-champagne-text);
+}
+
+.errorIcon {
+  color: var(--color-error);
+}
+
+.stateTitle {
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.stateCopy {
+  max-width: 44ch;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.actionWrap {
+  margin-block-start: 0.35rem;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  border-block-start: var(--border-width-hairline) solid var(--color-border-subtle);
+  background-color: var(--color-white);
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.pageControls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.pageBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2rem;
+  padding: 0 0.65rem;
+  border: var(--border-width-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
+  color: var(--color-charcoal);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.pageBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pageBtn:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 2px;
+}

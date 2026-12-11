@@ -19,12 +19,15 @@ export default function ListingToolbar({
   sort,
   onSortChange,
 }) {
+  // `totalCount` is null while the catalogue is loading or unavailable: no count is claimed.
   const countText =
-    totalCount === 0
-      ? '0 pieces'
-      : visibleCount < totalCount
-        ? `Showing ${visibleCount} of ${totalCount} pieces`
-        : `${totalCount} ${totalCount === 1 ? 'piece' : 'pieces'}`;
+    totalCount === null
+      ? '\u00a0'
+      : totalCount === 0
+        ? '0 pieces'
+        : visibleCount < totalCount
+          ? `Showing ${visibleCount} of ${totalCount} pieces`
+          : `${totalCount} ${totalCount === 1 ? 'piece' : 'pieces'}`;
 
   return (
     <div className={styles.toolbarSticky} data-testid="listing-toolbar">

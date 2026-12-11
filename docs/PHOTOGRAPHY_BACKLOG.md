@@ -67,3 +67,35 @@ The illustrative Phase 09 catalogue expands from `7` homepage demonstration item
 | Earrings (`demo-earrings-01`..`06`)  | `product-lumiere-earrings-worn.webp`, `product-onda-hoops.webp`, `lifestyle-earring-edit.webp`                                                    | Distinct stud, hoop, huggie, and drop studio + worn pair photography                                        |
 | Necklaces (`demo-necklace-01`..`06`) | `product-celeste-necklace-worn.webp`, `lifestyle-layering-edit.webp`, `lifestyle-ring-edit.webp`                                                  | Distinct solitaire, herringbone, station, and layering necklace studio + worn frames                        |
 | Bracelets (`demo-bracelet-01`..`06`) | `lifestyle-bracelet-edit.webp`, `product-onda-hoops.webp`, `lifestyle-ring-edit.webp`                                                             | Distinct tennis, cuff, pearl station, rope chain, and pavé bangle studio + wrist shots                      |
+
+---
+
+## 5. Phase 10 Product Detail Page — photography and specification gaps (2026-12-11)
+
+No new photographs were created, generated, upscaled or colour-shifted for Phase 10, and the
+opening photographs and hero video were not touched. Every gallery shows only the photographs
+already mapped to that product in `catalogue.js` (duplicates removed). Each photograph is tagged
+in `data/mock/productDetails.js` as `this-piece` or `illustrative`; illustrative photographs carry
+the caption "Illustrative image. Photography of this exact piece is being prepared."
+
+| Product(s)                                                                                                       | Gallery status                                                                                                                            | Needed                                                                                              |
+| ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Aurelia ring (`demo-ring-01`), Celeste necklace (`demo-necklace-01`), Lumière earrings (`demo-earrings-01`)      | Studio + worn photographs of this design (2)                                                                                              | Detail/macro shot; one set per offered metal (Rose/White Gold, Yellow Gold for Celeste/Lumière)     |
+| Riviera bracelet (`demo-bracelet-01`)                                                                            | Studio photograph of this design (1)                                                                                                      | Worn + detail shots                                                                                 |
+| Solenne (`demo-ring-02`), Onda (`demo-earrings-02`), Verona (`demo-ring-03`)                                     | Primary of this design; second image is a borrowed campaign/lifestyle image                                                               | Worn + detail shots; per-metal sets (Solenne, Verona); per-size hoop shots (Onda)                   |
+| Remaining 17 pieces (`demo-ring-04..06`, `demo-earrings-03..06`, `demo-necklace-02..06`, `demo-bracelet-02..06`) | Every image borrowed from another piece or a category/collection/occasion campaign (e.g. Lia band shows the Aurelia solitaire photograph) | Full dedicated set: studio front, angle/profile, worn, detail; per-metal / per-length where offered |
+
+Per-metal photography: only the catalogue's listed metal is treated as photographed. Selecting
+another metal keeps the same images and says "Shown in <metal>. Photography in <selected> is
+being prepared." Zoom is limited to the true pixel size of the current 720–1080 px files, so
+desktop users see no zoom until higher-resolution masters (≥ 2000 px long edge recommended)
+are supplied.
+
+Specification data still required from the owner (not invented on the PDP): verified materials,
+plating and stones per finish (current `material` strings such as "18k yellow gold · 0.50 ct"
+are Phase 09 demonstration text that conflicts with the artificial-jewellery positioning),
+measurements, brand size charts and conversions, care instructions, delivery/returns terms.
+
+## Phases 11–13 (2026-12-11)
+
+No new photography generated. Bag, wishlist and checkout reuse catalogue product images; `/story` reuses the temporary brand-story detail image; `/lookbook` reuses the four temporary lifestyle images. Gaps: dedicated brand-story/craft photography (pending verified story), a fuller lookbook (more than four edits), and empty-state imagery for bag/wishlist (currently typographic by design).

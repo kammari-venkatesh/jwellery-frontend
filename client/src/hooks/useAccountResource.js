@@ -1,0 +1,95 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+/**
+ * One private, server-authoritative account resource (bag or wishlist) for the signed-in
+ * customer `owner` (their public id; `null` when signed out).
+ *
+ * - Read once per owner; switching or losing the owner drops the data at once, so customer A's
+ *   records can never render in customer B's session. Nothing is written to Web Storage.
+ * - Mutations run one at a time (`mutate`), so rapid changes reach the server in order.
+ * - A response is applied only while its owner is still current and only if its `revision` is
+ *   not older than what is shown, so a slow response can never overwrite newer state.
+ * - A failed read is an `error` (never an empty list); `retry()` reads again.
+ */
+export function useAccountResource(owner, load) {
+  const [attempt, setAttempt] = useState(0);
+  const [settled, setSettled] = useState({ owner: null, attempt: -1, data: null, error: null });
+  const ownerRef = useRef(owner);
+  const queueRef = useRef(Promise.resolve());
+  const loadRef = useRef(load);
+
+  useEffect(() => {
+    ownerRef.current = owner;
+    loadRef.current = load;
+  });
+
+  useEffect(() => {
+    if (!owner) return undefined;
+    const controller = new AbortController();
+    loadRef.current({ signal: controller.signal }).then(
+      (data) => {
+        if (!controller.signal.aborted) setSettled({ owner, attempt, data, error: null });
+      },
+      (error) => {
+        if (!controller.signal.aborted && error?.name !== 'AbortError') {
+          setSettled({ owner, attempt, data: null, error });
+        }
+      },
+    );
+    return () => controller.abort();
+  }, [owner, attempt]);
+
+  /** Applies an authoritative response for `forOwner` unless it is stale. */
+  const apply = useCallback((forOwner, data) => {
+    if (ownerRef.current !== forOwner) return false;
+    setSettled((previous) => {
+      if (previous.owner !== forOwner) return { owner: forOwner, attempt: -2, data, error: null };
+      if (previous.data && data.revision < previous.data.revision) return previous;
+      return { ...previous, data, error: null };
+    });
+    return true;
+  }, []);
+
+  /**
+   * Queues `task()` (a request returning the resource) after earlier mutations. Resolves with
+   * `{ ok: true, data }` or `{ ok: false, error }`; never throws.
+   */
+  const mutate = useCallback(
+    (task) => {
+      const forOwner = ownerRef.current;
+      const run = async () => {
+        if (!forOwner || ownerRef.current !== forOwner) {
+          return { ok: false, error: new Error('Signed out') };
+        }
+        try {
+          const data = await task();
+          apply(forOwner, data);
+          return { ok: true, data };
+        } catch (error) {
+          return { ok: false, error };
+        }
+      };
+      const next = queueRef.current.then(run, run);
+      queueRef.current = next;
+      return next;
+    },
+    [apply],
+  );
+
+  const retry = useCallback(() => setAttempt((value) => value + 1), []);
+
+  let status = 'idle';
+  let data = null;
+  let error = null;
+  if (owner) {
+    if (settled.owner === owner && (settled.attempt === attempt || settled.attempt === -2)) {
+      ({ data, error } = settled);
+      status = error ? 'error' : 'ready';
+    } else if (settled.owner === owner && settled.data) {
+      // A re-read after retry keeps the last good data on screen while it loads.
+      ({ data } = settled);
+      status = 'ready';
+    } else status = 'loading';
+  }
+  return { status, data, error, retry, mutate, apply };
+}

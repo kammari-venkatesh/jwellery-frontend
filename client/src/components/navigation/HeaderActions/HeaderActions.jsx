@@ -3,6 +3,7 @@ import { Heart, Menu, Search, ShoppingBag, User } from 'lucide-react';
 import { Link } from 'react-router';
 
 import { utilityNavigation } from '../../../config/navigation.js';
+import { AUTH_STATUS, useOptionalAuth } from '../../../state/authStore.js';
 import Icon from '../../ui/Icon.jsx';
 
 import styles from './HeaderActions.module.css';
@@ -49,28 +50,50 @@ export const MenuTrigger = forwardRef(function MenuTrigger({ onClick, expanded }
 });
 
 /**
- * Account, wishlist and bag links. Destinations are temporary preview pages until the
- * matching phases ship. `ids` picks which links render (mobile moves Account into the drawer).
- * A count renders only when a real count is passed in `counts`.
+ * Account, wishlist and bag controls. `ids` picks which render (mobile moves Account into the
+ * drawer). A count renders only when a real count is passed in `counts`. With `onOpenBag`, the bag
+ * is a button that opens the shared bag drawer (same look); without it, a link to /bag.
+ * The account link's accessible name adds ", signed in" when a customer session exists.
  */
-export function UtilityLinks({ ids = ['account', 'wishlist', 'bag'], counts = {} }) {
+export function UtilityLinks({ ids = ['account', 'wishlist', 'bag'], counts = {}, onOpenBag }) {
+  const signedIn = useOptionalAuth()?.status === AUTH_STATUS.SIGNED_IN;
   return (
     <ul className={styles.utilities}>
       {utilityNavigation
         .filter((item) => ids.includes(item.id))
         .map((item) => {
           const count = counts[item.id];
-          const label = count ? `${item.label}, ${count} items` : item.label;
+          let label = count ? `${item.label}, ${count} items` : item.label;
+          // Phase 19A: only the account control's accessible name reflects the session.
+          if (item.id === 'account' && signedIn) label = `${item.label}, signed in`;
+          const content = (
+            <>
+              <Icon icon={UTILITY_ICONS[item.id]} size={18} />
+              {count ? (
+                <span className={styles.count} aria-hidden="true">
+                  {count}
+                </span>
+              ) : null}
+            </>
+          );
           return (
             <li key={item.id}>
-              <Link to={item.to} className={styles.action} aria-label={label}>
-                <Icon icon={UTILITY_ICONS[item.id]} size={18} />
-                {count ? (
-                  <span className={styles.count} aria-hidden="true">
-                    {count}
-                  </span>
-                ) : null}
-              </Link>
+              {item.id === 'bag' && onOpenBag ? (
+                <button
+                  type="button"
+                  className={styles.action}
+                  aria-label={label}
+                  aria-haspopup="dialog"
+                  onClick={onOpenBag}
+                  data-testid="header-bag"
+                >
+                  {content}
+                </button>
+              ) : (
+                <Link to={item.to} className={styles.action} aria-label={label}>
+                  {content}
+                </Link>
+              )}
             </li>
           );
         })}

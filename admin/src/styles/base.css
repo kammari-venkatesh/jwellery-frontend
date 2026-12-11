@@ -6,13 +6,22 @@ body {
   background-color: var(--color-background);
   color: var(--color-text-primary);
   font-family: var(--font-body);
-  font-size: var(--font-size-body);
+  font-size: 0.875rem;
   font-weight: var(--font-weight-regular);
-  line-height: var(--line-height-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 a {
   color: inherit;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  background-color: rgb(233 223 208 / 45%);
+  padding: 0.1rem 0.35rem;
+  border-radius: var(--radius-sm);
 }
 
 ::selection {

@@ -95,6 +95,7 @@ export default function ProductCarousel({
           >
             <ProductCard
               product={product}
+              loading={Boolean(product.placeholder)}
               wishlisted={isWishlisted?.(product.id)}
               onWishlistChange={(next) => onWishlistToggle?.(product.id, next)}
               onQuickView={onQuickView}

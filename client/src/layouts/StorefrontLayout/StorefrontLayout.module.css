@@ -40,4 +40,7 @@
 
 .main {
   flex: 1;
+  /* Lazy pages mount after the shell on a direct visit: keep the footer below the fold meanwhile
+     (no layout shift). Every page is at least this tall already. */
+  min-block-size: 100svh;
 }

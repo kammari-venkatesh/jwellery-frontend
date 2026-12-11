@@ -9,8 +9,9 @@ import styles from './PreviewPage.module.css';
 
 /**
  * Honest temporary destination for navigation links whose pages belong to later phases
- * (listings, collections, products, account, wishlist, bag). It says plainly that the page is
- * not available yet: no fake data, no simulated sign-in or basket.
+ * (account, wishlist, bag, content pages; products have their own page since Phase 10).
+ * It says plainly that the page is not available yet: no fake data, no simulated sign-in or
+ * basket.
  */
 const PREVIEW_ROUTE_LABELS = {
   '/occasions/wedding': 'Wedding Jewellery',
@@ -36,16 +37,9 @@ export default function PreviewPage() {
   const normalizedPath = pathname.replace(/\/+$/, '') || '/';
   const utility = findUtility(normalizedPath);
   const destination = findDestination(normalizedPath);
-  const isProduct = pathname.startsWith('/products/');
-  const label =
-    destination?.label ??
-    PREVIEW_ROUTE_LABELS[normalizedPath] ??
-    (isProduct ? 'Product details' : 'This page');
+  const label = destination?.label ?? PREVIEW_ROUTE_LABELS[normalizedPath] ?? 'This page';
   const message =
-    utility?.preview ??
-    (isProduct
-      ? 'Product pages are being prepared. The pieces shown in search are illustrative samples.'
-      : 'This page is being prepared and will open in a later release.');
+    utility?.preview ?? 'This page is being prepared and will open in a later release.';
 
   return (
     <section className={styles.root} aria-labelledby="preview-title" data-testid="preview-page">

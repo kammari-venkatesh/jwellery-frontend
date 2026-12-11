@@ -14,11 +14,11 @@ Statuses: `NOT_STARTED` · `IN_PROGRESS` · `BLOCKED` · `READY_FOR_REVIEW` · `
 | 07    | Brand story, trust and social gallery  | **READY_FOR_REVIEW**                    | 2026-12-10. Brand Story, Customer Trust & Lifestyle Gallery       |
 | 08    | Newsletter, footer and homepage audit  | **READY_FOR_REVIEW**                    | 2026-12-10. Newsletter, editorial footer, wordmark & full audit   |
 | 09    | Product listing and search             | **READY_FOR_REVIEW**                    | 2026-12-10. Shared discovery routes, filters, sort, search & URLs |
-| 10    | Product details page                   | NOT_STARTED                             |                                                                   |
-| 11    | Wishlist and shopping bag              | NOT_STARTED                             |                                                                   |
-| 12    | Checkout and customer account UI       | NOT_STARTED                             |                                                                   |
-| 13    | Supporting website pages               | NOT_STARTED                             |                                                                   |
-| 14    | Backend database and API foundation    | NOT_STARTED                             |                                                                   |
+| 10    | Product details page                   | **READY_FOR_REVIEW**                    | 2026-12-11. Shared PDP `/products/:slug`, bag store; not approved |
+| 11    | Wishlist and shopping bag              | **READY_FOR_REVIEW**                    | 2026-12-11. Independently re-verified; not approved               |
+| 12    | Checkout and customer account UI       | **READY_FOR_REVIEW**                    | 2026-12-11. Independently re-verified; not approved               |
+| 13    | Supporting website pages               | **READY_FOR_REVIEW**                    | 2026-12-11. Independently re-verified; not approved               |
+| 14    | Backend database and API foundation    | **READY_FOR_REVIEW** (per Codex)        | 2026-12-11. Backend-owned; handover read, contract docs below     |
 | 15    | Authentication and authorization       | NOT_STARTED                             |                                                                   |
 | 16    | Product, category and inventory APIs   | NOT_STARTED                             |                                                                   |
 | 17    | Orders, payments and shipping          | NOT_STARTED                             |                                                                   |
@@ -26,6 +26,232 @@ Statuses: `NOT_STARTED` · `IN_PROGRESS` · `BLOCKED` · `READY_FOR_REVIEW` · `
 | 19    | Frontend and backend integration       | NOT_STARTED                             |                                                                   |
 | 20    | Security, SEO and performance audit    | NOT_STARTED                             |                                                                   |
 | 21    | Complete testing and production launch | NOT_STARTED                             |                                                                   |
+
+## Phases 11–13 execution plan (recorded 2026-12-11, before editing)
+
+Owner authorised Phases 11, 12 and 13 in one session (implementation only; no commit, deploy or
+visual approval). Brand name stays configurable in `config/brand.js` (currently "Ayra Artificial
+Jewellery"; the brief's "SIGMA" is the former working name).
+
+Audit findings: one bag store (`state/bagStore.js` + `BagContext.jsx`, sessionStorage
+`ayra:bag:v1`) and one wishlist store (`state/wishlistStore.js` + `WishlistContext.jsx`,
+sessionStorage `storefront:wishlist:v1`), both mounted in `StorefrontLayout`; `Drawer`/`Modal`
+(`OverlayLayer`) give focus trap, inert, scroll lock and restore; `FormField` + `TextInput`/
+`Select`/`Textarea`/`Checkbox`/`RadioGroup`; `Accordion`; `QuantitySelector`; `CatalogueBreadcrumbs`;
+`PreviewPage` still serves `/bag`, `/wishlist`, `/account` and ten content routes. Header bag is a
+link to `/bag`.
+
+Phase 11 — wishlist and bag:
+
+1. Bag store: versioned localStorage envelope `ayra:bag:v2` (migrates v1 once), cross-tab
+   `storage` sync, stricter identity/quantity validation, no price snapshots; explicit remove
+   (decrement stops at 1). Catalogue resolution in `services/bag/` (names, images, current fixture
+   prices, availability, removed items, integer-paise subtotal).
+2. Wishlist store: same provider, versioned localStorage `ayra:wishlist:v2` (migrates v1), a
+   synchronous `saveToWishlist` result so "move to wishlist" removes the bag line only after the
+   save succeeded; product-level (documented).
+3. Bag drawer (lazy chunk, `Drawer` end placement) opened by the header bag control (now a
+   button) and from the PDP confirmation's "View bag"; `/bag` page (lazy); `/wishlist` page (lazy)
+   with Add to Bag only when a complete available default variant exists, else Select Options.
+4. Tests (unit + `tests/e2e/phase11.spec.js` + capture), `BAG_WISHLIST_ARCHITECTURE.md`, artifacts.
+
+Phase 12 — checkout and account UI: lazy `/checkout` (contact & address → delivery → payment
+preview → review) on the shared bag, in-memory form state only, local validation, no order or
+payment; lazy account area `/account` (+ profile, addresses, orders, preferences) and auth
+screens `/account/sign-in`, `/account/register`, `/account/forgot-password`,
+`/account/reset-password` with honest not-connected states; documented future API contracts.
+
+Phase 13 — supporting pages: shared editorial and policy layouts replacing PreviewPage on the
+existing canonical routes (`/story`, `/assistance` as contact, `/care`, `/shipping-info`,
+`/payment-info`, `/lookbook`, `/privacy`, `/terms`, `/cookies`, `/accessibility`) plus `/faq`,
+`/returns`, `/size-guide` (reusing the PDP size-guide content); link audit; no invented policies.
+
+Each phase: format, lint, unit, targeted browser tests, build, docs checkpoint; full regression,
+performance and accessibility at the end.
+
+## Phases 11–13 final regression closure (2026-12-11)
+
+Fresh consolidated run after the `phase10.navigation` scroll-settle fix (supersedes the
+412/223/1 run below). Phases 11–13 stay **READY_FOR_REVIEW**; nothing is APPROVED.
+
+- Prettier and ESLint clean. Unit **262 passed, 0 failed** (admin 14, client 243, shared 5).
+- Builds OK: client main `index` 506.52 KB / 153.96 KB gzip; admin 320.52 KB / 101.42 KB gzip.
+- Full Playwright (3 projects, incl. axe and responsive specs, own servers on isolated ports,
+  isolated output, traces off): **413 passed, 223 skipped, 0 failed (636)**. A first attempt was
+  cut off by a tool timeout before its summary (410 passed, 0 failed, 3 unreported) and is not
+  counted.
+- Hero SHA-256 unchanged: desktop `a6ae6b3e…f1997`, mobile `3b50860e…f1184`.
+- Proposed integration decisions P1–P10 and remaining frontend integration tasks recorded in
+  `FRONTEND_BACKEND_CONTRACT_RECONCILIATION.md` §3–§4 (for review, not implemented). Footer
+  tagline and "temporary brand name" copy recorded there (§5) as pending content corrections.
+- Codex notice: `docs/BACKEND_HANDOVER_NOTICE.md` (no direct channel to Codex from this session;
+  the owner forwards it). No backend files modified. Nothing committed, pushed or deployed.
+
+## Phases 11–13 independent verification + Phase 14 contract handover (2026-12-11, later pass)
+
+Re-verified from the working tree (not from the earlier reports). **Phases 11, 12 and 13 are
+complete as implemented and stay READY_FOR_REVIEW; nothing is APPROVED.** Phase 14 is recorded
+READY_FOR_REVIEW per Codex's `backend/docs/PHASE14_HANDOVER.md` (backend docs read, not edited).
+
+- Phase 11: one bag store and one wishlist store; schemas `ayra:bag:v2`
+  `{version:2, lines:[{productId, variantId, options, quantity, addedAt}]}` (≤10/line, ≤50 lines,
+  keyed by variant) and `ayra:wishlist:v2` `{version:2, ids:[…]}` (≤200, product-level); integer
+  paise; corrupted/unknown versions → empty; removed/unavailable lines block checkout; move to
+  wishlist saves first; accessible drawer (focus trap, restore, axe clean).
+- Phase 12: four-step guest checkout, local validation, disabled Place Order; account preview and
+  four auth screens; `accountService` is not-connected (no request, token, cookie or session);
+  form values in React state only; passwords cleared after each attempt.
+- Phase 13: all 12 requested pages + `/payment-info` resolve (`/assistance` is the contact page);
+  ten explicit "not confirmed yet" sections, policies marked draft; no invented policies found.
+- New docs: [AUTHENTICATION_FRONTEND_CONTRACT.md](AUTHENTICATION_FRONTEND_CONTRACT.md) (Phase 15
+  handover) and [FRONTEND_BACKEND_CONTRACT_RECONCILIATION.md](FRONTEND_BACKEND_CONTRACT_RECONCILIATION.md).
+- Results: Prettier and ESLint clean; unit **262 passed** (admin 14, client 243, shared 5);
+  builds OK — client main `index` 506.52 KB / 153.96 KB gzip, admin 320.52 / 101.42; full
+  Playwright **412 passed, 223 skipped, 1 failed (636)**. The failure
+  (`phase10.navigation` back-restores-scroll, desktop) reproduced in isolation 1/5 and 1/10: the
+  test recorded `scrollY` before its 120 px wheel step landed (expected 1448, page and restore at
+  1568). Test now waits for the position to settle; the exact assertion is unchanged; 20/20 pass.
+- Link audit (own BFS crawler on the production build): 85 internal pages, 0 broken, only `#` is
+  the skip link, no external links. Hero SHA-256 unchanged (desktop `a6ae6b3e…f1997`, mobile
+  `3b50860e…f1184`); opening animation untouched.
+- Artifacts: `artifacts/verification-2026-12-11/` (18 screenshots, 2 recordings) plus the
+  existing `artifacts/phase11–13/`.
+- Recorded, not changed: orphaned `pages/PreviewPage` and its `preview` strings in
+  `config/navigation.js` (no route uses them); footer tagline "Fine jewellery…" and copyright
+  "temporary brand name" (footer protected); fixture material claims (18k, diamond, platinum)
+  contradict "Artificial Jewellery"; frontend password minimum 8 vs backend guideline 10.
+- Nothing committed, pushed or deployed. Phase 15 not started.
+
+## Phases 11–13 consolidated verification (2026-12-11)
+
+- Prettier and ESLint clean. Unit: admin 14, client 243, shared 5 = **262 passed** (baseline 216).
+- Builds OK. Client main 506.37 KB / 153.90 KB gzip (baseline 499.67 / 151.64; +6.70 KB for the
+  bag drawer provider, storage helpers and lazy route definitions). Lazy chunks: BagPage 2.42,
+  WishlistPage 3.92, BagDrawer 1.59, useBagActions 5.82, CheckoutPage 11.09, account 10.66,
+  content 21.30, ProductDetailPage 30.83 KB. Admin unchanged (320.52 / 101.42).
+- Full Playwright on the final code: **407 passed, 223 skipped, 6 failed (636)**. All 6 passed
+  when re-run in isolation (a11y homepage mobile ×5 repeats: 10/10; four 320–1920 width sweeps
+  4/4). They are load-related: axe sampled a mid-transition colour, and long width sweeps hit
+  timeouts, after which Playwright reported truncated trace files. All Phase 11, 12 and 13 specs
+  passed in both full runs. An earlier full run (made while rebuilds ran alongside) had
+  409 passed / 4 failed, also passing in isolation.
+- Lab performance (vite preview, desktop 1440, local machine, not field data): JS transferred
+  per route — home 494.7 KB (1 file), PDP 537.8, bag 514.5, wishlist 510.2, checkout 528.8,
+  account 510.9, supporting pages 528.5; LCP 72–224 ms; CLS ≤ 0.001 after the lazy-route fix
+  (was up to 0.875 on direct visits); no long tasks; click-to-paint ≤ 13 ms.
+- Hero checksums unchanged (desktop `a6ae6b3e…f1997`, mobile `3b50860e…f1184`); intro files untouched.
+- Nothing committed, pushed or deployed. Phase 14 not started.
+
+## Phase 13 checkpoint — READY_FOR_REVIEW (2026-12-11, not approved)
+
+Completed: thirteen supporting pages on one lazy chunk (`pages/content`, content in
+`config/supportingPages.js`) replacing every "Coming soon" placeholder — editorial (`/story`
+"Beauty in Every Detail.", `/lookbook`), client care (`/assistance` with contact form preview,
+`/faq`, `/shipping-info`, `/returns`, `/payment-info`, `/care`, `/size-guide`) and policy
+foundations marked "Draft — awaiting approval" (`/privacy`, `/terms`, `/cookies`,
+`/accessibility`). Shared size-guide instructions (`data/sizeGuides.js`). Not-found page gains
+recovery links. Lazy-route CLS fix: `StorefrontLayout` main has `min-block-size: 100svh` and the
+lazy-page fallback reserves a viewport. Details: `SUPPORTING_PAGES_ARCHITECTURE.md`.
+
+Verification: unit 262 (admin 14, client 243, shared 5); `phase13.spec.js` all passed (link crawl:
+56 internal targets, 0 broken, no `#` links; axe clean on 13 pages × 3 projects; widths 320–1920);
+build: main 506.37 KB / 153.90 KB gzip, content chunk 21.30 (6.93 gzip). Artifacts:
+`artifacts/phase13/` (28 screenshots, 2 recordings). Phase 14 not started.
+
+## Phase 12 checkpoint — READY_FOR_REVIEW (2026-12-11, not approved)
+
+Completed: lazy `/checkout` (contact & delivery → delivery options → payment preview → review;
+guards for empty and blocked bags; error summary, inline errors, focus management; 60/40 layout,
+sticky summary on desktop, collapsible summary on mobile; disabled Place Order with an honest
+note); lazy account area (`/account` overview, profile, addresses, orders; Wishlist links to
+`/wishlist`) and auth screens (`/account/sign-in`, `register`, `forgot-password`,
+`reset-password`) with local validation and not-connected results. No auth, payment, order or
+transmission. Preferences section intentionally not built (nothing real to manage). Details and
+API contracts: `CHECKOUT_ACCOUNT_ARCHITECTURE.md`.
+
+Files: `services/checkout/*`, `services/account/*`, `hooks/useFormFields.js`,
+`components/checkout/*`, `pages/CheckoutPage/*`, `pages/account/*`, `routes/routes.jsx`
+(`ACCOUNT_ROUTES`, checkout route; `account` removed from preview paths),
+`tests/routing.test.jsx`, `tests/phase12Checkout.test.jsx`, `tests/e2e/phase12.spec.js`,
+`tests/e2e/phase12.capture.spec.js`.
+
+Verification: format and lint clean; unit admin 14, client 221, shared 5 (240) passed;
+`phase12.spec.js` ×3 projects 36 passed (axe clean on checkout with errors and all six account
+routes); build OK — main 507.20 KB / 154.17 KB gzip (+3.36 KB route definitions), CheckoutPage
+11.09 (3.47 gzip), account 10.66 (3.23), shared `useFormFields` 5.73 (2.50). Artifacts:
+`artifacts/phase12/` (26 screenshots, 2 recordings).
+
+Limitations: entered details are lost on leaving checkout; format-only validation; nothing saves.
+Next: Phase 13.
+
+## Phase 11 checkpoint — READY_FOR_REVIEW (2026-12-11, not approved)
+
+Completed: localStorage bag `ayra:bag:v2` and wishlist `ayra:wishlist:v2` (versioned, migrated
+from the Phase 10 session keys, cross-tab sync, defensive parsing, identity/quantity only);
+`services/bag` catalogue resolution (integer paise, unavailable/removed lines block checkout);
+lazy bag drawer opened from the header bag button and the PDP/wishlist "View bag"; lazy `/bag`
+and `/wishlist` pages; move-to-wishlist (save confirmed first); explicit removal only; quantity
+safeguard 10 per line / 50 lines. Details: `BAG_WISHLIST_ARCHITECTURE.md`.
+
+Files: `state/{bagStore.js,BagContext.jsx,wishlistStore.js,WishlistContext.jsx,storage.js,
+bagDrawer.js,BagDrawerProvider.jsx}`, `services/bag/*`, `components/bag/*`, `pages/BagPage/*`,
+`pages/WishlistPage/*`, `routes/routes.jsx` (`COMMERCE_ROUTES`), `HeaderActions.jsx`,
+`SiteHeader.jsx`, `StorefrontLayout.jsx`, `ProductPurchaseActions.jsx`, `ProductDetailPage.jsx`,
+`product.module.css`, `tests/setup.js` (clears Web Storage per test), tests below.
+
+Verification: format and lint clean; unit admin 14, client 210, shared 5 (229) passed;
+`phase11.spec.js` + `phase10.spec.js` + `phase10.navigation.spec.js` ×3 projects all passed;
+axe clean on `/bag`, drawer, `/wishlist`; build OK — main 503.84 KB / 153.15 KB gzip (+4.17 KB:
+drawer provider, storage helpers), BagPage 2.40, WishlistPage 3.92, BagDrawer 1.59, shared `bag`
+chunk 11.82 (3.76 gzip), `useBagActions` 5.83 (2.24 gzip), PDP 31.97 (shared product code moved
+to the `bag` chunk). Artifacts: `artifacts/phase11/` (12 screenshots, 2 recordings).
+
+Limitations: mock prices and availability; demonstration quantity max; no server cart.
+Next: Phase 12.
+
+## Phase 10 stabilization — READY_FOR_REVIEW (2026-12-11, not approved)
+
+Targeted corrections after the first review: ProductCard links are router links (no document
+reload; real `<a href>` kept) plus `ScrollRestoration`; material terminology inventory and
+separate unverified material attributes with an "Illustrative specification" PDP label; the
+`phase07` trust test waits for actual reveal completion; bag foundation reviewed and Phase 11
+requirements documented; bundle measurement definitions clarified. Results: unit 216 passed;
+full Playwright 291 passed / 201 skipped / 0 failed; phase07 ×10 and the trust test ×30 with no
+failures; builds, lint and format clean; hero checksums unchanged. Details:
+PRODUCT_DETAIL_ARCHITECTURE.md §1, §2, §6, §14, §15.
+
+## Phase 10 verification — first review (2026-12-11)
+
+| Check                   | Result                                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------ |
+| Unit tests              | 208 passed, 0 failed (admin 14 · client 189 · shared 5; baseline 184)                                  |
+| Phase 10 browser spec   | 30 passed, 12 skipped, 0 failed                                                                        |
+| Full browser regression | 286 passed, 184 skipped, 1 failed (`phase07.spec.js:86`, homepage reveal timing; passes on re-run ×2)  |
+| axe                     | 0 violations: ring, necklace, not-found, Size Guide — all three projects                               |
+| Bundle                  | main JS 492.41 → 496.24 KB (gzip 149.27 → 150.58); PDP lazy chunk 41.18 KB (13.09 gzip) + 18.76 KB CSS |
+| Hero checksums          | unchanged (desktop `a6ae6b3e…`, mobile `3b50860e…`)                                                    |
+| Details                 | `docs/PRODUCT_DETAIL_ARCHITECTURE.md` §11 and §14; artifacts in `artifacts/phase10/`                   |
+
+## Phase 10 implementation plan (recorded 2026-12-10, before editing)
+
+Audit findings that shape the plan:
+
+- Product links already resolve to `/products/<id>` (`product.href`; id = slug, e.g. `demo-ring-01`) from ProductCard, Quick View, the search overlay and `searchCatalogue.js`; today `products/*` renders the honest PreviewPage. Convention kept: **`/products/:slug`** (no second URL scheme).
+- `ProductCard` uses a plain `<a href>` (full document load) and is rendered outside a router in unit tests, so it stays unchanged. Product pages never replay the opening (`decideOpening` only plays when the session landed on `/`).
+- No bag state exists. Wishlist lives in `state/WishlistContext.jsx` + `state/wishlistStore.js` (sessionStorage `storefront:wishlist:v1`; CATALOGUE_ARCHITECTURE.md's `ayra:wishlist` localStorage note is outdated and will be corrected).
+- Overlays (`Modal`, `Drawer`, `OverlayLayer`, `Accordion`), `CatalogueBreadcrumbs`, `ProductCard`/`ProductGrid`, `WishlistButton`, `formatPrice` (integer paise) are reusable as-is.
+- Catalogue photography is shared between products (e.g. `category-rings.webp` is byte-identical to the Aurelia ring photograph used by Lia Contoured Band). The PDP must label such galleries as illustrative rather than present them as this exact piece.
+- The storefront never shows `compareAtPrice` (every surface passes `showCompareAt={false}`); the PDP follows suit (no discounts).
+
+Plan:
+
+1. Data: keep `mockProducts` untouched (IDs, slugs, flags, filters). Add `data/mock/productDetails.js` with per-product option definitions, generated variants (stable id, SKU, option values, integer-paise price, availability, image refs), gallery roles and a photography status. Variant counts follow each card's existing `variantNote`.
+2. Services (`services/product/`): slug lookup, variant resolution/availability/price, related selection, recently viewed (sessionStorage, IDs only). Pure modules, unit tested.
+3. Bag: new minimal `state/BagContext.jsx` + `state/bagStore.js` (sessionStorage, lines keyed by variant id, quantity policy capped at 10), mounted in StorefrontLayout beside the wishlist; header bag count via the existing `UtilityLinks counts` prop.
+4. Route: lazy `products/:slug` with a sized skeleton fallback; `products/*` deeper paths → not found. Evaluate splitting the listing route; defer if risky.
+5. UI: `pages/ProductDetailPage/` + `components/product/` (breadcrumbs, gallery, thumbnails, viewer, information, price, metal swatches, size selector, size guide, purchase actions, accordions, mobile purchase bar, related, recently viewed, not found).
+6. Tests: unit (services, bag, page) and Playwright `phase10.spec.js` (+ `phase10.capture.spec.js` for artifacts, CAPTURE=1 only); update the two assertions that expected the old product preview page.
+7. Measure bundles/LCP/CLS against the Phase 09 baseline (main JS 492.41 KB / 149.27 KB gzip, re-measured today), capture artifacts, update docs, set READY_FOR_REVIEW only after verification.
 
 ## Enhancement: premium cinematic opening experience — READY_FOR_REVIEW (2026-12-10, motion refinement applied)
 

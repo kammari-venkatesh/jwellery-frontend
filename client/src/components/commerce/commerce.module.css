@@ -561,3 +561,29 @@
     display: none;
   }
 }
+
+/* Phase 19B: a live product without an approved photograph yet. */
+.mediaPlaceholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-text-secondary);
+}
+
+.quickViewOptions {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.quickViewOptions dt {
+  font-size: var(--font-size-small);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.quickViewOptions dd {
+  margin: 0;
+}

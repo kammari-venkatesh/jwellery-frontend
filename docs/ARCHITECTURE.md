@@ -19,7 +19,7 @@ Jwellery/  (repository root: only frontend/, backend/, .github/, .gitignore, REA
 │   │       ├── layouts/                 StorefrontLayout (announcement + sticky header + <main>), RootLayout (internal routes)
 │   │       ├── pages/                   HomePage (hero placeholder), PreviewPage (temporary destinations), NotFoundPage, DesignSystemPage
 │   │       ├── components/feedback/     ErrorBoundary, ErrorFallback, RouteErrorPage
-│   │       ├── config/                  env.js (VITE_*), brand.js (temporary SIGMA), navigation.js (menus, announcements, utilities)
+│   │       ├── config/                  env.js (VITE_*), brand.js (AYRA — Artificial Jewellery), navigation.js (menus, announcements, utilities)
 │   │       ├── services/                apiClient.js, systemService.js
 │   │       ├── hooks/                   useMediaQuery, useFocusTrap, useScrollLock, useStickyHeader
 │   │       ├── styles/                  index.css, base.css, typography.css, layout.css
@@ -213,9 +213,49 @@ models/<Resource>.model.js       → schemas and indexes
 jobs/                            → scheduled work (reservation expiry, reconciliation)
 ```
 
+### Product detail and shared storefront state (Phase 10, implemented)
+
+```text
+frontend/client/src/
+  pages/ProductDetailPage/      lazy route chunk (`/products/:slug`) + main-bundle skeleton
+  components/product/           breadcrumbs, gallery, thumbnails, viewer, information, price,
+                                metal swatches, size selector, size guide, purchase actions,
+                                accordions, mobile purchase bar, related, recently viewed, not found
+  services/product/             slug lookup, variant resolution, related selection, recently viewed
+  data/mock/productDetails.js   demonstration options/variants/gallery roles (extends catalogue.js)
+  state/bagStore.js, BagContext.jsx   shared bag (localStorage ayra:bag:v2), provider in StorefrontLayout
+  state/BagDrawerProvider.jsx         one lazy bag drawer for the storefront (Phase 11)
+  services/bag/                       bag resolution against the catalogue (Phase 11)
+  pages/BagPage, pages/WishlistPage   lazy /bag and /wishlist (Phase 11)
+  pages/CheckoutPage, pages/account   lazy /checkout, account area and auth screens (Phase 12)
+  pages/content, config/supportingPages.js  lazy supporting pages (Phase 13)
+  services/checkout, services/account validation, field definitions, order contract, not-connected auth boundary
+  hooks/useProductSelection.js, useStickyColumn.js
+```
+
+Route-level splitting: the product page is the first storefront route loaded with React Router
+`lazy`; listing routes stay synchronous by Phase 09 design (split measured and deferred, see
+PRODUCT_DETAIL_ARCHITECTURE.md §2).
+
+In-app navigation: ProductCard title links are router links (real `<a href>`, client-side on a
+plain click) and `StorefrontLayout` mounts React Router `ScrollRestoration` (top on PUSH, restored
+on back/forward; URL-state updates opt out with `preventScrollReset`). See
+PRODUCT_DETAIL_ARCHITECTURE.md §1.
+
 ## 6. Database architecture
 
-MongoDB through Mongoose. One database per environment (`jewellery_dev`, `jewellery_test`, `jewellery_prod`), each selected by `MONGODB_URI`. Global Mongoose settings: `strictQuery` and `sanitizeFilter`. `autoIndex` is off in production, where indexes are created deliberately. The collection plan is in DATABASE_DESIGN.md. No schemas exist in Phase 00.
+MongoDB through Mongoose. One database per environment (`jewellery_dev`, `jewellery_test`, `jewellery_prod`), each selected by `MONGODB_URI`. Global Mongoose settings: `strictQuery` and `sanitizeFilter`. `autoIndex` is off in production, where indexes are created deliberately. The collection plan is in DATABASE_DESIGN.md. Phase 00 had no schemas; Phase 14 (backend, Codex, READY_FOR_REVIEW) adds Category, Collection, Product, ProductVariant and Inventory models with explicit index migration — see `backend/docs/DATABASE_ARCHITECTURE.md`. Customer, address, cart, wishlist and order schemas are still provisional.
+
+### Frontend ↔ backend contract handover (2026-12-11)
+
+- [AUTHENTICATION_FRONTEND_CONTRACT.md](AUTHENTICATION_FRONTEND_CONTRACT.md): what the storefront
+  implements, recommends and still needs decided for Phase 15 auth, profile, addresses and guest
+  bag/wishlist merge.
+- [FRONTEND_BACKEND_CONTRACT_RECONCILIATION.md](FRONTEND_BACKEND_CONTRACT_RECONCILIATION.md):
+  feature-by-feature mapping of the frontend structures to the Phase 14 backend drafts
+  (IDs, money, pagination, errors, addresses, checkout).
+- Frontend adapters own the mapping (e.g. `pricePaise → price`, filter query names); storefront
+  URLs and Web Storage keys stay unchanged until a decision says otherwise.
 
 ## 7. Future integration boundaries
 
@@ -241,6 +281,8 @@ Every third-party integration goes behind a server-side service module with its 
 | `npm run dev` (frontend)      | `concurrently` → client Vite, admin Vite                              | Ctrl+C / `SIGINT` to npm: both exit. If one fails to start (e.g. port taken), `--kill-others-on-fail` stops only its siblings |
 | `npm run test:e2e` (frontend) | Playwright `webServer` → its own API (`../backend`), client and admin | Playwright stops only the processes it started. Taken port = clear failure (`PW_REUSE_SERVERS=1` opts into reuse)             |
 | `npm run test:db` (backend)   | nothing (uses an existing local MongoDB via `MONGODB_TEST_URI`)       | n/a                                                                                                                           |
+
+Vite 8 also takes a per-project command lock: while any Vite dev server for this project runs (for example another session's servers on other ports), Playwright cannot start its own client/admin servers (`Found another Vite dev process for this project`). Reuse the running servers with `PW_REUSE_SERVERS=1` and the matching `E2E_*_PORT` values instead of stopping them.
 
 Port conflicts produce explicit errors: Vite `strictPort` (`Port 5173 is already in use`), API (`Port 5001 is already in use by another process…`), Playwright (`… is already used`).
 

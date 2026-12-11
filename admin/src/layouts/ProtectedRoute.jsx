@@ -2,6 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router';
 
 import { LoadingState } from '../components/ui/StateBlocks.jsx';
 import { useAuth } from '../hooks/useAuth.js';
+import { useAdminPath } from '../routes/adminPaths.js';
 
 /**
  * Route guard enforcing fail-closed administrator authentication on workspace routes.
@@ -10,6 +11,7 @@ import { useAuth } from '../hooks/useAuth.js';
 export default function ProtectedRoute() {
   const { status, administrator, errorReason } = useAuth();
   const location = useLocation();
+  const adminPath = useAdminPath();
 
   if (status === 'checking') {
     return (
@@ -22,7 +24,7 @@ export default function ProtectedRoute() {
   if (status !== 'authenticated' || !administrator?.id) {
     return (
       <Navigate
-        to="/login"
+        to={adminPath('/login')}
         replace
         state={{
           from: `${location.pathname}${location.search}`,

@@ -190,6 +190,12 @@ export const routes = [
         element: <RootLayout />,
         children: designSystemRoutes,
       },
+      {
+        // Lazy-loaded administration console on the same origin without storefront chrome or CSS.
+        path: 'admin/*',
+        hydrateFallbackElement: pageFallback,
+        lazy: async () => ({ Component: (await import('@jewellery/admin/unified')).default }),
+      },
     ],
   },
 ];

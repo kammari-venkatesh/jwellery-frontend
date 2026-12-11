@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/ui/StateB
 import { adminPageTitle } from '../../config/brand.js';
 import { useAsyncResource } from '../../hooks/useAsyncResource.js';
 import { useCatalogueAdapter } from '../../hooks/useCatalogueAdapter.js';
+import { useAdminPath } from '../../routes/adminPaths.js';
 import ui from '../../styles/adminUi.module.css';
 
 const STOCK_BADGE = {
@@ -26,6 +27,7 @@ function generateIdempotencyKey() {
 
 export default function InventoryPage() {
   const adapter = useCatalogueAdapter();
+  const adminPath = useAdminPath();
   const [q, setQ] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [availability, setAvailability] = useState('');
@@ -306,7 +308,7 @@ export default function InventoryPage() {
                             </div>
                           </>
                         ) : (
-                          <Link to={`/catalog/products/${row.productId}/variants`}>
+                          <Link to={adminPath(`/products/${row.productId}/variants`)}>
                             <code>{row.productId}</code>
                           </Link>
                         )}

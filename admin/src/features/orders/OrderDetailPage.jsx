@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/ui/StateB
 import { adminPageTitle } from '../../config/brand.js';
 import { useAsyncResource } from '../../hooks/useAsyncResource.js';
 import { useOrdersAdapter } from '../../hooks/useOrdersAdapter.js';
+import { useAdminPath } from '../../routes/adminPaths.js';
 import { RECONCILIATION_REASON_DESCRIPTIONS } from '../../services/adapters/ordersAdapter.js';
 import ui from '../../styles/adminUi.module.css';
 import { formatInrFromPaise } from '../../utils/formatters.js';
@@ -39,6 +40,7 @@ function formatLineOptions(options) {
 export default function OrderDetailPage() {
   const { id } = useParams();
   const ordersAdapter = useOrdersAdapter();
+  const adminPath = useAdminPath();
 
   useEffect(() => {
     document.title = adminPageTitle(`Order ${id || ''}`);
@@ -60,7 +62,7 @@ export default function OrderDetailPage() {
         description="Read-only inspection of immutable purchase snapshots, integer INR paise totals, reservation lifecycle, reconciliation metadata, and chronological audit log."
         actions={
           <div className={ui.rowActions}>
-            <Link to="/orders" className={ui.btnSecondary}>
+            <Link to={adminPath('/orders')} className={ui.btnSecondary}>
               Back to Orders
             </Link>
             <button type="button" className={ui.btnSecondary} onClick={reload}>
@@ -106,7 +108,7 @@ export default function OrderDetailPage() {
           title="Order not found"
           description="No order matching this UUID exists in transactional storage."
           action={
-            <Link to="/orders" className={ui.btnSecondary}>
+            <Link to={adminPath('/orders')} className={ui.btnSecondary}>
               Return to Orders
             </Link>
           }

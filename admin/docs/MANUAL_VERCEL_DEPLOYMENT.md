@@ -1,27 +1,32 @@
-# AYRA admin manual Vercel deployment
+# AYRA unified frontend & admin Vercel deployment
 
-Use a separate Vercel project in the existing AYRA workspace. The project builds the admin application from the same GitHub repository as the storefront. [Vercel monorepo setup](https://vercel.com/docs/monorepos)
+The storefront and AYRA Operations Console share the existing frontend Vercel project (`kammari-venkatesh/jwellery-frontend`), serving customer routes at `/` and the lazy-loaded operations console under `/admin` on the same origin (`https://jwellery-frontend-azure.vercel.app`). Do not create a separate admin Vercel project or backend.
 
-## Project settings
+## Frontend Vercel project settings
 
-| Setting                                         | Value                                                 |
-| ----------------------------------------------- | ----------------------------------------------------- |
-| Git repository                                  | `kammari-venkatesh/jwellery-frontend`                 |
-| Production branch                               | `main`                                                |
-| Root Directory                                  | `admin`                                               |
-| Framework Preset                                | Vite                                                  |
-| Node.js                                         | 24.x                                                  |
-| Install Command                                 | `npm ci --prefix .. --include=dev`                    |
-| Build Command                                   | `npm run build`                                       |
-| Output Directory                                | `dist`                                                |
-| Include source files outside the Root Directory | Enabled for the workspace lockfile and shared package |
+If Vercel Root Directory is set to `client` (with "Include source files outside of the Root Directory" enabled):
 
-The commands run from the `admin` directory. [Admin Vercel configuration](../vercel.json)
+| Setting                                         | Value                                                                           |
+| ----------------------------------------------- | ------------------------------------------------------------------------------- |
+| Git repository                                  | `kammari-venkatesh/jwellery-frontend`                                           |
+| Production branch                               | `main`                                                                          |
+| Root Directory                                  | `client`                                                                        |
+| Framework Preset                                | Vite                                                                            |
+| Node.js                                         | 24.x                                                                            |
+| Install Command                                 | `npm ci --prefix .. --include=dev`                                              |
+| Build Command                                   | `npm --prefix .. run build:unified`                                             |
+| Output Directory                                | `dist`                                                                          |
+| Include source files outside the Root Directory | Enabled for the workspace lockfile, `@jewellery/shared`, and `@jewellery/admin` |
 
-The admin build requires no environment variables. It always selects API mode in production. Leave `VITE_API_BASE_URL` unset or set it explicitly to `/api/v1`. The checked-in same-origin rewrite forwards requests to the existing AYRA backend. Keep credentials and MFA secrets in the backend project. Values beginning with `VITE_` are public at build time.
+If building from the repository root instead, use `npm ci --include=dev`, `npm run build:unified`, and output directory `client/dist`. Both `vercel.json` and `client/vercel.json` proxy `/api/*` to the single Express backend before the SPA fallback and apply `X-Robots-Tag: noindex, nofollow` and `Cache-Control: no-store` to `/admin` and `/admin/*`.
 
-## Production handoff
+Keep `VITE_API_BASE_URL` unset or `/api/v1` and set `VITE_SITE_ORIGIN=https://jwellery-frontend-azure.vercel.app`. Admin always forces API mode in production and attaches `X-Ayra-Session: admin`. Keep database and TOTP secrets in the backend Vercel project only.
 
-Copy the actual HTTPS production URL from the new admin project's Vercel Domains view. Use the public origin for the backend environment settings and redeploy the backend after saving them. Confirm the exact values against the verified deployment URLs. [Vercel environment variables](https://vercel.com/docs/environment-variables/managing-environment-variables)
+## Backend Vercel project environment variables
 
-Verify the admin entry page and its same-origin `/api/v1/health`, `/api/v1/ready`, `/api/v1/ready/writes` and `/api/v1/auth/session` responses. Then verify sign-in with a genuinely verified, TOTP-enrolled administrator. Keep commercial actions unavailable and catalogue publication subject to owner approval.
+Configure both origins to the unified storefront domain in the backend Vercel project (`jwellery-backend-murex.vercel.app`), then redeploy both projects:
+
+- `CLIENT_ORIGIN=https://jwellery-frontend-azure.vercel.app`
+- `ADMIN_ORIGIN=https://jwellery-frontend-azure.vercel.app`
+
+Both customer (`__Host-ayra_session`, 24-hour TTL) and administrator (`__Host-ayra_admin_session`, 4-hour TTL) cookies remain host-locked, `Secure`, `HttpOnly`, and `SameSite=Lax` with strict server-side role verification. Verify `/admin/login`, `/api/v1/health`, `/api/v1/ready`, and `/api/v1/ready/writes` after redeploying.

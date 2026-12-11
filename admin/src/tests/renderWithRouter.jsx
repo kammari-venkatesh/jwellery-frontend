@@ -3,7 +3,8 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 
 import { AuthProvider } from '../context/AuthContext.jsx';
 import { DataAdapterProvider } from '../context/DataAdapterContext.jsx';
-import { routes } from '../routes/routes.jsx';
+import { AdminBasePathContext } from '../routes/adminPaths.js';
+import { routes as defaultRoutes } from '../routes/routes.jsx';
 import { createMockCatalogueAdapter } from '../services/adapters/catalogueAdapter.js';
 
 export const DEFAULT_TEST_ADMIN = {
@@ -20,6 +21,8 @@ export function renderRoute(path = '/', options = {}) {
     authAdapter = undefined,
     catalogueAdapter = undefined,
     ordersAdapter = undefined,
+    basePath = '',
+    routes = defaultRoutes,
   } = options;
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   const effectiveCatalogueAdapter = catalogueAdapter ?? createMockCatalogueAdapter();
@@ -30,7 +33,9 @@ export function renderRoute(path = '/', options = {}) {
     ...render(
       <AuthProvider initialSession={initialSession} adapter={authAdapter}>
         <DataAdapterProvider adapter={effectiveCatalogueAdapter} ordersAdapter={ordersAdapter}>
-          <RouterProvider router={router} />
+          <AdminBasePathContext.Provider value={basePath}>
+            <RouterProvider router={router} />
+          </AdminBasePathContext.Provider>
         </DataAdapterProvider>
       </AuthProvider>,
     ),

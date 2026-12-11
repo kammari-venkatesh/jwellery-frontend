@@ -33,40 +33,58 @@ function withSuspense(node) {
 }
 
 /**
- * Admin route table. Independent from the customer storefront.
+ * Admin route factory supporting both standalone root mounting (`relative: false`) and unified
+ * `/admin/*` sub-router mounting (`relative: true`).
  * Protected workspace routes fail closed via `<ProtectedRoute />`.
  */
-export const routes = [
-  {
-    path: '/login',
-    element: withSuspense(<LoginPage />),
-    errorElement: <RouteErrorPage />,
-  },
-  {
-    element: <ProtectedRoute />,
-    errorElement: <RouteErrorPage />,
-    children: [
-      {
-        element: <AdminLayout />,
-        children: [
-          { index: true, element: withSuspense(<OverviewPage />) },
-          { path: 'catalog/products', element: withSuspense(<ProductsPage />) },
-          { path: 'catalog/products/new', element: withSuspense(<ProductEditorPage />) },
-          { path: 'catalog/products/:id', element: withSuspense(<ProductEditorPage />) },
-          { path: 'catalog/products/:productId/variants', element: withSuspense(<VariantsPage />) },
-          { path: 'catalog/categories', element: withSuspense(<CategoriesPage />) },
-          { path: 'catalog/collections', element: withSuspense(<CollectionsPage />) },
-          { path: 'catalog/inventory', element: withSuspense(<InventoryPage />) },
-          { path: 'media', element: withSuspense(<MediaLibraryPage />) },
-          { path: 'orders', element: withSuspense(<OrdersPage />) },
-          { path: 'orders/reconciliation', element: withSuspense(<ReconciliationPage />) },
-          { path: 'orders/:id', element: withSuspense(<OrderDetailPage />) },
-          { path: 'customers', element: withSuspense(<CustomersPage />) },
-          { path: 'customers/:id', element: withSuspense(<CustomerDetailPage />) },
-          { path: 'settings', element: withSuspense(<SettingsPage />) },
-          { path: '*', element: withSuspense(<NotFoundPage />) },
-        ],
-      },
-    ],
-  },
-];
+export function createAdminRoutes({ relative = false } = {}) {
+  return [
+    {
+      path: relative ? 'login' : '/login',
+      element: withSuspense(<LoginPage />),
+      errorElement: <RouteErrorPage />,
+    },
+    {
+      element: <ProtectedRoute />,
+      errorElement: <RouteErrorPage />,
+      children: [
+        {
+          element: <AdminLayout />,
+          children: [
+            { index: true, element: withSuspense(<OverviewPage />) },
+            // Canonical Phase 20+ unified routes
+            { path: 'products', element: withSuspense(<ProductsPage />) },
+            { path: 'products/new', element: withSuspense(<ProductEditorPage />) },
+            { path: 'products/:id', element: withSuspense(<ProductEditorPage />) },
+            { path: 'products/:productId/variants', element: withSuspense(<VariantsPage />) },
+            { path: 'categories', element: withSuspense(<CategoriesPage />) },
+            { path: 'collections', element: withSuspense(<CollectionsPage />) },
+            { path: 'inventory', element: withSuspense(<InventoryPage />) },
+            { path: 'media', element: withSuspense(<MediaLibraryPage />) },
+            { path: 'orders', element: withSuspense(<OrdersPage />) },
+            { path: 'reconciliation', element: withSuspense(<ReconciliationPage />) },
+            { path: 'orders/reconciliation', element: withSuspense(<ReconciliationPage />) },
+            { path: 'orders/:id', element: withSuspense(<OrderDetailPage />) },
+            { path: 'customers', element: withSuspense(<CustomersPage />) },
+            { path: 'customers/:id', element: withSuspense(<CustomerDetailPage />) },
+            { path: 'settings', element: withSuspense(<SettingsPage />) },
+            // Legacy Phase 18A/18B deep-link aliases preserved cleanly
+            { path: 'catalog/products', element: withSuspense(<ProductsPage />) },
+            { path: 'catalog/products/new', element: withSuspense(<ProductEditorPage />) },
+            { path: 'catalog/products/:id', element: withSuspense(<ProductEditorPage />) },
+            {
+              path: 'catalog/products/:productId/variants',
+              element: withSuspense(<VariantsPage />),
+            },
+            { path: 'catalog/categories', element: withSuspense(<CategoriesPage />) },
+            { path: 'catalog/collections', element: withSuspense(<CollectionsPage />) },
+            { path: 'catalog/inventory', element: withSuspense(<InventoryPage />) },
+            { path: '*', element: withSuspense(<NotFoundPage />) },
+          ],
+        },
+      ],
+    },
+  ];
+}
+
+export const routes = createAdminRoutes({ relative: false });

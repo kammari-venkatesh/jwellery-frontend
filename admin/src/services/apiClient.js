@@ -2,7 +2,12 @@ import { createApiClient } from '@jewellery/shared/api';
 
 import { env } from '../config/env.js';
 
-const baseClient = createApiClient({ baseUrl: env.apiBaseUrl });
+export const ADMIN_SESSION_HEADER = 'X-Ayra-Session';
+
+const baseClient = createApiClient({
+  baseUrl: env.apiBaseUrl,
+  defaultHeaders: { [ADMIN_SESSION_HEADER]: 'admin' },
+});
 
 const unauthorizedListeners = new Set();
 

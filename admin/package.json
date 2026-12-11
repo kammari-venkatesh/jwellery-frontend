@@ -4,6 +4,12 @@
   "private": true,
   "description": "Administration application.",
   "type": "module",
+  "exports": {
+    "./unified": "./src/UnifiedAdminApp.jsx",
+    "./routes": "./src/routes/routes.jsx",
+    "./paths": "./src/routes/adminPaths.js",
+    "./apiClient": "./src/services/apiClient.js"
+  },
   "engines": {
     "node": "24.x"
   },

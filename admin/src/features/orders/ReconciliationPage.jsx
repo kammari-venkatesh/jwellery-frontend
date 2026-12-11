@@ -14,6 +14,7 @@ import {
 import { adminPageTitle } from '../../config/brand.js';
 import { useAsyncResource } from '../../hooks/useAsyncResource.js';
 import { useOrdersAdapter } from '../../hooks/useOrdersAdapter.js';
+import { useAdminPath } from '../../routes/adminPaths.js';
 import { RECONCILIATION_REASON_DESCRIPTIONS } from '../../services/adapters/ordersAdapter.js';
 import ui from '../../styles/adminUi.module.css';
 import { formatInrFromPaise } from '../../utils/formatters.js';
@@ -27,6 +28,7 @@ import {
 
 export default function ReconciliationPage() {
   const ordersAdapter = useOrdersAdapter();
+  const adminPath = useAdminPath();
   const [idInput, setIdInput] = useState('');
   const [appliedId, setAppliedId] = useState('');
   const [page, setPage] = useState(1);
@@ -78,7 +80,7 @@ export default function ReconciliationPage() {
         description="Read-only monitoring of orders flagged with reconciliationRequired=true (payment-amount mismatches or late payment callbacks after reservation settlement)."
         actions={
           <div className={ui.rowActions}>
-            <Link to="/orders" className={ui.btnSecondary}>
+            <Link to={adminPath('/orders')} className={ui.btnSecondary}>
               All Orders
             </Link>
             <button type="button" className={ui.btnSecondary} onClick={reload}>
@@ -195,7 +197,7 @@ export default function ReconciliationPage() {
                   {result.items.map((order) => (
                     <tr key={order.id}>
                       <td>
-                        <Link to={`/orders/${order.id}`}>
+                        <Link to={adminPath(`/orders/${order.id}`)}>
                           <code>{order.id}</code>
                         </Link>
                       </td>
@@ -225,7 +227,7 @@ export default function ReconciliationPage() {
                       </td>
                       <td>
                         <Link
-                          to={`/orders/${order.id}`}
+                          to={adminPath(`/orders/${order.id}`)}
                           className={`${ui.btnSecondary} ${ui.btnSm}`}
                         >
                           Inspect Reason &amp; Audit

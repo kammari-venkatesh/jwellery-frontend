@@ -14,10 +14,11 @@
     "admin"
   ],
   "scripts": {
-    "dev": "concurrently --kill-others-on-fail --names client,admin --prefix-colors cyan,magenta \"npm:dev:client\" \"npm:dev:admin\"",
+    "dev": "npm run dev --workspace @jewellery/client",
     "dev:client": "npm run dev --workspace @jewellery/client",
     "dev:admin": "npm run dev --workspace @jewellery/admin",
-    "build": "npm run build:client && npm run build:admin",
+    "build": "npm run build:unified",
+    "build:unified": "npm run build --workspace @jewellery/client",
     "build:client": "npm run build --workspace @jewellery/client",
     "build:admin": "npm run build --workspace @jewellery/admin",
     "lint": "eslint .",

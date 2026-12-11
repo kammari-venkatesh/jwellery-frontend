@@ -1,0 +1,79 @@
+/*
+ * Scoped admin stylesheet for unified storefront + admin builds.
+ * Confined strictly to `[data-ayra-admin]` so admin typography (`Inter` semibold headings and
+ * 14px operational scale) never leaks into the customer storefront after route transitions.
+ */
+[data-ayra-admin] {
+  color-scheme: light;
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-regular);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  min-block-size: 100dvh;
+}
+
+[data-ayra-admin] a {
+  color: inherit;
+}
+
+[data-ayra-admin] code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  background-color: rgb(233 223 208 / 45%);
+  padding: 0.1rem 0.35rem;
+  border-radius: var(--radius-sm);
+}
+
+[data-ayra-admin] ::selection {
+  background-color: var(--color-sand);
+  color: var(--color-charcoal);
+}
+
+[data-ayra-admin] main:focus {
+  outline: none;
+}
+
+[data-ayra-admin] :is(h1, h2, h3, h4) {
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+[data-ayra-admin] h1 {
+  font-size: 1.375rem;
+}
+
+[data-ayra-admin] h2 {
+  font-size: 0.9375rem;
+}
+
+[data-ayra-admin] h3 {
+  font-size: 0.875rem;
+}
+
+[data-ayra-admin] h4 {
+  font-size: 0.8125rem;
+}
+
+[data-ayra-admin] [data-brand-mark] {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  font-synthesis: none;
+}
+
+[data-ayra-admin] .tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+[data-ayra-admin] p {
+  text-wrap: pretty;
+}
+
+[data-ayra-admin] small {
+  font-size: var(--font-size-small);
+}

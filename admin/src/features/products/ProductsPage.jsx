@@ -14,6 +14,7 @@ import {
 import { adminPageTitle } from '../../config/brand.js';
 import { useAsyncResource } from '../../hooks/useAsyncResource.js';
 import { useCatalogueAdapter } from '../../hooks/useCatalogueAdapter.js';
+import { useAdminPath } from '../../routes/adminPaths.js';
 import ui from '../../styles/adminUi.module.css';
 import { formatInrRangeFromPaise, isSafeRenderableImageUrl } from '../../utils/formatters.js';
 
@@ -21,6 +22,7 @@ const STATUS_TONE = { active: 'success', draft: 'info', archived: 'error' };
 
 export default function ProductsPage() {
   const adapter = useCatalogueAdapter();
+  const adminPath = useAdminPath();
 
   const [q, setQ] = useState('');
   const [categoryId, setCategoryId] = useState('');
@@ -123,7 +125,7 @@ export default function ProductsPage() {
         title="Product Management"
         description="Search, filter, sort, paginate, and inspect product readiness without coupling UI components to fixture arrays."
         actions={
-          <Link to="/catalog/products/new" className={ui.btn}>
+          <Link to={adminPath('/products/new')} className={ui.btn}>
             Create Product
           </Link>
         }
@@ -318,7 +320,7 @@ export default function ProductsPage() {
                               )}
                             </div>
                             <div>
-                              <Link to={`/catalog/products/${item.publicId}`}>
+                              <Link to={adminPath(`/products/${item.publicId}`)}>
                                 <strong>{item.name}</strong>
                               </Link>
                               <div className={ui.subtext}>
@@ -368,7 +370,7 @@ export default function ProductsPage() {
                             </Badge>
                           ) : (
                             <Link
-                              to={`/catalog/products/${item.publicId}/variants`}
+                              to={adminPath(`/products/${item.publicId}/variants`)}
                               className={ui.subtext}
                             >
                               Check variants
@@ -381,13 +383,13 @@ export default function ProductsPage() {
                         <td>
                           <div className={ui.rowActions}>
                             <Link
-                              to={`/catalog/products/${item.publicId}`}
+                              to={adminPath(`/products/${item.publicId}`)}
                               className={`${ui.btnSecondary} ${ui.btnSm}`}
                             >
                               Edit
                             </Link>
                             <Link
-                              to={`/catalog/products/${item.publicId}/variants`}
+                              to={adminPath(`/products/${item.publicId}/variants`)}
                               className={`${ui.btnSecondary} ${ui.btnSm}`}
                             >
                               Variants

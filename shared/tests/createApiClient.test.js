@@ -61,4 +61,25 @@ describe('createApiClient', () => {
 
     await expect(client.get('/health')).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
   });
+
+  it('includes configured defaultHeaders such as admin session isolation headers', async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(jsonResponse(200, { success: true, data: {}, requestId: 'r3' }));
+    const client = createApiClient({
+      baseUrl: '/api/v1',
+      fetchImpl,
+      defaultHeaders: { 'X-Ayra-Session': 'admin' },
+    });
+
+    await client.get('/auth/session');
+
+    expect(fetchImpl).toHaveBeenCalledWith(
+      '/api/v1/auth/session',
+      expect.objectContaining({
+        credentials: 'same-origin',
+        headers: expect.objectContaining({ 'X-Ayra-Session': 'admin' }),
+      }),
+    );
+  });
 });

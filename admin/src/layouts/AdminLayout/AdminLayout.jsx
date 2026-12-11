@@ -20,6 +20,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { adminBrand } from '../../config/brand.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useCatalogueAdapter } from '../../hooks/useCatalogueAdapter.js';
+import { joinAdminPath, stripAdminBase, useAdminBasePath } from '../../routes/adminPaths.js';
 
 import styles from './AdminLayout.module.css';
 
@@ -27,18 +28,18 @@ const NAV_GROUPS = [
   {
     label: 'Operations',
     items: [
-      { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
+      { to: '', label: 'Overview', icon: LayoutDashboard, end: true },
       { to: '/orders', label: 'Orders', icon: Package, end: true, badge: 'Read-Only' },
-      { to: '/orders/reconciliation', label: 'Reconciliation', icon: AlertTriangle },
-      { to: '/catalog/inventory', label: 'Inventory', icon: Boxes },
+      { to: '/reconciliation', label: 'Reconciliation', icon: AlertTriangle },
+      { to: '/inventory', label: 'Inventory', icon: Boxes },
     ],
   },
   {
     label: 'Catalogue (Phase 14)',
     items: [
-      { to: '/catalog/products', label: 'Products', icon: Gem },
-      { to: '/catalog/categories', label: 'Categories', icon: FolderTree },
-      { to: '/catalog/collections', label: 'Collections', icon: Layers },
+      { to: '/products', label: 'Products', icon: Gem },
+      { to: '/categories', label: 'Categories', icon: FolderTree },
+      { to: '/collections', label: 'Collections', icon: Layers },
       { to: '/media', label: 'Media Library', icon: Image },
     ],
   },
@@ -51,26 +52,43 @@ const NAV_GROUPS = [
   },
 ];
 
-function resolveBreadcrumb(pathname) {
-  if (pathname === '/') return 'Admin / Overview';
-  if (pathname.startsWith('/catalog/products/new')) return 'Admin / Products / New Draft';
-  if (pathname.endsWith('/variants')) return 'Admin / Products / Variant Matrix';
-  if (pathname.startsWith('/catalog/products/')) return 'Admin / Products / Editor';
-  if (pathname.startsWith('/catalog/products')) return 'Admin / Products';
-  if (pathname.startsWith('/catalog/categories')) return 'Admin / Categories';
-  if (pathname.startsWith('/catalog/collections')) return 'Admin / Collections';
-  if (pathname.startsWith('/catalog/inventory')) return 'Admin / Inventory';
-  if (pathname.startsWith('/media')) return 'Admin / Media Library';
-  if (pathname.startsWith('/orders/reconciliation')) return 'Admin / Orders / Reconciliation';
-  if (pathname.startsWith('/orders/')) return 'Admin / Orders / Detail';
-  if (pathname.startsWith('/orders')) return 'Admin / Orders';
-  if (pathname.startsWith('/customers')) return 'Admin / Customers';
-  if (pathname.startsWith('/settings')) return 'Admin / Settings';
+function resolveBreadcrumb(pathname, basePath = '') {
+  const rel = stripAdminBase(pathname, basePath);
+  if (rel === '/') return 'Admin / Overview';
+  if (rel.startsWith('/products/new') || rel.startsWith('/catalog/products/new')) {
+    return 'Admin / Products / New Draft';
+  }
+  if (rel.endsWith('/variants')) return 'Admin / Products / Variant Matrix';
+  if (rel.startsWith('/products/') || rel.startsWith('/catalog/products/')) {
+    return 'Admin / Products / Editor';
+  }
+  if (rel.startsWith('/products') || rel.startsWith('/catalog/products')) {
+    return 'Admin / Products';
+  }
+  if (rel.startsWith('/categories') || rel.startsWith('/catalog/categories')) {
+    return 'Admin / Categories';
+  }
+  if (rel.startsWith('/collections') || rel.startsWith('/catalog/collections')) {
+    return 'Admin / Collections';
+  }
+  if (rel.startsWith('/inventory') || rel.startsWith('/catalog/inventory')) {
+    return 'Admin / Inventory';
+  }
+  if (rel.startsWith('/media')) return 'Admin / Media Library';
+  if (rel.startsWith('/reconciliation') || rel.startsWith('/orders/reconciliation')) {
+    return 'Admin / Orders / Reconciliation';
+  }
+  if (rel.startsWith('/orders/')) return 'Admin / Orders / Detail';
+  if (rel.startsWith('/orders')) return 'Admin / Orders';
+  if (rel.startsWith('/customers')) return 'Admin / Customers';
+  if (rel.startsWith('/settings')) return 'Admin / Settings';
   return 'Admin';
 }
 
 export default function AdminLayout() {
   const { pathname } = useLocation();
+  const basePath = useAdminBasePath();
+  const adminPath = (subpath = '') => joinAdminPath(basePath, subpath);
   const [drawerOpenPath, setDrawerOpenPath] = useState(null);
   const drawerOpen = drawerOpenPath === pathname;
   const menuBtnRef = useRef(null);
@@ -103,7 +121,7 @@ export default function AdminLayout() {
 
   const handleLogout = async () => {
     await logout();
-    navigate('/login', { replace: true });
+    navigate(adminPath('/login'), { replace: true });
   };
 
   return (
@@ -150,8 +168,8 @@ export default function AdminLayout() {
                 const Icon = item.icon;
                 return (
                   <NavLink
-                    key={item.to}
-                    to={item.to}
+                    key={item.to || 'overview'}
+                    to={adminPath(item.to)}
                     end={item.end}
                     className={({ isActive }) =>
                       `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`
@@ -193,7 +211,7 @@ export default function AdminLayout() {
               <Menu size={16} strokeWidth={1.5} aria-hidden="true" />
               <span>Menu</span>
             </button>
-            <span className={styles.breadcrumb}>{resolveBreadcrumb(pathname)}</span>
+            <span className={styles.breadcrumb}>{resolveBreadcrumb(pathname, basePath)}</span>
           </div>
 
           <div className={styles.topbarRight}>
@@ -201,7 +219,7 @@ export default function AdminLayout() {
               {adapter.isPreview ? 'Dev Preview · Non-Connected' : 'Production API Boundary'}
             </span>
 
-            <Link to="/catalog/products/new" className={styles.quickCreateBtn}>
+            <Link to={adminPath('/products/new')} className={styles.quickCreateBtn}>
               <Plus size={14} strokeWidth={1.5} aria-hidden="true" />
               <span>New Product</span>
             </Link>

@@ -32,6 +32,9 @@ export default defineConfig(({ command, mode }) => {
     preview: {
       port: 4173,
       strictPort: true,
+      proxy: {
+        '/api': { target: apiProxyTarget, changeOrigin: !isLoopbackTarget },
+      },
     },
     build: {
       outDir: 'dist',

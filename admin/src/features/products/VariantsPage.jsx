@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/ui/StateB
 import { adminPageTitle } from '../../config/brand.js';
 import { useAsyncResource } from '../../hooks/useAsyncResource.js';
 import { useCatalogueAdapter } from '../../hooks/useCatalogueAdapter.js';
+import { useAdminPath } from '../../routes/adminPaths.js';
 import ui from '../../styles/adminUi.module.css';
 import {
   deriveVariantOptionKey,
@@ -24,6 +25,7 @@ import {
 export default function VariantsPage() {
   const { productId } = useParams();
   const adapter = useCatalogueAdapter();
+  const adminPath = useAdminPath();
 
   const [notice, setNotice] = useState(null);
 
@@ -220,7 +222,7 @@ export default function VariantsPage() {
         description="Configure explicit sellable combinations. Variants are never auto-generated across cartesian option axes."
         actions={
           <div className={ui.rowActions}>
-            <Link to={`/catalog/products/${productId}`} className={ui.btnSecondary}>
+            <Link to={adminPath(`/products/${productId}`)} className={ui.btnSecondary}>
               Back to Product Editor
             </Link>
             {!isProductArchived ? (

@@ -14,6 +14,7 @@ import {
 import { adminPageTitle } from '../../config/brand.js';
 import { useAsyncResource } from '../../hooks/useAsyncResource.js';
 import { useOrdersAdapter } from '../../hooks/useOrdersAdapter.js';
+import { useAdminPath } from '../../routes/adminPaths.js';
 import {
   FULFILMENT_STATES,
   ORDER_STATES,
@@ -33,6 +34,7 @@ import {
 
 export default function OrdersPage() {
   const ordersAdapter = useOrdersAdapter();
+  const adminPath = useAdminPath();
 
   const [idInput, setIdInput] = useState('');
   const [appliedId, setAppliedId] = useState('');
@@ -145,7 +147,7 @@ export default function OrdersPage() {
         description="Read-only operational monitoring of transactional orders, payment status, inventory reservations, and reconciliation flags. Customer PII is omitted from list views."
         actions={
           <div className={ui.rowActions}>
-            <Link to="/orders/reconciliation" className={ui.btnSecondary}>
+            <Link to={adminPath('/reconciliation')} className={ui.btnSecondary}>
               Reconciliation Queue
             </Link>
             <button type="button" className={ui.btnSecondary} onClick={handleRefresh}>
@@ -196,7 +198,7 @@ export default function OrdersPage() {
             {summary?.available ? summary.reconciliationCount : 'Unavailable'}
           </div>
           <div className={ui.stripNote}>
-            <Link to="/orders/reconciliation">Inspect flagged orders</Link>
+            <Link to={adminPath('/reconciliation')}>Inspect flagged orders</Link>
           </div>
         </div>
       </section>
@@ -391,7 +393,7 @@ export default function OrdersPage() {
                   {result.items.map((order) => (
                     <tr key={order.id}>
                       <td>
-                        <Link to={`/orders/${order.id}`}>
+                        <Link to={adminPath(`/orders/${order.id}`)}>
                           <code>{order.id}</code>
                         </Link>
                         {order.sandbox ? (
@@ -443,7 +445,7 @@ export default function OrdersPage() {
                       </td>
                       <td>
                         <Link
-                          to={`/orders/${order.id}`}
+                          to={adminPath(`/orders/${order.id}`)}
                           className={`${ui.btnSecondary} ${ui.btnSm}`}
                         >
                           Inspect

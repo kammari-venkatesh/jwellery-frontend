@@ -15,9 +15,16 @@ test.describe('AYRA administrator operations console', () => {
   test('renders AYRA administrator sign-in page and redirects protected routes fail-closed', async ({
     page,
   }) => {
-    for (const protectedPath of ['/', '/catalog/products', '/orders', '/no-such-page']) {
+    for (const protectedPath of [
+      '',
+      '/products',
+      '/catalog/products',
+      '/orders',
+      '/reconciliation',
+      '/no-such-page',
+    ]) {
       await page.goto(`${ADMIN_URL}${protectedPath}`);
-      await expect(page).toHaveURL(/\/login$/);
+      await expect(page).toHaveURL(/\/admin\/login$/);
       await expect(page.getByRole('button', { name: 'Sign In to Operations' })).toBeVisible();
     }
 
@@ -80,8 +87,9 @@ test.describe('AYRA administrator operations console', () => {
         JSON.stringify({ administrator: { id: 'forged' } }),
       );
     });
-    await page.goto(`${ADMIN_URL}/catalog/inventory?preview=1&dataMode=preview`);
-    await expect(page).toHaveURL(/\/login/);
+    await page.goto(`${ADMIN_URL}/inventory?preview=1&dataMode=preview`);
+    await expect(page).toHaveURL(/\/admin\/login/);
+    await expect(page.getByRole('button', { name: 'Sign In to Operations' })).toBeVisible();
     await page.evaluate(() => {
       window.localStorage.clear();
       window.sessionStorage.clear();
@@ -181,13 +189,13 @@ test.describe('AYRA administrator operations console', () => {
     // Navigate supported sidebar / mobile drawer destinations cleanly.
     await openNavigationIfMobile(page);
     await page.getByRole('link', { name: 'Products', exact: true }).click();
-    await expect(page).toHaveURL(/\/catalog\/products$/);
+    await expect(page).toHaveURL(/\/admin\/products$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Product Management' })).toBeVisible();
     expect(await hasHorizontalOverflow(page)).toBe(false);
 
     await openNavigationIfMobile(page);
     await page.getByRole('link', { name: 'Inventory', exact: true }).click();
-    await expect(page).toHaveURL(/\/catalog\/inventory$/);
+    await expect(page).toHaveURL(/\/admin\/inventory$/);
     await expect(
       page.getByRole('heading', { level: 1, name: /Inventory & Stock Ledger/i }),
     ).toBeVisible();
@@ -195,7 +203,7 @@ test.describe('AYRA administrator operations console', () => {
 
     await openNavigationIfMobile(page);
     await page.getByRole('link', { name: /Orders/i }).click();
-    await expect(page).toHaveURL(/\/orders$/);
+    await expect(page).toHaveURL(/\/admin\/orders$/);
     await expect(
       page.getByRole('heading', { level: 1, name: 'Orders Monitoring Queue' }),
     ).toBeVisible();
@@ -211,7 +219,7 @@ test.describe('AYRA administrator operations console', () => {
       // Dev preview keeps auth strictly in JS memory (no localStorage/cookie); navigate client-side
       // so preview session stays intact while testing the authenticated 404 route.
       await page.evaluate(() => {
-        window.history.pushState({}, '', '/no-such-page');
+        window.history.pushState({}, '', '/admin/no-such-page');
         window.dispatchEvent(new PopStateEvent('popstate'));
       });
     } else {
@@ -224,9 +232,9 @@ test.describe('AYRA administrator operations console', () => {
       page.getByRole('heading', { level: 1, name: 'AYRA Catalogue & Operations Overview' }),
     ).toBeVisible();
 
-    // Cleanly signs out back to /login.
+    // Cleanly signs out back to /admin/login.
     await page.getByRole('button', { name: 'Sign out' }).click();
-    await expect(page).toHaveURL(/\/login$/);
+    await expect(page).toHaveURL(/\/admin\/login$/);
     await expect(page.getByRole('button', { name: 'Sign In to Operations' })).toBeVisible();
   });
 });

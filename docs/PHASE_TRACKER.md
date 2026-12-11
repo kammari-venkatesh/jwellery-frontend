@@ -22,10 +22,24 @@ Statuses: `NOT_STARTED` · `IN_PROGRESS` · `BLOCKED` · `READY_FOR_REVIEW` · `
 | 15    | Authentication and authorization       | NOT_STARTED                             |                                                                   |
 | 16    | Product, category and inventory APIs   | NOT_STARTED                             |                                                                   |
 | 17    | Orders, payments and shipping          | NOT_STARTED                             |                                                                   |
-| 18    | Admin dashboard                        | NOT_STARTED                             |                                                                   |
-| 19    | Frontend and backend integration       | NOT_STARTED                             |                                                                   |
-| 20    | Security, SEO and performance audit    | NOT_STARTED                             |                                                                   |
-| 21    | Complete testing and production launch | NOT_STARTED                             |                                                                   |
+| 18    | Admin dashboard                        | **READY_FOR_REVIEW**                    | 2026-12-11. Phases 18A–18C complete; unified under `/admin/*`     |
+| 19    | Frontend and backend integration       | **READY_FOR_REVIEW**                    | 2026-12-11. Live catalogue, auth, commerce & unified `/api/v1`    |
+| 20    | Security, SEO and performance audit    | **READY_FOR_REVIEW**                    | 2026-12-11. Phase 20B/20C & unified origin hardening verified     |
+| 21    | Complete testing and production launch | **IN_PROGRESS**                         | Unified two-project architecture verified locally; deploy pending |
+
+## Unified Frontend Architecture Migration — READY_FOR_REVIEW (2026-12-11)
+
+Consolidated `@jewellery/client` and `@jewellery/admin` into one deployable React + Vite build serving `/` (customer storefront) and `/admin/*` (AYRA Operations Console) on `https://jwellery-frontend-azure.vercel.app`, with one Express backend (`https://jwellery-backend-murex.vercel.app`).
+
+| Area              | Verification Result                                                                                                                                                                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unified routing   | `/admin/login`, `/admin`, `/admin/products`, `/admin/categories`, `/admin/collections`, `/admin/inventory`, `/admin/orders`, `/admin/reconciliation`, `/admin/media`, `/admin/customers`, `/admin/settings` (+ legacy `/admin/catalog/*` aliases) |
+| Isolation         | Opening animation (`OpeningOverlay`), storefront header/footer/hero/newsletter excluded on `/admin/*`; admin base/heading rules scoped under `[data-ayra-admin]` (`admin/src/styles/scoped.css`)                                                  |
+| Session isolation | Same-origin dual cookies (`__Host-ayra_session` 24h customer, `__Host-ayra_admin_session` 4h admin) + `X-Ayra-Session: admin` allow-listed header + TOTP/CSRF                                                                                     |
+| Bundle sizes      | Storefront main JS `534.92 → 536.11 kB` (`166.09 → 166.48 kB` gzip); main CSS unchanged `147.20 kB` (`23.26 kB` gzip); `UnifiedAdminApp` lazy chunk `51.75 kB` JS / `9.21 kB` CSS                                                                 |
+| Backend checks    | `npm run format:check`, `npm run lint`, `npm test`: **12 files / 156 passed, 0 failed, 0 skipped** (`npm run test:db` not run locally without `mongod`)                                                                                           |
+| Frontend unit     | `npm run format:check`, `npm run lint`, `npm test`: **435 passed, 0 failed** (shared 15, client 374, admin 46)                                                                                                                                    |
+| Playwright E2E    | Full dev matrix (3 projects, isolated ports): **443 passed, 235 skipped, 0 failed (678)**; real `vite preview` + local API proxy (`unified` + `admin` + `api`): **18 passed, 12 skipped, 0 failed**                                               |
 
 ## Phases 11–13 execution plan (recorded 2026-12-11, before editing)
 

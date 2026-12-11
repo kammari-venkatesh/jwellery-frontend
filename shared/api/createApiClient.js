@@ -28,7 +28,7 @@ async function parseJson(response) {
  * Minimal fetch-based client for the REST API. Framework-agnostic: server-state caching
  * (TanStack Query) can wrap it later without changing call sites.
  */
-export function createApiClient({ baseUrl, fetchImpl } = {}) {
+export function createApiClient({ baseUrl, fetchImpl, defaultHeaders = {} } = {}) {
   if (!baseUrl) {
     throw new Error('createApiClient requires a baseUrl');
   }
@@ -45,6 +45,7 @@ export function createApiClient({ baseUrl, fetchImpl } = {}) {
         headers: {
           Accept: 'application/json',
           ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+          ...defaultHeaders,
           ...headers,
         },
         body: body === undefined ? undefined : JSON.stringify(body),

@@ -6,9 +6,11 @@ import NoticeBanner from '../../components/ui/NoticeBanner.jsx';
 import PageHeader from '../../components/ui/PageHeader.jsx';
 import { EmptyState } from '../../components/ui/StateBlocks.jsx';
 import { adminPageTitle } from '../../config/brand.js';
+import { useAdminPath } from '../../routes/adminPaths.js';
 import ui from '../../styles/adminUi.module.css';
 
 export function CustomersPage() {
+  const adminPath = useAdminPath();
   useEffect(() => {
     document.title = adminPageTitle('Customers');
   }, []);
@@ -33,7 +35,10 @@ export function CustomersPage() {
           title="Customer directory not connected"
           description="Admin customer search and address inspection await approved Phase 17 retention policies."
           action={
-            <Link to="/customers/preview-boundary" className={`${ui.btnSecondary} ${ui.btnSm}`}>
+            <Link
+              to={adminPath('/customers/preview-boundary')}
+              className={`${ui.btnSecondary} ${ui.btnSm}`}
+            >
               Inspect Customer Detail Shell
             </Link>
           }
@@ -45,6 +50,7 @@ export function CustomersPage() {
 
 export function CustomerDetailPage() {
   const { id } = useParams();
+  const adminPath = useAdminPath();
   useEffect(() => {
     document.title = adminPageTitle('Customer Detail');
   }, []);
@@ -56,7 +62,7 @@ export function CustomerDetailPage() {
         title={`Customer Shell: ${id}`}
         description="Prepared layout for verified account metadata (`fullName`, normalized E.164 `mobile`, verification state)."
         actions={
-          <Link to="/customers" className={ui.btnSecondary}>
+          <Link to={adminPath('/customers')} className={ui.btnSecondary}>
             Back to Customers
           </Link>
         }

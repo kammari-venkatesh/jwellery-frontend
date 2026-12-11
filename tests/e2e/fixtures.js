@@ -1,6 +1,6 @@
 import { test as base, expect } from '@playwright/test';
 
-export const ADMIN_URL = process.env.E2E_ADMIN_URL || 'http://localhost:5174';
+export const ADMIN_URL = process.env.E2E_ADMIN_URL || 'http://localhost:5173/admin';
 
 const HEALTHY = {
   success: true,
@@ -65,7 +65,12 @@ export const test = base.extend({
       const clientOrigin = baseURL ? new URL(baseURL).origin : null;
       await page.route(
         (url) => url.origin === clientOrigin && url.pathname === '/api/v1/auth/session',
-        (route) => route.fulfill({ json: { success: true, data: { customer: null } } }),
+        (route) => {
+          const isAdmin = route.request().headers()['x-ayra-session'] === 'admin';
+          return route.fulfill({
+            json: { success: true, data: isAdmin ? { administrator: null } : { customer: null } },
+          });
+        },
       );
       // Phase 19C (client only, MOCKED): a signed-in storefront reads the account bag, wishlist,
       // addresses and orders. They answer as empty; suites override with their own page.route.

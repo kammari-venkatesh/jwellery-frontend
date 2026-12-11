@@ -10,6 +10,7 @@ import { useAsyncResource } from '../../hooks/useAsyncResource.js';
 import { useBackendStatus } from '../../hooks/useBackendStatus.js';
 import { useCatalogueAdapter } from '../../hooks/useCatalogueAdapter.js';
 import { useOrdersAdapter } from '../../hooks/useOrdersAdapter.js';
+import { useAdminPath } from '../../routes/adminPaths.js';
 import ui from '../../styles/adminUi.module.css';
 
 const PROBE_LABELS = { checking: 'Checking…', up: 'Available', down: 'Unavailable' };
@@ -18,6 +19,7 @@ export default function OverviewPage() {
   const adapter = useCatalogueAdapter();
   const ordersAdapter = useOrdersAdapter();
   const backendStatus = useBackendStatus();
+  const adminPath = useAdminPath();
 
   useEffect(() => {
     document.title = adminPageTitle('Overview');
@@ -50,7 +52,7 @@ export default function OverviewPage() {
             : 'Live API overview reading Phase 14 system probes and Phase 16 catalogue projections.'
         }
         actions={
-          <Link to="/catalog/products" className={ui.btnSecondary}>
+          <Link to={adminPath('/products')} className={ui.btnSecondary}>
             Browse Products
           </Link>
         }
@@ -123,7 +125,7 @@ export default function OverviewPage() {
                   <>
                     {orderSummary.awaitingPaymentCount} awaiting payment ·{' '}
                     {orderSummary.reconciliationCount} recon ·{' '}
-                    <Link to="/orders">Inspect orders</Link>
+                    <Link to={adminPath('/orders')}>Inspect orders</Link>
                   </>
                 ) : (
                   'Order & payment ledger deferred to Phase 17'
@@ -181,7 +183,7 @@ export default function OverviewPage() {
                           </td>
                           <td>
                             <Link
-                              to={`/catalog/products/${item.publicId}`}
+                              to={adminPath(`/products/${item.publicId}`)}
                               className={`${ui.btnSecondary} ${ui.btnSm}`}
                             >
                               Open Editor

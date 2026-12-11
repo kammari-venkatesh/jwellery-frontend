@@ -9,6 +9,7 @@ import PageHeader from '../../components/ui/PageHeader.jsx';
 import { ErrorState, LoadingState } from '../../components/ui/StateBlocks.jsx';
 import { adminPageTitle } from '../../config/brand.js';
 import { useCatalogueAdapter } from '../../hooks/useCatalogueAdapter.js';
+import { useAdminPath } from '../../routes/adminPaths.js';
 import ui from '../../styles/adminUi.module.css';
 import {
   formatInrFromPaise,
@@ -47,6 +48,7 @@ export default function ProductEditorPage() {
   const isNew = !id;
   const adapter = useCatalogueAdapter();
   const navigate = useNavigate();
+  const adminPath = useAdminPath();
 
   const [tab, setTab] = useState('basic'); // basic | materials | media | variants
   const [form, setForm] = useState(EMPTY_PRODUCT);
@@ -288,7 +290,7 @@ export default function ProductEditorPage() {
       });
       const savedId = savedProduct.publicId || savedProduct.id;
       if (isNew && savedId) {
-        navigate(`/catalog/products/${savedId}`, { replace: true });
+        navigate(adminPath(`/products/${savedId}`), { replace: true });
       } else {
         bypassBlockerRef.current = false;
       }
@@ -331,7 +333,7 @@ export default function ProductEditorPage() {
     if (dirty) {
       setCancelConfirmOpen(true);
     } else {
-      navigate('/catalog/products');
+      navigate(adminPath('/products'));
     }
   };
 
@@ -1034,7 +1036,7 @@ export default function ProductEditorPage() {
                 <h2 className={ui.panelTitle}>Variants, Pricing &amp; Inventory Relationship</h2>
                 {!isNew ? (
                   <Link
-                    to={`/catalog/products/${form.publicId}/variants`}
+                    to={adminPath(`/products/${form.publicId}/variants`)}
                     className={`${ui.btnSecondary} ${ui.btnSm}`}
                   >
                     Manage Variants Matrix
@@ -1206,7 +1208,7 @@ export default function ProductEditorPage() {
           if (blocker.state === 'blocked') {
             blocker.proceed();
           } else {
-            navigate('/catalog/products');
+            navigate(adminPath('/products'));
           }
         }}
       />

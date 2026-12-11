@@ -167,6 +167,7 @@ export function staticSeoRoutes() {
 
 /** Route paths never to be indexed or listed in the sitemap (private, transactional or internal). */
 export const PRIVATE_PATH_PREFIXES = Object.freeze([
+  '/admin',
   '/account',
   '/bag',
   '/wishlist',

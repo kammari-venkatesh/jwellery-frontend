@@ -5,6 +5,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router';
 import NoticeBanner from '../../components/ui/NoticeBanner.jsx';
 import { adminBrand, adminPageTitle } from '../../config/brand.js';
 import { useAuth } from '../../hooks/useAuth.js';
+import { joinAdminPath, useAdminBasePath } from '../../routes/adminPaths.js';
 import { countCodePoints } from '../../utils/formatters.js';
 
 import styles from './LoginPage.module.css';
@@ -32,15 +33,22 @@ const REASON_MESSAGES = {
   },
 };
 
-function sanitizeReturnPath(candidate) {
-  if (typeof candidate !== 'string') return '/';
+function sanitizeReturnPath(candidate, basePath = '') {
+  const homePath = joinAdminPath(basePath, '');
+  const loginPath = joinAdminPath(basePath, '/login');
+  if (typeof candidate !== 'string') return homePath;
   if (
     !candidate.startsWith('/') ||
     candidate.startsWith('//') ||
     candidate.startsWith('/\\') ||
-    candidate.startsWith('/login')
+    candidate === loginPath ||
+    candidate.startsWith(`${loginPath}/`) ||
+    candidate.startsWith(`${loginPath}?`)
   ) {
-    return '/';
+    return homePath;
+  }
+  if (basePath && candidate !== homePath && !candidate.startsWith(`${homePath}/`)) {
+    return homePath;
   }
   return candidate;
 }
@@ -60,6 +68,7 @@ export default function LoginPage() {
 
   const location = useLocation();
   const navigate = useNavigate();
+  const basePath = useAdminBasePath();
 
   const [mode, setMode] = useState('signin'); // 'signin' | 'recovery'
   const [email, setEmail] = useState('');
@@ -74,7 +83,7 @@ export default function LoginPage() {
     document.title = adminPageTitle('Administrator Sign In');
   }, []);
 
-  const redirectTarget = sanitizeReturnPath(location.state?.from);
+  const redirectTarget = sanitizeReturnPath(location.state?.from, basePath);
   if (status === 'authenticated') {
     return <Navigate to={redirectTarget} replace />;
   }

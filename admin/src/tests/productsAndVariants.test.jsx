@@ -74,7 +74,7 @@ describe('product listing, editor, and variant workspaces', () => {
 
     await user.click(screen.getByRole('button', { name: 'Discard Changes' }));
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/catalog/products');
+      expect(router.state.location.pathname).toBe('/products');
     });
   });
 

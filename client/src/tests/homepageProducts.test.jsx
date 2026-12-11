@@ -31,7 +31,7 @@ describe('Phase 05 homepage product configuration', () => {
     expect(newArrivalsConfig.heading).toBe('New & Noteworthy.');
     expect(newArrivalsConfig.supporting).toBe('A new expression of timeless elegance.');
     expect(newArrivalsConfig.products).toHaveLength(7);
-    expect(bestsellersConfig.eyebrow).toBe('The Most Loved');
+    expect(bestsellersConfig.eyebrow).toBe('The Editor’s Edit');
     expect(bestsellersConfig.heading).toBe('Forever Favourites.');
     expect(bestsellersConfig.supporting).toBe('Discover pieces worth returning to.');
     expect(bestsellersConfig.products).toHaveLength(2);
@@ -74,7 +74,7 @@ describe('NewArrivals & Bestsellers components', () => {
   it('renders Bestsellers campaign photo, heading, 2 featured cards, and collection CTA', () => {
     renderWithRouter(<Bestsellers />);
     const section = screen.getByTestId('bestsellers');
-    expect(within(section).getByText('The Most Loved')).toBeInTheDocument();
+    expect(within(section).getByText('The Editor’s Edit')).toBeInTheDocument();
     expect(
       within(section).getByRole('heading', { level: 2, name: 'Forever Favourites.' }),
     ).toBeInTheDocument();

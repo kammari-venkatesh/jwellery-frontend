@@ -29,7 +29,7 @@ const features = {
     title: 'Signature Collection',
     to: '/collections/signature',
     image: signature,
-    alt: 'Close-up of an 18k champagne-gold solitaire diamond ring on draped ivory silk',
+    alt: 'Close-up of a champagne-tone crystal solitaire ring on draped ivory silk',
   },
   heirlooms: {
     id: 'heirlooms',
@@ -37,7 +37,7 @@ const features = {
     title: 'Modern Heirlooms',
     to: '/collections/modern-heirlooms',
     image: heirlooms,
-    alt: '18k gold bezel-set diamond signet ring beside a natural pearl strand on sand silk',
+    alt: 'Gold-tone bezel signet ring beside a simulated pearl strand on sand silk',
   },
   everydayGold: {
     id: 'everyday-gold',
@@ -45,7 +45,7 @@ const features = {
     title: 'Everyday Gold',
     to: '/collections/everyday-gold',
     image: everydayGold,
-    alt: 'Sculptural 18k gold hoops, fine box chain and stacking rings on travertine',
+    alt: 'Sculptural gold-tone hoops, fine box chain and stacking rings on travertine',
   },
 };
 
@@ -80,7 +80,7 @@ export const primaryNavigation = [
     label: 'Rings',
     to: '/shop/rings',
     menu: {
-      intro: 'Solitaires, stacking bands and sculptural statements in gold and platinum.',
+      intro: 'Solitaires, stacking bands and sculptural statements in luminous finishes.',
       groups: [
         {
           heading: 'Shop by style',
@@ -93,7 +93,7 @@ export const primaryNavigation = [
           'rings',
           'The Ring Edit',
           rings,
-          'Two 18k gold rings resting on warm travertine limestone',
+          'Two gold-tone rings resting on warm travertine limestone',
         ),
         features.signature,
       ],
@@ -117,7 +117,7 @@ export const primaryNavigation = [
           'earrings',
           'Drops of Light',
           earrings,
-          'Sculptural 18k gold and diamond drop earrings on champagne silk',
+          'Sculptural gold-tone and crystal drop earrings on champagne silk',
         ),
         features.everydayGold,
       ],
@@ -141,7 +141,7 @@ export const primaryNavigation = [
           'necklaces',
           'The Pendant Edit',
           necklaces,
-          'Fine 18k gold chain necklace with a solitaire diamond pendant on alabaster',
+          'Fine gold-tone chain necklace with a crystal pendant on alabaster',
         ),
         features.signature,
       ],
@@ -165,7 +165,7 @@ export const primaryNavigation = [
           'bracelets',
           'Wrist Stories',
           bracelets,
-          '18k gold and brilliant-cut diamond tennis bracelet on travertine stone',
+          'Gold-tone and faceted crystal tennis bracelet on travertine stone',
         ),
         features.heirlooms,
       ],

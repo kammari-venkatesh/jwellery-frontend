@@ -16,7 +16,6 @@ import heroSlideCampaign from '../assets/images/hero-slide-01-desktop.webp';
 import celebrationsCampaign from '../assets/occasions/occasion-celebrations.webp';
 import everydayCampaign from '../assets/occasions/occasion-everyday.webp';
 import weddingCampaign from '../assets/occasions/occasion-wedding.webp';
-import { isLiveCatalogue } from '../services/catalogue/source.js';
 
 export const CATEGORY_SUBCATEGORIES = Object.freeze({
   rings: Object.freeze([
@@ -54,10 +53,11 @@ const CATEGORY_INTROS = {
   all: {
     eyebrow: 'The Complete Collection',
     heading: 'All Jewellery.',
-    description: 'Fine and everyday pieces composed in balanced proportions and warm finishes.',
+    description:
+      'Sculptural and everyday artificial jewellery composed in balanced proportions and warm finishes.',
     media: {
       src: heroSlideCampaign,
-      alt: 'Close-up solitaire gold and diamond piece over draped ivory silk',
+      alt: 'Close-up solitaire-style gold-tone and crystal piece over draped ivory silk',
     },
     breadcrumbs: [{ label: 'Home', to: '/' }, { label: 'All Jewellery' }],
   },
@@ -68,7 +68,7 @@ const CATEGORY_INTROS = {
       'Solitaires, stacking bands and sculptural silhouettes designed to mark every chapter.',
     media: {
       src: ringsCampaign,
-      alt: 'Two 18k gold solitaire and contoured rings arranged on warm travertine stone',
+      alt: 'Two gold-tone solitaire and contoured rings arranged on warm travertine stone',
     },
     breadcrumbs: [
       { label: 'Home', to: '/' },
@@ -82,7 +82,7 @@ const CATEGORY_INTROS = {
     description: 'Sculptural hoops, understated studs and fluid drops crafted for movement.',
     media: {
       src: earringsCampaign,
-      alt: 'Sculptural champagne gold earrings resting on warm draped silk',
+      alt: 'Sculptural champagne-tone earrings resting on warm draped silk',
     },
     breadcrumbs: [
       { label: 'Home', to: '/' },
@@ -92,12 +92,12 @@ const CATEGORY_INTROS = {
   },
   necklaces: {
     eyebrow: 'The Necklace Collection',
-    heading: 'Fine Necklaces.',
+    heading: 'Sculpted Necklaces.',
     description:
-      'Delicate chains, solitaire pendants and luminous strands sized to layer effortlessly.',
+      'Delicate chains, crystal pendants and luminous strands sized to layer effortlessly.',
     media: {
       src: necklacesCampaign,
-      alt: 'Delicate 18k gold diamond pendant arranged over neutral travertine',
+      alt: 'Delicate gold-tone crystal pendant arranged over neutral travertine',
     },
     breadcrumbs: [
       { label: 'Home', to: '/' },
@@ -111,7 +111,7 @@ const CATEGORY_INTROS = {
     description: 'Articulated tennis lines, oval bangles and supple chains shaped for comfort.',
     media: {
       src: braceletsCampaign,
-      alt: '18k gold diamond tennis bracelet and sculptural wristwear on limestone',
+      alt: 'Gold-tone crystal tennis bracelet and sculptural wristwear on limestone',
     },
     breadcrumbs: [
       { label: 'Home', to: '/' },
@@ -126,14 +126,17 @@ const COLLECTION_INTROS = {
     eyebrow: 'The Signature Edits',
     heading: 'All Collections.',
     description: 'Explore every curated edit from quiet daily silhouettes to modern heirlooms.',
-    media: { src: bestsellersCampaign, alt: 'Model wearing signature gold and diamond pieces' },
+    media: {
+      src: bestsellersCampaign,
+      alt: 'Model wearing signature gold-tone and crystal pieces',
+    },
     breadcrumbs: [{ label: 'Home', to: '/' }, { label: 'Collections' }],
   },
   signature: {
     eyebrow: 'Collection Edit',
     heading: 'Signature Collection.',
-    description: 'Architectural solitaires and luminous diamonds composed with restraint.',
-    media: { src: bestsellersCampaign, alt: 'Signature gold and diamond fine jewellery portrait' },
+    description: 'Architectural silhouettes and faceted crystal lines composed with restraint.',
+    media: { src: bestsellersCampaign, alt: 'Signature gold-tone and crystal jewellery portrait' },
     breadcrumbs: [
       { label: 'Home', to: '/' },
       { label: 'Collections', to: '/collections' },
@@ -143,8 +146,11 @@ const COLLECTION_INTROS = {
   'everyday-gold': {
     eyebrow: 'Collection Edit',
     heading: 'Everyday Gold.',
-    description: 'Effortless warm metals and fluid staples proportioned for daily life.',
-    media: { src: everydayGoldCampaign, alt: 'Contemporary gold earrings and minimal necklace' },
+    description: 'Effortless warm-toned metals and fluid staples proportioned for daily life.',
+    media: {
+      src: everydayGoldCampaign,
+      alt: 'Contemporary gold-tone earrings and minimal necklace',
+    },
     breadcrumbs: [
       { label: 'Home', to: '/' },
       { label: 'Collections', to: '/collections' },
@@ -154,8 +160,9 @@ const COLLECTION_INTROS = {
   'modern-heirlooms': {
     eyebrow: 'Modern Heirlooms',
     heading: 'Modern Heirlooms.',
-    description: 'Diamonds and natural pearls held in architectural settings meant to endure.',
-    media: { src: heirloomsCampaign, alt: 'Bezel signet diamond ring beside strand of pearls' },
+    description:
+      'Simulated pearls and crystal accents held in architectural settings designed for longevity.',
+    media: { src: heirloomsCampaign, alt: 'Bezel signet ring beside a simulated pearl strand' },
     breadcrumbs: [
       { label: 'Home', to: '/' },
       { label: 'Collections', to: '/collections' },
@@ -165,8 +172,9 @@ const COLLECTION_INTROS = {
   bridal: {
     eyebrow: 'Bridal Jewellery',
     heading: 'Vows in Light.',
-    description: 'Classic solitaires, contoured bands and luminous silhouettes for the aisle.',
-    media: { src: weddingCampaign, alt: '18k gold diamond solitaire ring worn against ivory silk' },
+    description:
+      'Classic solitaires, contoured bands and luminous silhouettes for ceremonies and celebrations.',
+    media: { src: weddingCampaign, alt: 'Gold-tone crystal ring worn against ivory silk' },
     breadcrumbs: [
       { label: 'Home', to: '/' },
       { label: 'Collections', to: '/collections' },
@@ -181,7 +189,7 @@ const OCCASION_INTROS = {
     heading: 'Wedding Jewellery.',
     description:
       'Luminous solitaires, matched bands and ceremonial drops for milestone celebrations.',
-    media: { src: weddingCampaign, alt: '18k gold diamond solitaire ring worn over bridal silk' },
+    media: { src: weddingCampaign, alt: 'Gold-tone crystal ring worn over bridal silk' },
     breadcrumbs: [
       { label: 'Home', to: '/' },
       { label: 'Shop by Occasion', to: '/shop' },
@@ -193,7 +201,7 @@ const OCCASION_INTROS = {
     heading: 'Everyday Jewellery.',
     description:
       'Featherweight hoops, stacking bands and chains crafted for quiet daily confidence.',
-    media: { src: everydayCampaign, alt: 'Minimal everyday gold necklace and drop earrings' },
+    media: { src: everydayCampaign, alt: 'Minimal everyday gold-tone necklace and drop earrings' },
     breadcrumbs: [
       { label: 'Home', to: '/' },
       { label: 'Shop by Occasion', to: '/shop' },
@@ -203,7 +211,8 @@ const OCCASION_INTROS = {
   celebrations: {
     eyebrow: 'Every Moment Matters',
     heading: 'Celebrations Jewellery.',
-    description: 'Evening earrings, diamond collars and heirloom accents for memorable gatherings.',
+    description:
+      'Evening earrings, crystal collars and heirloom-inspired accents for memorable gatherings.',
     media: {
       src: celebrationsCampaign,
       alt: 'Evening drop earrings photographed on champagne silk',
@@ -222,14 +231,14 @@ const GIFTING_INTROS = {
     heading: 'Beautifully Given.',
     description:
       'Curated jewellery selections chosen for milestone birthdays, anniversaries and keepsakes.',
-    media: { src: giftingCampaign, alt: '18k gold diamond ring on stone beside draped silk' },
+    media: { src: giftingCampaign, alt: 'Gold-tone crystal ring on stone beside draped silk' },
     breadcrumbs: [{ label: 'Home', to: '/' }, { label: 'The Art of Gifting' }],
   },
   'for-her': {
     eyebrow: 'The Art of Gifting',
     heading: 'Gifts for Her.',
-    description: 'Delicate pendants, sculptural hoops and timeless gold essentials.',
-    media: { src: giftingCampaign, alt: 'Fine 18k gold diamond piece resting on warm limestone' },
+    description: 'Delicate pendants, sculptural hoops and warm gold-tone essentials.',
+    media: { src: giftingCampaign, alt: 'Gold-tone crystal piece resting on warm limestone' },
     breadcrumbs: [
       { label: 'Home', to: '/' },
       { label: 'The Art of Gifting', to: '/gifting' },
@@ -239,8 +248,8 @@ const GIFTING_INTROS = {
   anniversary: {
     eyebrow: 'The Art of Gifting',
     heading: 'Anniversary Gifts.',
-    description: 'Diamond line bracelets, heirloom signets and signature solitaires.',
-    media: { src: giftingCampaign, alt: 'Diamond ring composed with ivory silk folds' },
+    description: 'Crystal line bracelets, bezel signets and signature solitaires.',
+    media: { src: giftingCampaign, alt: 'Crystal ring composed with ivory silk folds' },
     breadcrumbs: [
       { label: 'Home', to: '/' },
       { label: 'The Art of Gifting', to: '/gifting' },
@@ -290,8 +299,9 @@ export function resolveListingContext({ routeType, category, subcategory, slug, 
       mode: 'new-arrivals',
       eyebrow: 'The Latest Edit',
       heading: 'New Arrivals.',
-      description: 'Recently introduced silhouettes in warm champagne gold and diamond settings.',
-      media: { src: ringsCampaign, alt: '18k gold diamond rings resting on sunlit limestone' },
+      description:
+        'Recently introduced silhouettes in warm champagne-tone finishes and faceted crystal settings.',
+      media: { src: ringsCampaign, alt: 'Gold-tone crystal rings resting on sunlit limestone' },
       breadcrumbs: [{ label: 'Home', to: '/' }, { label: 'New Arrivals' }],
       baseFilter: { newArrivalOnly: true },
       lockedCategory: null,
@@ -307,16 +317,14 @@ export function resolveListingContext({ routeType, category, subcategory, slug, 
       mode: 'bestsellers',
       // Live catalogue: `view=bestsellers` is an editorial ranking (`rankingSource: 'editorial'`),
       // not sales data, so the copy makes no popularity claim.
-      eyebrow: isLiveCatalogue ? 'The Editor’s Edit' : 'Most Loved Edits',
+      eyebrow: 'The Editor’s Edit',
       heading: 'Forever Favourites.',
-      description: isLiveCatalogue
-        ? 'Pieces selected and ordered by our editors.'
-        : 'Highlighted demonstration pieces from our curated signature selection.',
+      description: 'Pieces selected and ordered by our editors.',
       media: {
         src: bestsellersCampaign,
-        alt: 'Model wearing signature solitaire and diamond necklace',
+        alt: 'Model wearing signature solitaire crystal ring and pendant necklace',
       },
-      breadcrumbs: [{ label: 'Home', to: '/' }, { label: 'Bestsellers' }],
+      breadcrumbs: [{ label: 'Home', to: '/' }, { label: 'Editorial Favourites' }],
       baseFilter: { bestsellerOnly: true },
       lockedCategory: null,
       lockedSubcategory: null,

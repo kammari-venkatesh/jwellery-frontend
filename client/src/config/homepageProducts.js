@@ -27,7 +27,7 @@ export const newArrivalsConfig = Object.freeze({
 
 export const bestsellersConfig = Object.freeze({
   id: 'bestsellers',
-  eyebrow: isLiveCatalogue ? 'The Editor’s Edit' : 'The Most Loved',
+  eyebrow: 'The Editor’s Edit',
   heading: 'Forever Favourites.',
   supporting: 'Discover pieces worth returning to.',
   action: {
@@ -36,7 +36,7 @@ export const bestsellersConfig = Object.freeze({
   },
   campaign: Object.freeze({
     src: bestsellersCampaign,
-    alt: 'Editorial portrait wearing an 18k gold diamond solitaire ring, pendant necklace and drop earrings in warm natural light',
+    alt: 'Editorial portrait wearing a gold-tone crystal ring, pendant necklace and drop earrings in warm natural light',
     width: 756,
     height: 1008,
   }),

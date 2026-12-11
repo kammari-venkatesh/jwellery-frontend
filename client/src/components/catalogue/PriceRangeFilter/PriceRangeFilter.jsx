@@ -79,7 +79,7 @@ export default function PriceRangeFilter({ minPrice, maxPrice, onApplyPrice, def
               type="number"
               inputMode="numeric"
               min="0"
-              placeholder="500000"
+              placeholder="5000"
               className={styles.priceNumberInput}
               value={draftMax}
               onChange={(event) => setDraftMax(event.target.value)}

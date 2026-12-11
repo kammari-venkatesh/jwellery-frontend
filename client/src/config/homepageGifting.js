@@ -33,7 +33,7 @@ export const homepageGiftingConfig = Object.freeze({
   ]),
   campaign: Object.freeze({
     src: giftingCampaignImage,
-    alt: '18k gold diamond solitaire ring beside sculptural ivory silk folds in soft directional studio light (illustrative temporary campaign composition)',
+    alt: 'Gold-tone crystal ring beside sculptural ivory silk folds in soft directional studio light (illustrative temporary campaign composition)',
     width: 1080,
     height: 810,
     isTemporaryAsset: true,

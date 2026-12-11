@@ -56,9 +56,10 @@ export const AVAILABILITY_OPTIONS = Object.freeze([
 ]);
 
 export const PRICE_PRESETS = Object.freeze([
-  { id: 'under-50k', label: 'Under ₹50,000', minInr: null, maxInr: 50000 },
-  { id: '50k-150k', label: '₹50,000 – ₹1,50,000', minInr: 50000, maxInr: 150000 },
-  { id: 'above-150k', label: 'Above ₹1,50,000', minInr: 150000, maxInr: null },
+  { id: 'under-1200', label: 'Under ₹1,200', minInr: null, maxInr: 1200 },
+  { id: '1200-2000', label: '₹1,200 – ₹2,000', minInr: 1200, maxInr: 2000 },
+  { id: '2000-3000', label: '₹2,000 – ₹3,000', minInr: 2000, maxInr: 3000 },
+  { id: 'above-3000', label: 'Above ₹3,000', minInr: 3000, maxInr: null },
 ]);
 
 export const SORT_OPTIONS = Object.freeze([
@@ -66,7 +67,7 @@ export const SORT_OPTIONS = Object.freeze([
   { value: 'newest', label: 'Newest' },
   { value: 'price-asc', label: 'Price: Low to High' },
   { value: 'price-desc', label: 'Price: High to Low' },
-  { value: 'bestselling', label: 'Bestselling' },
+  { value: 'bestselling', label: 'Editorial Favourites' },
 ]);
 
 export const ALLOWED_SORTS = new Set(SORT_OPTIONS.map((o) => o.value));
@@ -89,6 +90,6 @@ export const PAGE_SIZE = 12;
  */
 export const LIVE_SORT_OPTIONS = Object.freeze(
   SORT_OPTIONS.map((option) =>
-    option.value === 'bestselling' ? { ...option, label: 'Editor’s Selection' } : option,
+    option.value === 'bestselling' ? { ...option, label: 'Editorial Favourites' } : option,
   ),
 );
